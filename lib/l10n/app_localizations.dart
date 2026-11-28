@@ -1,0 +1,2128 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+    Locale('fr'),
+    Locale('it'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfumer Lab'**
+  String get appTitle;
+
+  /// No description provided for @tabFormulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get tabFormulas;
+
+  /// No description provided for @tabMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get tabMaterials;
+
+  /// No description provided for @tabReadyOils.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready Oils'**
+  String get tabReadyOils;
+
+  /// No description provided for @tabAging.
+  ///
+  /// In en, this message translates to:
+  /// **'Aging'**
+  String get tabAging;
+
+  /// No description provided for @tabUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get tabUtilities;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @allCount.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String allCount(int count);
+
+  /// No description provided for @errorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {err}'**
+  String errorPrefix(String err);
+
+  /// No description provided for @formulasLabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas Lab'**
+  String get formulasLabTitle;
+
+  /// No description provided for @noFormulasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Formulas Created Yet'**
+  String get noFormulasTitle;
+
+  /// No description provided for @noFormulasSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to create your first fragrance formula.'**
+  String get noFormulasSubtitle;
+
+  /// No description provided for @createFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Formula'**
+  String get createFormula;
+
+  /// No description provided for @activeTrials.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Trials'**
+  String get activeTrials;
+
+  /// No description provided for @formulationsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'formulations'**
+  String get formulationsSub;
+
+  /// No description provided for @ifra51st.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51st'**
+  String get ifra51st;
+
+  /// No description provided for @compliantSub.
+  ///
+  /// In en, this message translates to:
+  /// **'compliant'**
+  String get compliantSub;
+
+  /// No description provided for @readyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get readyLabel;
+
+  /// No description provided for @balancedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'balanced'**
+  String get balancedSub;
+
+  /// No description provided for @concentrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentrate'**
+  String get concentrate;
+
+  /// No description provided for @edp.
+  ///
+  /// In en, this message translates to:
+  /// **'EdP'**
+  String get edp;
+
+  /// No description provided for @edt.
+  ///
+  /// In en, this message translates to:
+  /// **'EdT'**
+  String get edt;
+
+  /// No description provided for @ifraAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Alert'**
+  String get ifraAlert;
+
+  /// No description provided for @ifra51Pass.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51 Pass'**
+  String get ifra51Pass;
+
+  /// No description provided for @pureConcentrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Concentrate'**
+  String get pureConcentrate;
+
+  /// No description provided for @eauDeParfum.
+  ///
+  /// In en, this message translates to:
+  /// **'Eau de Parfum'**
+  String get eauDeParfum;
+
+  /// No description provided for @eauDeToilette.
+  ///
+  /// In en, this message translates to:
+  /// **'Eau de Toilette'**
+  String get eauDeToilette;
+
+  /// No description provided for @volatilityProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Volatility profile'**
+  String get volatilityProfile;
+
+  /// No description provided for @materialsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} materials'**
+  String materialsCount(int count);
+
+  /// No description provided for @inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspector'**
+  String get inspector;
+
+  /// No description provided for @compound.
+  ///
+  /// In en, this message translates to:
+  /// **'Compound'**
+  String get compound;
+
+  /// No description provided for @newFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'New Formula'**
+  String get newFormula;
+
+  /// No description provided for @editFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Formula'**
+  String get editFormula;
+
+  /// No description provided for @formulaNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula Name Required'**
+  String get formulaNameRequired;
+
+  /// No description provided for @formulaNameRequiredMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name for your fragrance formula.'**
+  String get formulaNameRequiredMsg;
+
+  /// No description provided for @accordIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Accord identity'**
+  String get accordIdentity;
+
+  /// No description provided for @formulaNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula Name *'**
+  String get formulaNameLabel;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// No description provided for @descriptionNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description / Notes'**
+  String get descriptionNotesLabel;
+
+  /// No description provided for @concentrationTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentration target'**
+  String get concentrationTarget;
+
+  /// No description provided for @customTargetPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Target %'**
+  String get customTargetPercent;
+
+  /// No description provided for @customSegment.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customSegment;
+
+  /// No description provided for @concentrationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentration determines the oil concentrate to alcohol dilution ratio during bench compounding.'**
+  String get concentrationHelper;
+
+  /// No description provided for @formulaIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula integrity'**
+  String get formulaIntegrity;
+
+  /// No description provided for @balancedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% Balanced'**
+  String balancedPercent(String percent);
+
+  /// No description provided for @ifraComplianceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Compliance Check'**
+  String get ifraComplianceCheck;
+
+  /// No description provided for @ifraSafetyAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Safety Alert: {count} Restricted Material'**
+  String ifraSafetyAlertTitle(int count);
+
+  /// No description provided for @ifraSafetyAlertDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceeds IFRA {category} limit or uses a prohibited material. Tap for details.'**
+  String ifraSafetyAlertDesc(String category);
+
+  /// No description provided for @ifraCompliantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51st Compliant ({category})'**
+  String ifraCompliantTitle(String category);
+
+  /// No description provided for @ifraCompliantDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'All restricted materials within safe skin limits.'**
+  String get ifraCompliantDesc;
+
+  /// No description provided for @olfactoryVolatility.
+  ///
+  /// In en, this message translates to:
+  /// **'Olfactory volatility'**
+  String get olfactoryVolatility;
+
+  /// No description provided for @partsPer1000.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts / 1000'**
+  String get partsPer1000;
+
+  /// No description provided for @weight100g.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (100g)'**
+  String get weight100g;
+
+  /// No description provided for @pureActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Pure Active'**
+  String get pureActive;
+
+  /// No description provided for @topNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Top notes'**
+  String get topNotes;
+
+  /// No description provided for @heartNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart notes'**
+  String get heartNotes;
+
+  /// No description provided for @baseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Base notes'**
+  String get baseNotes;
+
+  /// No description provided for @topNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Note'**
+  String get topNote;
+
+  /// No description provided for @heartNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart Note'**
+  String get heartNote;
+
+  /// No description provided for @baseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Note'**
+  String get baseNote;
+
+  /// No description provided for @topShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get topShort;
+
+  /// No description provided for @heartShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get heartShort;
+
+  /// No description provided for @baseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get baseShort;
+
+  /// No description provided for @addIngredientBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient'**
+  String get addIngredientBtn;
+
+  /// No description provided for @scaleAndCompound.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale & Compound'**
+  String get scaleAndCompound;
+
+  /// No description provided for @duplicateAsMod.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate as Mod'**
+  String get duplicateAsMod;
+
+  /// No description provided for @deleteFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Formula'**
+  String get deleteFormula;
+
+  /// No description provided for @duplicateModTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate Formula as Mod'**
+  String get duplicateModTitle;
+
+  /// No description provided for @duplicateModDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch this formula to test a new iteration while preserving the original.'**
+  String get duplicateModDesc;
+
+  /// No description provided for @duplicateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicateBtn;
+
+  /// No description provided for @deleteFormulaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Formula?'**
+  String get deleteFormulaTitle;
+
+  /// No description provided for @deleteFormulaMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to permanently delete \"{name}\"?'**
+  String deleteFormulaMsg(String name);
+
+  /// No description provided for @noIngredientsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No ingredients yet'**
+  String get noIngredientsYet;
+
+  /// No description provided for @noIngredientsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + Ingredient below to start composing.'**
+  String get noIngredientsHint;
+
+  /// No description provided for @addIngredientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Ingredient'**
+  String get addIngredientTitle;
+
+  /// No description provided for @editIngredientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Ingredient'**
+  String get editIngredientTitle;
+
+  /// No description provided for @rawMaterialSection.
+  ///
+  /// In en, this message translates to:
+  /// **'RAW MATERIAL'**
+  String get rawMaterialSection;
+
+  /// No description provided for @concentrationUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'CONCENTRATION UNIT'**
+  String get concentrationUnit;
+
+  /// No description provided for @amountPpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (ppt) *'**
+  String get amountPpt;
+
+  /// No description provided for @amountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (%) *'**
+  String get amountPercent;
+
+  /// No description provided for @specifiedDilution.
+  ///
+  /// In en, this message translates to:
+  /// **'Specified Dilution %'**
+  String get specifiedDilution;
+
+  /// No description provided for @equivalentConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent Conversion:'**
+  String get equivalentConversion;
+
+  /// No description provided for @noMaterialsInCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'No raw materials in catalog. Please catalog aroma chemicals in Materials tab first.'**
+  String get noMaterialsInCatalog;
+
+  /// No description provided for @compoundingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compounding: {name}'**
+  String compoundingTitle(String name);
+
+  /// No description provided for @targetBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams}g Target'**
+  String targetBadge(String grams);
+
+  /// No description provided for @cumulative.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get cumulative;
+
+  /// No description provided for @targetMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Target mass'**
+  String get targetMass;
+
+  /// No description provided for @yieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yield'**
+  String get yieldLabel;
+
+  /// No description provided for @nextToWeigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Next to weigh'**
+  String get nextToWeigh;
+
+  /// No description provided for @weighBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh'**
+  String get weighBtn;
+
+  /// No description provided for @allIngredientsWeighed.
+  ///
+  /// In en, this message translates to:
+  /// **'All ingredients weighed and ready to log'**
+  String get allIngredientsWeighed;
+
+  /// No description provided for @finishCompounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Compounding & Deduct Stock'**
+  String get finishCompounding;
+
+  /// No description provided for @compoundingComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Compounding Complete'**
+  String get compoundingComplete;
+
+  /// No description provided for @ifraSafetyAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Safety Advisory'**
+  String get ifraSafetyAdvisory;
+
+  /// No description provided for @acknowledgeProceed.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge & Proceed'**
+  String get acknowledgeProceed;
+
+  /// No description provided for @rawMaterialsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Materials'**
+  String get rawMaterialsTitle;
+
+  /// No description provided for @searchRawMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Search raw materials'**
+  String get searchRawMaterials;
+
+  /// No description provided for @noRawMaterialsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Raw Materials Yet'**
+  String get noRawMaterialsYet;
+
+  /// No description provided for @noMatchingMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'No Matching Materials'**
+  String get noMatchingMaterials;
+
+  /// No description provided for @tapPlusMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to catalog your first aroma chemical.'**
+  String get tapPlusMaterial;
+
+  /// No description provided for @tryAdjustingSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your search or filter.'**
+  String get tryAdjustingSearch;
+
+  /// No description provided for @vessels.
+  ///
+  /// In en, this message translates to:
+  /// **'Vessels'**
+  String get vessels;
+
+  /// No description provided for @inStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get inStock;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStock;
+
+  /// No description provided for @newMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'New Material'**
+  String get newMaterial;
+
+  /// No description provided for @editMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Material'**
+  String get editMaterial;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes in this material form. Are you sure you want to discard them?'**
+  String get discardChangesMsg;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes'**
+  String get discardChanges;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Editing'**
+  String get keepEditing;
+
+  /// No description provided for @materialNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Name Required'**
+  String get materialNameRequired;
+
+  /// No description provided for @materialNameRequiredMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a material name to save.'**
+  String get materialNameRequiredMsg;
+
+  /// No description provided for @materialNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Name *'**
+  String get materialNameLabel;
+
+  /// No description provided for @casNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CAS Number'**
+  String get casNumberLabel;
+
+  /// No description provided for @botanicalNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Botanical Name'**
+  String get botanicalNameLabel;
+
+  /// No description provided for @iupacNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IUPAC Name'**
+  String get iupacNameLabel;
+
+  /// No description provided for @olfactoryPyramidNote.
+  ///
+  /// In en, this message translates to:
+  /// **'OLFACTORY PYRAMID NOTE'**
+  String get olfactoryPyramidNote;
+
+  /// No description provided for @categoriesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'CATEGORIES'**
+  String get categoriesSection;
+
+  /// No description provided for @dilutionBenchStock.
+  ///
+  /// In en, this message translates to:
+  /// **'DILUTION & BENCH STOCK'**
+  String get dilutionBenchStock;
+
+  /// No description provided for @stockDilution.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Dilution %'**
+  String get stockDilution;
+
+  /// No description provided for @defaultSolvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Solvent'**
+  String get defaultSolvent;
+
+  /// No description provided for @stockAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Available (g)'**
+  String get stockAvailable;
+
+  /// No description provided for @costPerGram.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per Gram (\$)'**
+  String get costPerGram;
+
+  /// No description provided for @materialProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'MATERIAL PROFILE'**
+  String get materialProfile;
+
+  /// No description provided for @densityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Density (g/cm³)'**
+  String get densityLabel;
+
+  /// No description provided for @odorLifeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Odor Life (Blotter)'**
+  String get odorLifeLabel;
+
+  /// No description provided for @idealMaxIfra.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal Max % (IFRA)'**
+  String get idealMaxIfra;
+
+  /// No description provided for @safetyClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'SAFETY CLASSIFICATION'**
+  String get safetyClassification;
+
+  /// No description provided for @referencesNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'REFERENCES & NOTES'**
+  String get referencesNotes;
+
+  /// No description provided for @tgscLink.
+  ///
+  /// In en, this message translates to:
+  /// **'TGSC Link'**
+  String get tgscLink;
+
+  /// No description provided for @perfumerNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfumer Notes'**
+  String get perfumerNotes;
+
+  /// No description provided for @hazardFlammable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flammable'**
+  String get hazardFlammable;
+
+  /// No description provided for @hazardIrritant.
+  ///
+  /// In en, this message translates to:
+  /// **'Irritant'**
+  String get hazardIrritant;
+
+  /// No description provided for @hazardHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Hazard'**
+  String get hazardHealth;
+
+  /// No description provided for @hazardEnvironmental.
+  ///
+  /// In en, this message translates to:
+  /// **'Environmental'**
+  String get hazardEnvironmental;
+
+  /// No description provided for @hazardCorrosive.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrosive'**
+  String get hazardCorrosive;
+
+  /// No description provided for @hazardAcuteToxic.
+  ///
+  /// In en, this message translates to:
+  /// **'Acute Toxic'**
+  String get hazardAcuteToxic;
+
+  /// No description provided for @readyOilsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready Fragrance Oils'**
+  String get readyOilsTitle;
+
+  /// No description provided for @noReadyOilsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Fragrance Oils Yet'**
+  String get noReadyOilsYet;
+
+  /// No description provided for @tapPlusReadyOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add your supplier fragrance oils.'**
+  String get tapPlusReadyOil;
+
+  /// No description provided for @addReadyOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Fragrance Oil'**
+  String get addReadyOil;
+
+  /// No description provided for @diluteAndBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dilute & Bottle (EdP)'**
+  String get diluteAndBottle;
+
+  /// No description provided for @agingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Aging & Batches'**
+  String get agingTitle;
+
+  /// No description provided for @maturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Maturation'**
+  String get maturation;
+
+  /// No description provided for @maceration.
+  ///
+  /// In en, this message translates to:
+  /// **'Maceration'**
+  String get maceration;
+
+  /// No description provided for @noAgingBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No Active Aging Batches'**
+  String get noAgingBatches;
+
+  /// No description provided for @noAgingBatchesMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Compound a formula or dilute an FO to start tracking aging.'**
+  String get noAgingBatchesMsg;
+
+  /// No description provided for @maturationOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Maturation • Oil'**
+  String get maturationOil;
+
+  /// No description provided for @macerationPerfume.
+  ///
+  /// In en, this message translates to:
+  /// **'Maceration • Perfume'**
+  String get macerationPerfume;
+
+  /// No description provided for @editBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Batch'**
+  String get editBatch;
+
+  /// No description provided for @logSensoryCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Sensory Check'**
+  String get logSensoryCheck;
+
+  /// No description provided for @maturityTargetReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maturity Target Reached!'**
+  String get maturityTargetReached;
+
+  /// No description provided for @daysRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days remaining'**
+  String daysRemaining(int days);
+
+  /// No description provided for @dayOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {current} of {target}'**
+  String dayOfTarget(int current, int target);
+
+  /// No description provided for @labUtilitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Utilities'**
+  String get labUtilitiesTitle;
+
+  /// No description provided for @appPreferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App preferences'**
+  String get appPreferencesSection;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @languageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageTitle;
+
+  /// No description provided for @labCalculatorsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab calculators'**
+  String get labCalculatorsSection;
+
+  /// No description provided for @alcoholGaugingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol Gauging & Proof'**
+  String get alcoholGaugingTitle;
+
+  /// No description provided for @alcoholGaugingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Dilute 96° to 80° or 70° with contraction factor'**
+  String get alcoholGaugingSub;
+
+  /// No description provided for @solventDensityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solvent Density & Mass'**
+  String get solventDensityTitle;
+
+  /// No description provided for @solventDensitySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert ml to grams via DPG, TEC, IPM density'**
+  String get solventDensitySub;
+
+  /// No description provided for @ifraLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51st Amendment Limits'**
+  String get ifraLimitsTitle;
+
+  /// No description provided for @ifraLimitsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all 263 standards & 302 natural extracts'**
+  String get ifraLimitsSub;
+
+  /// No description provided for @formulasBackupsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas & backups'**
+  String get formulasBackupsSection;
+
+  /// No description provided for @backupDatabaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Database (JSON)'**
+  String get backupDatabaseTitle;
+
+  /// No description provided for @backupDatabaseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Export formulas, raw materials & aging logs'**
+  String get backupDatabaseSub;
+
+  /// No description provided for @restoreDatabaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Database (JSON)'**
+  String get restoreDatabaseTitle;
+
+  /// No description provided for @restoreDatabaseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a previously exported JSON lab backup'**
+  String get restoreDatabaseSub;
+
+  /// No description provided for @exportCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Materials Catalog (CSV)'**
+  String get exportCsvTitle;
+
+  /// No description provided for @exportCsvSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Download spreadsheet for physical inventory binder'**
+  String get exportCsvSub;
+
+  /// No description provided for @restoreCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Complete'**
+  String get restoreCompleteTitle;
+
+  /// No description provided for @restoreFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Failed'**
+  String get restoreFailedTitle;
+
+  /// No description provided for @ifraLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51st Library'**
+  String get ifraLibraryTitle;
+
+  /// No description provided for @addBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addBtn;
+
+  /// No description provided for @updateBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateBtn;
+
+  /// No description provided for @invalidQuantityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Quantity'**
+  String get invalidQuantityTitle;
+
+  /// No description provided for @invalidQuantityMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter an amount greater than 0.'**
+  String get invalidQuantityMsg;
+
+  /// No description provided for @removeIngredientBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Ingredient'**
+  String get removeIngredientBtn;
+
+  /// No description provided for @removeIngredientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{name}\"?'**
+  String removeIngredientTitle(String name);
+
+  /// No description provided for @removeIngredientMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove this aroma chemical ingredient from this formula.'**
+  String get removeIngredientMsg;
+
+  /// No description provided for @dilutionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% dilution'**
+  String dilutionShort(String percent);
+
+  /// No description provided for @ifraViolationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Violation: {exposure}% > Max {max}%'**
+  String ifraViolationShort(String exposure, String max);
+
+  /// No description provided for @ifraSafeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Safe ({cat}): {exposure}% (Max {max}%)'**
+  String ifraSafeShort(String cat, String exposure, String max);
+
+  /// No description provided for @ifraSafetyViolations.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Safety Violations'**
+  String get ifraSafetyViolations;
+
+  /// No description provided for @targetWithGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {grams} g'**
+  String targetWithGrams(String grams);
+
+  /// No description provided for @stockWithGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock {grams} g'**
+  String stockWithGrams(String grams);
+
+  /// No description provided for @noteWithDilution.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} • {dilution}% • Stock {grams} g'**
+  String noteWithDilution(String note, String dilution, String grams);
+
+  /// No description provided for @setTargetBatchSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Target Batch Size'**
+  String get setTargetBatchSize;
+
+  /// No description provided for @gramsUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'grams'**
+  String get gramsUnit;
+
+  /// No description provided for @recordWeightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Weight: {name}'**
+  String recordWeightTitle(String name);
+
+  /// No description provided for @recordWeightMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {grams} g\nPlace beaker on scale, tare, and dispense material.'**
+  String recordWeightMsg(String grams);
+
+  /// No description provided for @recordScaleWeightBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Scale Weight & Mark Done'**
+  String get recordScaleWeightBtn;
+
+  /// No description provided for @incompleteCompoundingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete Compounding'**
+  String get incompleteCompoundingTitle;
+
+  /// No description provided for @incompleteCompoundingMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ingredient(s) have not been checked off on the scale. Finish compounding with only the recorded items and deduct their stock?'**
+  String incompleteCompoundingMsg(int count);
+
+  /// No description provided for @returnToScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Scale'**
+  String get returnToScale;
+
+  /// No description provided for @finishAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Anyway'**
+  String get finishAnyway;
+
+  /// No description provided for @dilutionProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'DILUTION & PROPERTIES'**
+  String get dilutionProperties;
+
+  /// No description provided for @dilutionRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Dilution Ratio'**
+  String get dilutionRatio;
+
+  /// No description provided for @odorIntensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Odor Intensity'**
+  String get odorIntensity;
+
+  /// No description provided for @odorLifeBlotter.
+  ///
+  /// In en, this message translates to:
+  /// **'Odor Life on Blotter'**
+  String get odorLifeBlotter;
+
+  /// No description provided for @specificGravity.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific Gravity'**
+  String get specificGravity;
+
+  /// No description provided for @ifraMaxUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA Max Usage'**
+  String get ifraMaxUsage;
+
+  /// No description provided for @inventoryCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'INVENTORY & COSTS'**
+  String get inventoryCosts;
+
+  /// No description provided for @currentStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Stock'**
+  String get currentStock;
+
+  /// No description provided for @inventoryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory Value'**
+  String get inventoryValue;
+
+  /// No description provided for @nomenclature.
+  ///
+  /// In en, this message translates to:
+  /// **'NOMENCLATURE'**
+  String get nomenclature;
+
+  /// No description provided for @perfumerNotesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PERFUMER NOTES'**
+  String get perfumerNotesSection;
+
+  /// No description provided for @editMaterialInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Material Information'**
+  String get editMaterialInfo;
+
+  /// No description provided for @deleteMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Material'**
+  String get deleteMaterial;
+
+  /// No description provided for @deleteMaterialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String deleteMaterialTitle(String name);
+
+  /// No description provided for @deleteMaterialMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete this raw material from your lab inventory. This cannot be undone.'**
+  String get deleteMaterialMsg;
+
+  /// No description provided for @ifraProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51ST AMENDMENT PROFILE'**
+  String get ifraProfileSection;
+
+  /// No description provided for @riskEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk Endpoint'**
+  String get riskEndpoint;
+
+  /// No description provided for @viewAll18Ifra.
+  ///
+  /// In en, this message translates to:
+  /// **'View all 18 IFRA categories & notes'**
+  String get viewAll18Ifra;
+
+  /// No description provided for @naturalExtractNcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Extract (NCS)'**
+  String get naturalExtractNcs;
+
+  /// No description provided for @regulatedConstituents.
+  ///
+  /// In en, this message translates to:
+  /// **'Regulated Constituents'**
+  String get regulatedConstituents;
+
+  /// No description provided for @supplierLotLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier: {supplier} • Lot: {lot}'**
+  String supplierLotLine(String supplier, String lot);
+
+  /// No description provided for @editReadyOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Fragrance Oil'**
+  String get editReadyOil;
+
+  /// No description provided for @oilNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Name Required'**
+  String get oilNameRequired;
+
+  /// No description provided for @oilNameRequiredMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name for the fragrance oil.'**
+  String get oilNameRequiredMsg;
+
+  /// No description provided for @deleteReadyOilTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String deleteReadyOilTitle(String name);
+
+  /// No description provided for @deleteReadyOilMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete this ready fragrance oil from your inventory. This cannot be undone.'**
+  String get deleteReadyOilMsg;
+
+  /// No description provided for @deleteReadyOilBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Fragrance Oil'**
+  String get deleteReadyOilBtn;
+
+  /// No description provided for @oilInfoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'OIL INFORMATION'**
+  String get oilInfoSection;
+
+  /// No description provided for @oilNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Name *'**
+  String get oilNameLabel;
+
+  /// No description provided for @supplierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierLabel;
+
+  /// No description provided for @lotBatchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lot / Batch #'**
+  String get lotBatchLabel;
+
+  /// No description provided for @inventoryDosageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'INVENTORY & DOSAGE'**
+  String get inventoryDosageSection;
+
+  /// No description provided for @stockGramsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock (g)'**
+  String get stockGramsLabel;
+
+  /// No description provided for @recDosageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rec. Dosage %'**
+  String get recDosageLabel;
+
+  /// No description provided for @costGramLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost / Gram (\$)'**
+  String get costGramLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @foDilutionRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'FO Dilution Recipe'**
+  String get foDilutionRecipe;
+
+  /// No description provided for @batchTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch targets'**
+  String get batchTargets;
+
+  /// No description provided for @batchNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Name'**
+  String get batchNameLabel;
+
+  /// No description provided for @totalFinishedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Finished Weight (g)'**
+  String get totalFinishedWeight;
+
+  /// No description provided for @concentrationPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentration (%)'**
+  String get concentrationPercentLabel;
+
+  /// No description provided for @distilledWaterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distilled Water (%)'**
+  String get distilledWaterLabel;
+
+  /// No description provided for @benchScaleRecipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench scale weigh-in recipe'**
+  String get benchScaleRecipe;
+
+  /// No description provided for @fragranceOilFo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fragrance Oil (FO)'**
+  String get fragranceOilFo;
+
+  /// No description provided for @perfumersAlcohol96.
+  ///
+  /// In en, this message translates to:
+  /// **'96° Perfumer’s Alcohol'**
+  String get perfumersAlcohol96;
+
+  /// No description provided for @distilledWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Distilled Water'**
+  String get distilledWater;
+
+  /// No description provided for @ofTotalSolution.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of total solution'**
+  String ofTotalSolution(String percent);
+
+  /// No description provided for @totalBatchWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Batch Weight'**
+  String get totalBatchWeight;
+
+  /// No description provided for @startMaceration30d.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Maceration (30d)'**
+  String get startMaceration30d;
+
+  /// No description provided for @macerationStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maceration Batch Started'**
+  String get macerationStartedTitle;
+
+  /// No description provided for @macerationStartedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} created! Timer and aging evaluation schedule is now active in Aging & Batches.'**
+  String macerationStartedMsg(String batch);
+
+  /// No description provided for @greatBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get greatBtn;
+
+  /// No description provided for @batchConcLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch: {grams}g • Concentration: {conc}%'**
+  String batchConcLine(String grams, String conc);
+
+  /// No description provided for @editAgingBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Aging Batch'**
+  String get editAgingBatch;
+
+  /// No description provided for @batchDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'BATCH DETAILS'**
+  String get batchDetailsSection;
+
+  /// No description provided for @batchNameReqLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Name *'**
+  String get batchNameReqLabel;
+
+  /// No description provided for @batchCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Code'**
+  String get batchCodeLabel;
+
+  /// No description provided for @agingStageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'AGING STAGE'**
+  String get agingStageSection;
+
+  /// No description provided for @macerationPerfumeStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Maceration (Perfume)'**
+  String get macerationPerfumeStage;
+
+  /// No description provided for @maturationOilStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Maturation (Oil)'**
+  String get maturationOilStage;
+
+  /// No description provided for @parametersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PARAMETERS'**
+  String get parametersSection;
+
+  /// No description provided for @targetDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Days'**
+  String get targetDaysLabel;
+
+  /// No description provided for @totalBatchGramsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Batch (g)'**
+  String get totalBatchGramsLabel;
+
+  /// No description provided for @markBatchCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Batch as Completed'**
+  String get markBatchCompleted;
+
+  /// No description provided for @markBatchCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Batch as Completed?'**
+  String get markBatchCompletedTitle;
+
+  /// No description provided for @markBatchCompletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will move this batch to completed aging history and conclude the maceration/maturation schedule.'**
+  String get markBatchCompletedMsg;
+
+  /// No description provided for @completeBatchBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Batch'**
+  String get completeBatchBtn;
+
+  /// No description provided for @deleteAgingBatchBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Aging Batch'**
+  String get deleteAgingBatchBtn;
+
+  /// No description provided for @deleteAgingBatchMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete this aging batch and all its sensory evaluation records. This cannot be undone.'**
+  String get deleteAgingBatchMsg;
+
+  /// No description provided for @evaluationDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation: Day {day}'**
+  String evaluationDayTitle(int day);
+
+  /// No description provided for @visualClarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual clarity'**
+  String get visualClarity;
+
+  /// No description provided for @crystalClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Crystal Clear'**
+  String get crystalClear;
+
+  /// No description provided for @slightHaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Slight Haze'**
+  String get slightHaze;
+
+  /// No description provided for @sediment.
+  ///
+  /// In en, this message translates to:
+  /// **'Sediment'**
+  String get sediment;
+
+  /// No description provided for @solutionColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution color'**
+  String get solutionColor;
+
+  /// No description provided for @sensoryMaturityScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensory maturity scores (1–5)'**
+  String get sensoryMaturityScores;
+
+  /// No description provided for @alcoholSoftness.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol Softness / Dissipation'**
+  String get alcoholSoftness;
+
+  /// No description provided for @blendBalanceHarmony.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend Balance & Harmony'**
+  String get blendBalanceHarmony;
+
+  /// No description provided for @chillFilteredQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Chill-Filtered Solution?'**
+  String get chillFilteredQuestion;
+
+  /// No description provided for @perfumerSensoryLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfumer sensory log'**
+  String get perfumerSensoryLog;
+
+  /// No description provided for @sensoryLogPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Top notes smoothing, drydown longevity, off-notes'**
+  String get sensoryLogPlaceholder;
+
+  /// No description provided for @targetCompoundBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET COMPOUND BATCH'**
+  String get targetCompoundBatch;
+
+  /// No description provided for @targetFinalVolumeMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Final Volume (ml)'**
+  String get targetFinalVolumeMl;
+
+  /// No description provided for @targetStrengthAbv.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Strength (% ABV / °)'**
+  String get targetStrengthAbv;
+
+  /// No description provided for @startingSpiritAbv.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Spirit ABV (e.g. 96°)'**
+  String get startingSpiritAbv;
+
+  /// No description provided for @requiredQuantitiesContraction.
+  ///
+  /// In en, this message translates to:
+  /// **'REQUIRED QUANTITIES (WITH CONTRACTION)'**
+  String get requiredQuantitiesContraction;
+
+  /// No description provided for @baseSpiritVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Spirit Volume:'**
+  String get baseSpiritVolume;
+
+  /// No description provided for @distilledWaterVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Distilled Water Volume:'**
+  String get distilledWaterVolume;
+
+  /// No description provided for @alcoholContractionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: Water volume includes thermodynamic ethanol-water contraction compensation for ambient 20°C.'**
+  String get alcoholContractionNote;
+
+  /// No description provided for @selectSolvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Select solvent'**
+  String get selectSolvent;
+
+  /// No description provided for @mlToGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'ml → grams'**
+  String get mlToGrams;
+
+  /// No description provided for @gramsToMl.
+  ///
+  /// In en, this message translates to:
+  /// **'grams → ml'**
+  String get gramsToMl;
+
+  /// No description provided for @inputVolumeMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Input Volume (ml)'**
+  String get inputVolumeMl;
+
+  /// No description provided for @inputMassGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Input Mass (grams)'**
+  String get inputMassGrams;
+
+  /// No description provided for @calculatedValueDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated value (density {density} g/cm³)'**
+  String calculatedValueDensity(String density);
+
+  /// No description provided for @targetWeightScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Weight (Scale):'**
+  String get targetWeightScale;
+
+  /// No description provided for @volumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume:'**
+  String get volumeLabel;
+
+  /// No description provided for @standardsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Standards ({count})'**
+  String standardsCount(int count);
+
+  /// No description provided for @naturalExtractsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural Extracts ({count})'**
+  String naturalExtractsCount(int count);
+
+  /// No description provided for @searchStandardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {count} standards, CAS, synonym'**
+  String searchStandardsHint(int count);
+
+  /// No description provided for @searchNcsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {count} essential oils, botanical, CAS'**
+  String searchNcsHint(int count);
+
+  /// No description provided for @restrictedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get restrictedFilter;
+
+  /// No description provided for @prohibitedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited'**
+  String get prohibitedFilter;
+
+  /// No description provided for @specificationFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Specification'**
+  String get specificationFilter;
+
+  /// No description provided for @noMatchingIfraStandards.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching IFRA standards'**
+  String get noMatchingIfraStandards;
+
+  /// No description provided for @noMatchingNaturalExtracts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching natural extracts'**
+  String get noMatchingNaturalExtracts;
+
+  /// No description provided for @cat4Max.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat 4 max'**
+  String get cat4Max;
+
+  /// No description provided for @synonymsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Synonyms'**
+  String get synonymsSection;
+
+  /// No description provided for @officialNotesSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Notes & Specifications'**
+  String get officialNotesSpecs;
+
+  /// No description provided for @all18IfraLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'All 18 IFRA Product Category Limits'**
+  String get all18IfraLimits;
+
+  /// No description provided for @ifraRegulatedConstituents.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA-regulated constituents ({count})'**
+  String ifraRegulatedConstituents(int count);
+
+  /// No description provided for @deadlinesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlines — New: {newDate} • Existing: {existingDate}'**
+  String deadlinesLine(String newDate, String existingDate);
+
+  /// No description provided for @detailsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsBtn;
+
+  /// No description provided for @agingBatchDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Details'**
+  String get agingBatchDetailsTitle;
+
+  /// No description provided for @elapsedTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed Time'**
+  String get elapsedTimeLabel;
+
+  /// No description provided for @remainingTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Time'**
+  String get remainingTimeLabel;
+
+  /// No description provided for @alcoholUsedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol Base'**
+  String get alcoholUsedLabel;
+
+  /// No description provided for @waterPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Water %'**
+  String get waterPercentLabel;
+
+  /// No description provided for @sensoryHistorySection.
+  ///
+  /// In en, this message translates to:
+  /// **'SENSORY EVALUATIONS'**
+  String get sensoryHistorySection;
+
+  /// No description provided for @noEvaluationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sensory checks logged yet.'**
+  String get noEvaluationsYet;
+
+  /// No description provided for @daysShortUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String daysShortUnit(int days);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'fr', 'it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

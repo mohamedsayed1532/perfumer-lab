@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/materials_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
@@ -263,22 +264,22 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
 
   Future<bool> _onWillPop() async {
     if (!_isDirty) return true;
+    final l10n = context.l10n;
     final shouldDiscard = await showCupertinoModalPopup<bool>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Discard Changes?'),
-        message: const Text(
-            'You have unsaved changes in this material form. Are you sure you want to discard them?'),
+        title: Text(l10n.discardChangesTitle),
+        message: Text(l10n.discardChangesMsg),
         actions: [
           CupertinoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard Changes'),
+            child: Text(l10n.discardChanges),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Keep Editing'),
+          child: Text(l10n.keepEditing),
         ),
       ),
     );
@@ -286,17 +287,18 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   }
 
   Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       LabHaptics.warning();
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Material Name Required'),
-          content: const Text('Please enter a material name to save.'),
+          title: Text(l10n.materialNameRequired),
+          content: Text(l10n.materialNameRequiredMsg),
           actions: [
             CupertinoDialogAction(
-              child: const Text('OK'),
+              child: Text(l10n.ok),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -377,7 +379,9 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
             AppColors.systemGroupedBackground.resolveFrom(context),
         navigationBar: CupertinoNavigationBar(
           middle: Text(
-            widget.existing == null ? 'New Material' : 'Edit Material',
+            widget.existing == null
+                ? context.l10n.newMaterial
+                : context.l10n.editMaterial,
             style: AppTypography.headline(context),
           ),
           leading: CupertinoButton(
@@ -386,14 +390,14 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
               final shouldPop = await _onWillPop();
               if (shouldPop && context.mounted) Navigator.pop(context);
             },
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _save,
-            child: const Text(
-              'Save',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            child: Text(
+              context.l10n.save,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -401,24 +405,24 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             children: [
-              _buildSectionHeader('ACCORD IDENTITY'),
+              _buildSectionHeader(context.l10n.accordIdentity),
               _buildCard([
-                _buildTextField('Material Name *', _nameController,
+                _buildTextField(context.l10n.materialNameLabel, _nameController,
                     placeholder: 'e.g. Iso E Super, Bergamot Oil'),
                 _buildDivider(),
-                _buildTextField('CAS Number', _casController,
+                _buildTextField(context.l10n.casNumberLabel, _casController,
                     placeholder: 'e.g. 54464-57-2'),
                 _buildDivider(),
                 _buildCasLookupRow(),
                 _buildDivider(),
-                _buildTextField('Botanical Name', _botanicalController,
+                _buildTextField(context.l10n.botanicalNameLabel, _botanicalController,
                     placeholder: 'e.g. Citrus bergamia'),
                 _buildDivider(),
-                _buildTextField('IUPAC Name', _iupacController,
+                _buildTextField(context.l10n.iupacNameLabel, _iupacController,
                     placeholder: 'Chemical systematic name'),
               ]),
               const SizedBox(height: 24),
-              _buildSectionHeader('OLFACTORY PYRAMID NOTE'),
+              _buildSectionHeader(context.l10n.olfactoryPyramidNote),
               PyramidNoteSelector(
                 selectedNote: _pyramidNote,
                 onChanged: (val) {
@@ -427,40 +431,40 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 },
               ),
               const SizedBox(height: 24),
-              _buildSectionHeader('CATEGORIES'),
+              _buildSectionHeader(context.l10n.categoriesSection),
               _buildCategoriesWrap(),
               const SizedBox(height: 24),
-              _buildSectionHeader('DILUTION & BENCH STOCK'),
+              _buildSectionHeader(context.l10n.dilutionBenchStock),
               _buildCard([
-                _buildTextField('Stock Dilution %', _dilutionController,
+                _buildTextField(context.l10n.stockDilution, _dilutionController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: '100 for neat, 10 for 10%'),
                 _buildDivider(),
                 _buildSolventPicker(),
                 _buildDivider(),
-                _buildTextField('Stock Available (g)', _stockGramsController,
+                _buildTextField(context.l10n.stockAvailable, _stockGramsController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: 'e.g. 250.00'),
                 _buildDivider(),
-                _buildTextField('Cost per Gram (\$)', _costPerGramController,
+                _buildTextField(context.l10n.costPerGram, _costPerGramController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: '0.15'),
               ]),
               const SizedBox(height: 24),
-              _buildSectionHeader('MATERIAL PROFILE'),
+              _buildSectionHeader(context.l10n.materialProfile),
               _buildCard([
-                _buildTextField('Density (g/cm³)', _densityController,
+                _buildTextField(context.l10n.densityLabel, _densityController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: 'e.g. 0.965'),
                 _buildDivider(),
-                _buildTextField('Odor Life (Blotter)', _odorLifeController,
+                _buildTextField(context.l10n.odorLifeLabel, _odorLifeController,
                     placeholder: 'e.g. 400 hours'),
                 _buildDivider(),
-                _buildTextField('Ideal Max % (IFRA)', _idealMaxController,
+                _buildTextField(context.l10n.idealMaxIfra, _idealMaxController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: 'e.g. 21.4%'),
@@ -470,7 +474,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 _buildIntensitySlider(),
               ]),
               const SizedBox(height: 24),
-              _buildSectionHeader('SAFETY CLASSIFICATION'),
+              _buildSectionHeader(context.l10n.safetyClassification),
               GhsPicker(
                 selected: _ghsPictograms,
                 onChanged: (list) {
@@ -480,12 +484,12 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 },
               ),
               const SizedBox(height: 24),
-              _buildSectionHeader('REFERENCES & NOTES'),
+              _buildSectionHeader(context.l10n.referencesNotes),
               _buildCard([
-                _buildTextField('TGSC Link', _tgscUrlController,
+                _buildTextField(context.l10n.tgscLink, _tgscUrlController,
                     placeholder: 'http://www.thegoodscentscompany.com/...'),
                 _buildDivider(),
-                _buildTextField('Perfumer Notes', _descriptionController,
+                _buildTextField(context.l10n.perfumerNotes, _descriptionController,
                     maxLines: 4, placeholder: 'Sensory characteristics, pairings...'),
               ]),
               const SizedBox(height: 40),
@@ -725,15 +729,18 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     );
   }
 
-  static String _formatHazardLabel(String id) => switch (id) {
-        'flammable' => 'Flammable',
-        'irritant' => 'Irritant',
-        'health_hazard' => 'Health Hazard',
-        'environmental' => 'Environmental',
-        'corrosive' => 'Corrosive',
-        'acute_toxic' => 'Acute Toxic',
-        _ => id,
-      };
+  static String _formatHazardLabel(BuildContext context, String id) {
+    final l10n = context.l10n;
+    return switch (id) {
+      'flammable' => l10n.hazardFlammable,
+      'irritant' => l10n.hazardIrritant,
+      'health_hazard' => l10n.hazardHealth,
+      'environmental' => l10n.hazardEnvironmental,
+      'corrosive' => l10n.hazardCorrosive,
+      'acute_toxic' => l10n.hazardAcuteToxic,
+      _ => id,
+    };
+  }
 
   Widget _buildCasLookupRow() {
     final matCatalog = ref.watch(materialsCatalogProvider).value;
@@ -754,7 +761,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         : (maxLimit != null ? 'Guide Max: $maxLimit%' : 'No IFRA limit');
     final safetyText = hazards.isEmpty
         ? 'No GHS hazards'
-        : hazards.map(_formatHazardLabel).join(', ');
+        : hazards.map((h) => _formatHazardLabel(context, h)).join(', ');
     final countText = matCatalog != null ? '${matCatalog.entries.length} CAS' : 'DB';
 
     return Padding(

@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/materials_catalog_service.dart';
 import 'package:perfumery_lab/features/materials/presentation/create_material_sheet.dart';
 import 'package:perfumery_lab/features/materials/presentation/widgets/ghs_picker.dart';
+import 'package:perfumery_lab/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('CreateMaterialSheet renders with form sections and buttons',
@@ -14,9 +15,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     await tester.pumpWidget(
-      const ProviderScope(
+      ProviderScope(
         child: CupertinoApp(
-          home: CreateMaterialSheet(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CreateMaterialSheet(),
         ),
       ),
     );
@@ -24,7 +27,7 @@ void main() {
     expect(find.text('New Material'), findsOneWidget);
     expect(find.text('Material Name *'), findsOneWidget);
     expect(find.text('CAS Number'), findsOneWidget);
-    expect(find.text('ACCORD IDENTITY'), findsOneWidget);
+    expect(find.text('Accord identity'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
   });
@@ -58,8 +61,10 @@ void main() {
           materialsCatalogProvider.overrideWith((ref) async => mockMatCatalog),
           ifraCatalogProvider.overrideWith((ref) async => mockIfraCatalog),
         ],
-        child: const CupertinoApp(
-          home: CreateMaterialSheet(),
+        child: CupertinoApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CreateMaterialSheet(),
         ),
       ),
     );

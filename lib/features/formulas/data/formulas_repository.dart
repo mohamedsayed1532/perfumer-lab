@@ -78,52 +78,69 @@ class FormulasRepository {
   }
 
   Stream<List<FormulaWithMaterials>> watchAllFormulasWithItems() {
-    return watchAllFormulas().asyncMap((formulas) async {
-      if (formulas.isEmpty) return <FormulaWithMaterials>[];
+    final query = _db.select(_db.formulas).join([
+      leftOuterJoin(
+        _db.formulaItems,
+        _db.formulaItems.formulaId.equalsExp(_db.formulas.id),
+      ),
+      leftOuterJoin(
+        _db.materials,
+        _db.materials.id.equalsExp(_db.formulaItems.materialId),
+      ),
+    ])
+      ..orderBy([
+        OrderingTerm(expression: _db.formulas.updatedAt, mode: OrderingMode.desc),
+      ]);
 
-      final rows = await _db.select(_db.formulaItems).join([
-        innerJoin(_db.materials,
-            _db.materials.id.equalsExp(_db.formulaItems.materialId))
-      ]).get();
+    return query.watch().map((rows) {
+      final formulasById = <String, Formula>{};
+      final itemsByFormula = <String, List<FormulaItemWithMaterial>>{};
 
-      final grouped = <String, List<FormulaItemWithMaterial>>{};
       for (final row in rows) {
-        final item = row.readTable(_db.formulaItems);
-        final mat = row.readTable(_db.materials);
-        grouped.putIfAbsent(item.formulaId, () => []).add(
-              FormulaItemWithMaterial(item: item, material: mat),
-            );
+        final formula = row.readTable(_db.formulas);
+        formulasById.putIfAbsent(formula.id, () => formula);
+        final item = row.readTableOrNull(_db.formulaItems);
+        final mat = row.readTableOrNull(_db.materials);
+        if (item != null && mat != null) {
+          itemsByFormula.putIfAbsent(formula.id, () => []).add(
+                FormulaItemWithMaterial(item: item, material: mat),
+              );
+        }
       }
 
-      return formulas
+      return formulasById.values
           .map((f) => FormulaWithMaterials(
                 formula: f,
-                items: grouped[f.id] ?? const [],
+                items: itemsByFormula[f.id] ?? const [],
               ))
           .toList();
     });
   }
 
   Stream<FormulaWithMaterials?> watchFormulaWithItems(String formulaId) {
-    final formulaQuery = _db.select(_db.formulas)
-      ..where((t) => t.id.equals(formulaId));
+    final query = _db.select(_db.formulas).join([
+      leftOuterJoin(
+        _db.formulaItems,
+        _db.formulaItems.formulaId.equalsExp(_db.formulas.id),
+      ),
+      leftOuterJoin(
+        _db.materials,
+        _db.materials.id.equalsExp(_db.formulaItems.materialId),
+      ),
+    ])
+      ..where(_db.formulas.id.equals(formulaId));
 
-    return formulaQuery.watchSingleOrNull().asyncMap((formula) async {
-      if (formula == null) return null;
-
-      final query = _db.select(_db.formulaItems).join([
-        innerJoin(
-            _db.materials, _db.materials.id.equalsExp(_db.formulaItems.materialId))
-      ])..where(_db.formulaItems.formulaId.equals(formulaId));
-
-      final rows = await query.get();
-      final items = rows.map((row) {
-        return FormulaItemWithMaterial(
-          item: row.readTable(_db.formulaItems),
-          material: row.readTable(_db.materials),
-        );
-      }).toList();
-
+    return query.watch().map((rows) {
+      if (rows.isEmpty) return null;
+      final formula = rows.first.readTable(_db.formulas);
+      final items = <FormulaItemWithMaterial>[];
+      for (final row in rows) {
+        final item = row.readTableOrNull(_db.formulaItems);
+        final mat = row.readTableOrNull(_db.materials);
+        if (item != null && mat != null) {
+          items.add(FormulaItemWithMaterial(item: item, material: mat));
+        }
+      }
       return FormulaWithMaterials(formula: formula, items: items);
     });
   }
@@ -133,19 +150,39 @@ class FormulasRepository {
   }
 
   Future<void> updateFormula(FormulasCompanion formula) {
-    return _db.update(_db.formulas).replace(formula);
+    return (_db.update(_db.formulas)
+          ..where((t) => t.id.equals(formula.id.value)))
+        .write(formula);
   }
 
   Future<int> deleteFormula(String formulaId) {
     return (_db.delete(_db.formulas)..where((t) => t.id.equals(formulaId))).go();
   }
 
-  Future<void> addOrUpdateItem(FormulaItemsCompanion item) {
-    return _db.into(_db.formulaItems).insertOnConflictUpdate(item);
+  Future<void> addOrUpdateItem(FormulaItemsCompanion item) async {
+    await _db.transaction(() async {
+      await _db.into(_db.formulaItems).insertOnConflictUpdate(item);
+      await (_db.update(_db.formulas)
+            ..where((t) => t.id.equals(item.formulaId.value)))
+          .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
+    });
   }
 
-  Future<int> deleteItem(String itemId) {
-    return (_db.delete(_db.formulaItems)..where((t) => t.id.equals(itemId))).go();
+  Future<int> deleteItem(String itemId) async {
+    return _db.transaction(() async {
+      final existing = await (_db.select(_db.formulaItems)
+            ..where((t) => t.id.equals(itemId)))
+          .getSingleOrNull();
+      final deleted = await (_db.delete(_db.formulaItems)
+            ..where((t) => t.id.equals(itemId)))
+          .go();
+      if (existing != null) {
+        await (_db.update(_db.formulas)
+              ..where((t) => t.id.equals(existing.formulaId)))
+            .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
+      }
+      return deleted;
+    });
   }
 
   /// Duplicates a formula as an iterative variation ("Mod"), copying all line items.

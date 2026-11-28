@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import '../../data/formulas_repository.dart';
@@ -51,7 +52,7 @@ class OlfactoryPyramidBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Olfactory volatility',
+                context.l10n.olfactoryVolatility,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,

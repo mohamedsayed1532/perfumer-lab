@@ -1,0 +1,620 @@
+{
+  "@@locale": "en",
+  "appTitle": "Perfumer Lab",
+  "tabFormulas": "Formulas",
+  "tabMaterials": "Materials",
+  "tabReadyOils": "Ready Oils",
+  "tabAging": "Aging",
+  "tabUtilities": "Utilities",
+  "cancel": "Cancel",
+  "save": "Save",
+  "create": "Create",
+  "done": "Done",
+  "ok": "OK",
+  "edit": "Edit",
+  "delete": "Delete",
+  "remove": "Remove",
+  "apply": "Apply",
+  "all": "All",
+  "allCount": "All ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorPrefix": "Error: {err}",
+  "@errorPrefix": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "formulasLabTitle": "Formulas Lab",
+  "noFormulasTitle": "No Formulas Created Yet",
+  "noFormulasSubtitle": "Tap + to create your first fragrance formula.",
+  "createFormula": "Create Formula",
+  "activeTrials": "Active Trials",
+  "formulationsSub": "formulations",
+  "ifra51st": "IFRA 51st",
+  "compliantSub": "compliant",
+  "readyLabel": "Ready",
+  "balancedSub": "balanced",
+  "concentrate": "Concentrate",
+  "edp": "EdP",
+  "edt": "EdT",
+  "ifraAlert": "IFRA Alert",
+  "ifra51Pass": "IFRA 51 Pass",
+  "pureConcentrate": "Pure Concentrate",
+  "eauDeParfum": "Eau de Parfum",
+  "eauDeToilette": "Eau de Toilette",
+  "volatilityProfile": "Volatility profile",
+  "materialsCount": "{count} materials",
+  "@materialsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inspector": "Inspector",
+  "compound": "Compound",
+  "newFormula": "New Formula",
+  "editFormula": "Edit Formula",
+  "formulaNameRequired": "Formula Name Required",
+  "formulaNameRequiredMsg": "Please enter a name for your fragrance formula.",
+  "accordIdentity": "Accord identity",
+  "formulaNameLabel": "Formula Name *",
+  "versionLabel": "Version",
+  "descriptionNotesLabel": "Description / Notes",
+  "concentrationTarget": "Concentration target",
+  "customTargetPercent": "Custom Target %",
+  "customSegment": "Custom",
+  "concentrationHelper": "Concentration determines the oil concentrate to alcohol dilution ratio during bench compounding.",
+  "formulaIntegrity": "Formula integrity",
+  "balancedPercent": "{percent}% Balanced",
+  "@balancedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraComplianceCheck": "IFRA Compliance Check",
+  "ifraSafetyAlertTitle": "IFRA Safety Alert: {count} Restricted Material",
+  "@ifraSafetyAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ifraSafetyAlertDesc": "Exceeds IFRA {category} limit or uses a prohibited material. Tap for details.",
+  "@ifraSafetyAlertDesc": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraCompliantTitle": "IFRA 51st Compliant ({category})",
+  "@ifraCompliantTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraCompliantDesc": "All restricted materials within safe skin limits.",
+  "olfactoryVolatility": "Olfactory volatility",
+  "partsPer1000": "Parts / 1000",
+  "weight100g": "Weight (100g)",
+  "pureActive": "Pure Active",
+  "topNotes": "Top notes",
+  "heartNotes": "Heart notes",
+  "baseNotes": "Base notes",
+  "topNote": "Top Note",
+  "heartNote": "Heart Note",
+  "baseNote": "Base Note",
+  "topShort": "Top",
+  "heartShort": "Heart",
+  "baseShort": "Base",
+  "addIngredientBtn": "Ingredient",
+  "scaleAndCompound": "Scale & Compound",
+  "duplicateAsMod": "Duplicate as Mod",
+  "deleteFormula": "Delete Formula",
+  "duplicateModTitle": "Duplicate Formula as Mod",
+  "duplicateModDesc": "Branch this formula to test a new iteration while preserving the original.",
+  "duplicateBtn": "Duplicate",
+  "deleteFormulaTitle": "Delete Formula?",
+  "deleteFormulaMsg": "Are you sure you want to permanently delete \"{name}\"?",
+  "@deleteFormulaMsg": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noIngredientsYet": "No ingredients yet",
+  "noIngredientsHint": "Tap + Ingredient below to start composing.",
+  "addIngredientTitle": "Add Ingredient",
+  "editIngredientTitle": "Edit Ingredient",
+  "rawMaterialSection": "RAW MATERIAL",
+  "concentrationUnit": "CONCENTRATION UNIT",
+  "amountPpt": "Amount (ppt) *",
+  "amountPercent": "Amount (%) *",
+  "specifiedDilution": "Specified Dilution %",
+  "equivalentConversion": "Equivalent Conversion:",
+  "noMaterialsInCatalog": "No raw materials in catalog. Please catalog aroma chemicals in Materials tab first.",
+  "compoundingTitle": "Compounding: {name}",
+  "@compoundingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "targetBadge": "{grams}g Target",
+  "@targetBadge": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "cumulative": "Cumulative",
+  "targetMass": "Target mass",
+  "yieldLabel": "Yield",
+  "nextToWeigh": "Next to weigh",
+  "weighBtn": "Weigh",
+  "allIngredientsWeighed": "All ingredients weighed and ready to log",
+  "finishCompounding": "Finish Compounding & Deduct Stock",
+  "compoundingComplete": "Compounding Complete",
+  "ifraSafetyAdvisory": "IFRA Safety Advisory",
+  "acknowledgeProceed": "Acknowledge & Proceed",
+  "rawMaterialsTitle": "Raw Materials",
+  "searchRawMaterials": "Search raw materials",
+  "noRawMaterialsYet": "No Raw Materials Yet",
+  "noMatchingMaterials": "No Matching Materials",
+  "tapPlusMaterial": "Tap + to catalog your first aroma chemical.",
+  "tryAdjustingSearch": "Try adjusting your search or filter.",
+  "vessels": "Vessels",
+  "inStock": "In stock",
+  "lowStock": "Low stock",
+  "newMaterial": "New Material",
+  "editMaterial": "Edit Material",
+  "discardChangesTitle": "Discard Changes?",
+  "discardChangesMsg": "You have unsaved changes in this material form. Are you sure you want to discard them?",
+  "discardChanges": "Discard Changes",
+  "keepEditing": "Keep Editing",
+  "materialNameRequired": "Material Name Required",
+  "materialNameRequiredMsg": "Please enter a material name to save.",
+  "materialNameLabel": "Material Name *",
+  "casNumberLabel": "CAS Number",
+  "botanicalNameLabel": "Botanical Name",
+  "iupacNameLabel": "IUPAC Name",
+  "olfactoryPyramidNote": "OLFACTORY PYRAMID NOTE",
+  "categoriesSection": "CATEGORIES",
+  "dilutionBenchStock": "DILUTION & BENCH STOCK",
+  "stockDilution": "Stock Dilution %",
+  "defaultSolvent": "Default Solvent",
+  "stockAvailable": "Stock Available (g)",
+  "costPerGram": "Cost per Gram ($)",
+  "materialProfile": "MATERIAL PROFILE",
+  "densityLabel": "Density (g/cm³)",
+  "odorLifeLabel": "Odor Life (Blotter)",
+  "idealMaxIfra": "Ideal Max % (IFRA)",
+  "safetyClassification": "SAFETY CLASSIFICATION",
+  "referencesNotes": "REFERENCES & NOTES",
+  "tgscLink": "TGSC Link",
+  "perfumerNotes": "Perfumer Notes",
+  "hazardFlammable": "Flammable",
+  "hazardIrritant": "Irritant",
+  "hazardHealth": "Health Hazard",
+  "hazardEnvironmental": "Environmental",
+  "hazardCorrosive": "Corrosive",
+  "hazardAcuteToxic": "Acute Toxic",
+  "readyOilsTitle": "Ready Fragrance Oils",
+  "noReadyOilsYet": "No Fragrance Oils Yet",
+  "tapPlusReadyOil": "Tap + to add your supplier fragrance oils.",
+  "addReadyOil": "Add Fragrance Oil",
+  "diluteAndBottle": "Dilute & Bottle (EdP)",
+  "agingTitle": "Aging & Batches",
+  "maturation": "Maturation",
+  "maceration": "Maceration",
+  "noAgingBatches": "No Active Aging Batches",
+  "noAgingBatchesMsg": "Compound a formula or dilute an FO to start tracking aging.",
+  "maturationOil": "Maturation • Oil",
+  "macerationPerfume": "Maceration • Perfume",
+  "editBatch": "Edit Batch",
+  "logSensoryCheck": "Log Sensory Check",
+  "maturityTargetReached": "Maturity Target Reached!",
+  "daysRemaining": "{days} days remaining",
+  "@daysRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dayOfTarget": "Day {current} of {target}",
+  "@dayOfTarget": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "labUtilitiesTitle": "Lab Utilities",
+  "appPreferencesSection": "App preferences",
+  "appearanceTitle": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageTitle": "Language",
+  "labCalculatorsSection": "Lab calculators",
+  "alcoholGaugingTitle": "Alcohol Gauging & Proof",
+  "alcoholGaugingSub": "Dilute 96° to 80° or 70° with contraction factor",
+  "solventDensityTitle": "Solvent Density & Mass",
+  "solventDensitySub": "Convert ml to grams via DPG, TEC, IPM density",
+  "ifraLimitsTitle": "IFRA 51st Amendment Limits",
+  "ifraLimitsSub": "Search all 263 standards & 302 natural extracts",
+  "formulasBackupsSection": "Formulas & backups",
+  "backupDatabaseTitle": "Backup Database (JSON)",
+  "backupDatabaseSub": "Export formulas, raw materials & aging logs",
+  "restoreDatabaseTitle": "Restore Database (JSON)",
+  "restoreDatabaseSub": "Import a previously exported JSON lab backup",
+  "exportCsvTitle": "Export Materials Catalog (CSV)",
+  "exportCsvSub": "Download spreadsheet for physical inventory binder",
+  "restoreCompleteTitle": "Restore Complete",
+  "restoreFailedTitle": "Restore Failed",
+  "ifraLibraryTitle": "IFRA 51st Library",
+  "addBtn": "Add",
+  "updateBtn": "Update",
+  "invalidQuantityTitle": "Invalid Quantity",
+  "invalidQuantityMsg": "Please enter an amount greater than 0.",
+  "removeIngredientBtn": "Remove Ingredient",
+  "removeIngredientTitle": "Remove \"{name}\"?",
+  "@removeIngredientTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeIngredientMsg": "This will remove this aroma chemical ingredient from this formula.",
+  "dilutionShort": "{percent}% dilution",
+  "@dilutionShort": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraViolationShort": "IFRA Violation: {exposure}% > Max {max}%",
+  "@ifraViolationShort": {
+    "placeholders": {
+      "exposure": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraSafeShort": "IFRA Safe ({cat}): {exposure}% (Max {max}%)",
+  "@ifraSafeShort": {
+    "placeholders": {
+      "cat": {
+        "type": "String"
+      },
+      "exposure": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraSafetyViolations": "IFRA Safety Violations",
+  "targetWithGrams": "Target: {grams} g",
+  "@targetWithGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "stockWithGrams": "Stock {grams} g",
+  "@stockWithGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "noteWithDilution": "{note} • {dilution}% • Stock {grams} g",
+  "@noteWithDilution": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "dilution": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "setTargetBatchSize": "Set Target Batch Size",
+  "gramsUnit": "grams",
+  "recordWeightTitle": "Record Weight: {name}",
+  "@recordWeightTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWeightMsg": "Target: {grams} g\nPlace beaker on scale, tare, and dispense material.",
+  "@recordWeightMsg": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "recordScaleWeightBtn": "Record Scale Weight & Mark Done",
+  "incompleteCompoundingTitle": "Incomplete Compounding",
+  "incompleteCompoundingMsg": "{count} ingredient(s) have not been checked off on the scale. Finish compounding with only the recorded items and deduct their stock?",
+  "@incompleteCompoundingMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnToScale": "Return to Scale",
+  "finishAnyway": "Finish Anyway",
+  "dilutionProperties": "DILUTION & PROPERTIES",
+  "dilutionRatio": "Dilution Ratio",
+  "odorIntensity": "Odor Intensity",
+  "odorLifeBlotter": "Odor Life on Blotter",
+  "specificGravity": "Specific Gravity",
+  "ifraMaxUsage": "IFRA Max Usage",
+  "inventoryCosts": "INVENTORY & COSTS",
+  "currentStock": "Current Stock",
+  "inventoryValue": "Inventory Value",
+  "nomenclature": "NOMENCLATURE",
+  "perfumerNotesSection": "PERFUMER NOTES",
+  "editMaterialInfo": "Edit Material Information",
+  "deleteMaterial": "Delete Material",
+  "deleteMaterialTitle": "Delete \"{name}\"?",
+  "@deleteMaterialTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteMaterialMsg": "This will permanently delete this raw material from your lab inventory. This cannot be undone.",
+  "ifraProfileSection": "IFRA 51ST AMENDMENT PROFILE",
+  "riskEndpoint": "Risk Endpoint",
+  "viewAll18Ifra": "View all 18 IFRA categories & notes",
+  "naturalExtractNcs": "Natural Extract (NCS)",
+  "regulatedConstituents": "Regulated Constituents",
+  "supplierLotLine": "Supplier: {supplier} • Lot: {lot}",
+  "@supplierLotLine": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "lot": {
+        "type": "String"
+      }
+    }
+  },
+  "editReadyOil": "Edit Fragrance Oil",
+  "oilNameRequired": "Oil Name Required",
+  "oilNameRequiredMsg": "Please enter a name for the fragrance oil.",
+  "deleteReadyOilTitle": "Delete \"{name}\"?",
+  "@deleteReadyOilTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteReadyOilMsg": "This will permanently delete this ready fragrance oil from your inventory. This cannot be undone.",
+  "deleteReadyOilBtn": "Delete Fragrance Oil",
+  "oilInfoSection": "OIL INFORMATION",
+  "oilNameLabel": "Oil Name *",
+  "supplierLabel": "Supplier",
+  "lotBatchLabel": "Lot / Batch #",
+  "inventoryDosageSection": "INVENTORY & DOSAGE",
+  "stockGramsLabel": "Stock (g)",
+  "recDosageLabel": "Rec. Dosage %",
+  "costGramLabel": "Cost / Gram ($)",
+  "notesLabel": "Notes",
+  "foDilutionRecipe": "FO Dilution Recipe",
+  "batchTargets": "Batch targets",
+  "batchNameLabel": "Batch Name",
+  "totalFinishedWeight": "Total Finished Weight (g)",
+  "concentrationPercentLabel": "Concentration (%)",
+  "distilledWaterLabel": "Distilled Water (%)",
+  "benchScaleRecipe": "Bench scale weigh-in recipe",
+  "fragranceOilFo": "Fragrance Oil (FO)",
+  "perfumersAlcohol96": "96° Perfumer’s Alcohol",
+  "distilledWater": "Distilled Water",
+  "ofTotalSolution": "{percent}% of total solution",
+  "@ofTotalSolution": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "totalBatchWeight": "Total Batch Weight",
+  "startMaceration30d": "Start Maceration (30d)",
+  "macerationStartedTitle": "Maceration Batch Started",
+  "macerationStartedMsg": "Batch {batch} created! Timer and aging evaluation schedule is now active in Aging & Batches.",
+  "@macerationStartedMsg": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "greatBtn": "Great",
+  "batchConcLine": "Batch: {grams}g • Concentration: {conc}%",
+  "@batchConcLine": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "conc": {
+        "type": "String"
+      }
+    }
+  },
+  "editAgingBatch": "Edit Aging Batch",
+  "batchDetailsSection": "BATCH DETAILS",
+  "batchNameReqLabel": "Batch Name *",
+  "batchCodeLabel": "Batch Code",
+  "agingStageSection": "AGING STAGE",
+  "macerationPerfumeStage": "Maceration (Perfume)",
+  "maturationOilStage": "Maturation (Oil)",
+  "parametersSection": "PARAMETERS",
+  "targetDaysLabel": "Target Days",
+  "totalBatchGramsLabel": "Total Batch (g)",
+  "markBatchCompleted": "Mark Batch as Completed",
+  "markBatchCompletedTitle": "Mark Batch as Completed?",
+  "markBatchCompletedMsg": "This will move this batch to completed aging history and conclude the maceration/maturation schedule.",
+  "completeBatchBtn": "Complete Batch",
+  "deleteAgingBatchBtn": "Delete Aging Batch",
+  "deleteAgingBatchMsg": "This will permanently delete this aging batch and all its sensory evaluation records. This cannot be undone.",
+  "evaluationDayTitle": "Evaluation: Day {day}",
+  "@evaluationDayTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "visualClarity": "Visual clarity",
+  "crystalClear": "Crystal Clear",
+  "slightHaze": "Slight Haze",
+  "sediment": "Sediment",
+  "solutionColor": "Solution color",
+  "sensoryMaturityScores": "Sensory maturity scores (1–5)",
+  "alcoholSoftness": "Alcohol Softness / Dissipation",
+  "blendBalanceHarmony": "Blend Balance & Harmony",
+  "chillFilteredQuestion": "Chill-Filtered Solution?",
+  "perfumerSensoryLog": "Perfumer sensory log",
+  "sensoryLogPlaceholder": "Top notes smoothing, drydown longevity, off-notes",
+  "targetCompoundBatch": "TARGET COMPOUND BATCH",
+  "targetFinalVolumeMl": "Target Final Volume (ml)",
+  "targetStrengthAbv": "Target Strength (% ABV / °)",
+  "startingSpiritAbv": "Starting Spirit ABV (e.g. 96°)",
+  "requiredQuantitiesContraction": "REQUIRED QUANTITIES (WITH CONTRACTION)",
+  "baseSpiritVolume": "Base Spirit Volume:",
+  "distilledWaterVolume": "Distilled Water Volume:",
+  "alcoholContractionNote": "Note: Water volume includes thermodynamic ethanol-water contraction compensation for ambient 20°C.",
+  "selectSolvent": "Select solvent",
+  "mlToGrams": "ml → grams",
+  "gramsToMl": "grams → ml",
+  "inputVolumeMl": "Input Volume (ml)",
+  "inputMassGrams": "Input Mass (grams)",
+  "calculatedValueDensity": "Calculated value (density {density} g/cm³)",
+  "@calculatedValueDensity": {
+    "placeholders": {
+      "density": {
+        "type": "String"
+      }
+    }
+  },
+  "targetWeightScale": "Target Weight (Scale):",
+  "volumeLabel": "Volume:",
+  "standardsCount": "Standards ({count})",
+  "@standardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "naturalExtractsCount": "Natural Extracts ({count})",
+  "@naturalExtractsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchStandardsHint": "Search {count} standards, CAS, synonym",
+  "@searchStandardsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchNcsHint": "Search {count} essential oils, botanical, CAS",
+  "@searchNcsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restrictedFilter": "Restricted",
+  "prohibitedFilter": "Prohibited",
+  "specificationFilter": "Specification",
+  "noMatchingIfraStandards": "No matching IFRA standards",
+  "noMatchingNaturalExtracts": "No matching natural extracts",
+  "cat4Max": "Cat 4 max",
+  "synonymsSection": "Synonyms",
+  "officialNotesSpecs": "Official Notes & Specifications",
+  "all18IfraLimits": "All 18 IFRA Product Category Limits",
+  "ifraRegulatedConstituents": "IFRA-regulated constituents ({count})",
+  "@ifraRegulatedConstituents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deadlinesLine": "Deadlines — New: {newDate} • Existing: {existingDate}",
+  "@deadlinesLine": {
+    "placeholders": {
+      "newDate": {
+        "type": "String"
+      },
+      "existingDate": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsBtn": "Details",
+  "agingBatchDetailsTitle": "Batch Details",
+  "elapsedTimeLabel": "Elapsed Time",
+  "remainingTimeLabel": "Remaining Time",
+  "alcoholUsedLabel": "Alcohol Base",
+  "waterPercentLabel": "Water %",
+  "sensoryHistorySection": "SENSORY EVALUATIONS",
+  "noEvaluationsYet": "No sensory checks logged yet.",
+  "daysShortUnit": "{days}d",
+  "@daysShortUnit": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
+}

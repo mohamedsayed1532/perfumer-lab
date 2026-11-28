@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/formulas/presentation/formulas_list_screen.dart';
@@ -28,31 +29,42 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
 
   static const List<_TabItemData> _tabs = [
     _TabItemData(
+      keyName: 'Formulas',
       icon: CupertinoIcons.lab_flask,
       activeIcon: CupertinoIcons.lab_flask_solid,
-      label: 'Formulas',
     ),
     _TabItemData(
+      keyName: 'Materials',
       icon: CupertinoIcons.circle_grid_hex,
       activeIcon: CupertinoIcons.circle_grid_hex_fill,
-      label: 'Materials',
     ),
     _TabItemData(
+      keyName: 'Ready Oils',
       icon: CupertinoIcons.drop,
       activeIcon: CupertinoIcons.drop_fill,
-      label: 'Ready Oils',
     ),
     _TabItemData(
+      keyName: 'Aging',
       icon: CupertinoIcons.hourglass,
       activeIcon: CupertinoIcons.hourglass_bottomhalf_fill,
-      label: 'Aging',
     ),
     _TabItemData(
+      keyName: 'Utilities',
       icon: CupertinoIcons.slider_horizontal_3,
       activeIcon: CupertinoIcons.slider_horizontal_below_rectangle,
-      label: 'Utilities',
     ),
   ];
+
+  String _labelForTab(BuildContext context, int index) {
+    final l10n = context.l10n;
+    return switch (index) {
+      0 => l10n.tabFormulas,
+      1 => l10n.tabMaterials,
+      2 => l10n.tabReadyOils,
+      3 => l10n.tabAging,
+      _ => l10n.tabUtilities,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +125,11 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(_tabs.length, (index) {
               final tab = _tabs[index];
+              final label = _labelForTab(context, index);
               final isSelected = _currentIndex == index;
               return Expanded(
                 child: CupertinoButton(
-                  key: ValueKey('tab_${tab.label}'),
+                  key: ValueKey('tab_${tab.keyName}'),
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   onPressed: () {
@@ -125,7 +138,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                       setState(() => _currentIndex = index);
                     }
                   },
-                  child: _buildTabButton(context, tab, isSelected, isDark),
+                  child: _buildTabButton(context, tab, label, isSelected, isDark),
                 ),
               );
             }),
@@ -138,6 +151,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
   Widget _buildTabButton(
     BuildContext context,
     _TabItemData tab,
+    String label,
     bool isSelected,
     bool isDark,
   ) {
@@ -157,7 +171,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
           ),
           const SizedBox(height: 4),
           Text(
-            tab.label,
+            label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -173,13 +187,13 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
 }
 
 class _TabItemData {
+  final String keyName;
   final IconData icon;
   final IconData activeIcon;
-  final String label;
 
   const _TabItemData({
+    required this.keyName,
     required this.icon,
     required this.activeIcon,
-    required this.label,
   });
 }

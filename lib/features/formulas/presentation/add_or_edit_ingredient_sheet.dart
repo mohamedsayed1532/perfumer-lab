@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -79,6 +80,7 @@ class _AddOrEditIngredientSheetState
   }
 
   Future<void> _save(List<Material> materials) async {
+    final l10n = context.l10n;
     final matId = _selectedMaterialId ??
         (materials.isNotEmpty ? materials.first.id : null);
 
@@ -86,11 +88,10 @@ class _AddOrEditIngredientSheetState
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No Material Selected'),
-          content: const Text('Please select a raw material.'),
+          title: Text(l10n.noMaterialsInCatalog),
           actions: [
             CupertinoDialogAction(
-              child: const Text('OK'),
+              child: Text(l10n.ok),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -104,11 +105,11 @@ class _AddOrEditIngredientSheetState
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Invalid Quantity'),
-          content: const Text('Please enter an amount greater than 0.'),
+          title: Text(l10n.invalidQuantityTitle),
+          content: Text(l10n.invalidQuantityMsg),
           actions: [
             CupertinoDialogAction(
-              child: const Text('OK'),
+              child: Text(l10n.ok),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -138,21 +139,20 @@ class _AddOrEditIngredientSheetState
   }
 
   void _confirmDelete() {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Remove "${widget.existing!.material.name}"?'),
-        content: const Text(
-          'This will remove this aroma chemical ingredient from this formula.',
-        ),
+        title: Text(l10n.removeIngredientTitle(widget.existing!.material.name)),
+        content: Text(l10n.removeIngredientMsg),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Remove'),
+            child: Text(l10n.remove),
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(formulasRepositoryProvider);
@@ -168,6 +168,7 @@ class _AddOrEditIngredientSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
     final isEditing = widget.existing != null;
 
@@ -176,18 +177,18 @@ class _AddOrEditIngredientSheetState
         if (materials.isEmpty) {
           return CupertinoPageScaffold(
             navigationBar: CupertinoNavigationBar(
-              middle: const Text('Add Ingredient'),
+              middle: Text(l10n.addIngredientTitle),
               leading: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
             ),
-            child: const Center(
+            child: Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'No raw materials in catalog. Please catalog aroma chemicals in Materials tab first.',
+                  l10n.noMaterialsInCatalog,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -204,19 +205,19 @@ class _AddOrEditIngredientSheetState
               AppColors.systemGroupedBackground.resolveFrom(context),
           navigationBar: CupertinoNavigationBar(
             middle: Text(
-              isEditing ? 'Edit Ingredient' : 'Add Ingredient',
+              isEditing ? l10n.editIngredientTitle : l10n.addIngredientTitle,
               style: AppTypography.headline(context),
             ),
             leading: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             trailing: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: () => _save(materials),
               child: Text(
-                isEditing ? 'Save' : 'Add',
+                isEditing ? l10n.save : l10n.addBtn,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -226,7 +227,7 @@ class _AddOrEditIngredientSheetState
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               children: [
-                _buildSectionHeader('RAW MATERIAL'),
+                _buildSectionHeader(l10n.rawMaterialSection),
                 if (isEditing) ...[
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -285,7 +286,7 @@ class _AddOrEditIngredientSheetState
                   ),
                 ],
                 const SizedBox(height: 24),
-                _buildSectionHeader('CONCENTRATION UNIT'),
+                _buildSectionHeader(l10n.concentrationUnit),
                 SizedBox(
                   width: double.infinity,
                   child: CupertinoSlidingSegmentedControl<String>(
@@ -295,9 +296,9 @@ class _AddOrEditIngredientSheetState
                         .resolveFrom(context),
                     children: {
                       'ppt': _buildSegmentLabel(
-                          'Parts / Thousand (ppt)', _unitMode == 'ppt'),
+                          l10n.partsPer1000, _unitMode == 'ppt'),
                       'percent': _buildSegmentLabel(
-                          'Percentage (%)', _unitMode == 'percent'),
+                          '%', _unitMode == 'percent'),
                     },
                     onValueChanged: _onUnitModeChanged,
                   ),
@@ -305,7 +306,7 @@ class _AddOrEditIngredientSheetState
                 const SizedBox(height: 14),
                 _buildGroupedCard([
                   _buildRow(
-                    _unitMode == 'ppt' ? 'Amount (ppt) *' : 'Amount (%) *',
+                    _unitMode == 'ppt' ? l10n.amountPpt : l10n.amountPercent,
                     _valueController,
                     placeholder: _unitMode == 'ppt' ? '10.0' : '1.00',
                     keyboardType: const TextInputType.numberWithOptions(
@@ -314,7 +315,7 @@ class _AddOrEditIngredientSheetState
                   ),
                   _buildDivider(),
                   _buildRow(
-                    'Specified Dilution %',
+                    l10n.specifiedDilution,
                     _dilutionController,
                     placeholder: '100',
                     keyboardType: const TextInputType.numberWithOptions(
@@ -328,19 +329,22 @@ class _AddOrEditIngredientSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Equivalent Conversion:',
+                        l10n.equivalentConversion,
                         style: TextStyle(
                           fontSize: 13,
                           color:
                               AppColors.secondaryLabel.resolveFrom(context),
                         ),
                       ),
-                      Text(
-                        '${_calculatedPpt.toStringAsFixed(1)} ppt  =  ${_calculatedPercent.toStringAsFixed(2)}%',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.accent.resolveFrom(context),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '${_calculatedPpt.toStringAsFixed(1)} ppt  =  ${_calculatedPercent.toStringAsFixed(2)}%',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.accent.resolveFrom(context),
+                          ),
                         ),
                       ),
                     ],
@@ -353,15 +357,15 @@ class _AddOrEditIngredientSheetState
                     color: CupertinoColors.systemRed.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(14),
                     onPressed: _confirmDelete,
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(CupertinoIcons.trash,
+                        const Icon(CupertinoIcons.trash,
                             size: 18, color: CupertinoColors.systemRed),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
-                          'Remove Ingredient',
-                          style: TextStyle(
+                          l10n.removeIngredientBtn,
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: CupertinoColors.systemRed,

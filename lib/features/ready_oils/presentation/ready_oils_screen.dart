@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -13,6 +14,7 @@ class ReadyOilsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final readyOilsAsync = ref.watch(readyOilsStreamProvider);
 
     return LiquidGlassBackground(
@@ -22,7 +24,7 @@ class ReadyOilsScreen extends ConsumerWidget {
           slivers: [
             CupertinoSliverNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              largeTitle: const Text('Ready Fragrance Oils'),
+              largeTitle: Text(l10n.readyOilsTitle),
               trailing: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => _openSheet(context),
@@ -49,12 +51,12 @@ class ReadyOilsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'No Fragrance Oils Yet',
+                          l10n.noReadyOilsYet,
                           style: AppTypography.headline(context),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Tap + to add your supplier fragrance oils.',
+                          l10n.tapPlusReadyOil,
                           style: AppTypography.subheadline(context),
                         ),
                         const SizedBox(height: 16),
@@ -70,7 +72,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                   size: 18, color: AppColors.onAccent(context)),
                               const SizedBox(width: 6),
                               Text(
-                                'Add Fragrance Oil',
+                                l10n.addReadyOil,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.onAccent(context),
@@ -115,7 +117,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     Text(
-                                      '${oil.stockGrams.toStringAsFixed(1)} g',
+                                      '\u200E${oil.stockGrams.toStringAsFixed(1)} g',
                                       style: AppTypography.precisionNumber(
                                           context,
                                           fontSize: 17),
@@ -124,7 +126,10 @@ class ReadyOilsScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Supplier: ${oil.supplier ?? "Generic"} • Lot: ${oil.lotNumber ?? "N/A"}',
+                                  l10n.supplierLotLine(
+                                    oil.supplier ?? '—',
+                                    oil.lotNumber ?? 'N/A',
+                                  ),
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.secondaryLabel
@@ -156,7 +161,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                           ),
                                           const SizedBox(width: 4),
                                           Text(
-                                            'Edit',
+                                            l10n.edit,
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
@@ -191,7 +196,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
-                                            'Dilute & Bottle (EdP)',
+                                            l10n.diluteAndBottle,
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w600,

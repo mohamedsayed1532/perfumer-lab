@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -66,20 +67,22 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Evaluation: Day ${DateTime.now().difference(widget.batch.startDate).inDays}',
+        middle: Text(
+            l10n.evaluationDayTitle(DateTime.now().difference(widget.batch.startDate).inDays),
             style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
-          child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w600)),
+          child: Text(l10n.save, style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       ),
       child: SafeArea(
@@ -87,7 +90,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Visual clarity',
+              l10n.visualClarity,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -104,11 +107,11 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
                     .resolveFrom(context),
                 children: {
                   'crystal_clear': _buildClarityLabel(
-                      'Crystal Clear', _clarity == 'crystal_clear'),
+                      l10n.crystalClear, _clarity == 'crystal_clear'),
                   'slightly_hazy': _buildClarityLabel(
-                      'Slight Haze', _clarity == 'slightly_hazy'),
+                      l10n.slightHaze, _clarity == 'slightly_hazy'),
                   'sediment':
-                      _buildClarityLabel('Sediment', _clarity == 'sediment'),
+                      _buildClarityLabel(l10n.sediment, _clarity == 'sediment'),
                 },
                 onValueChanged: (val) {
                   if (val != null) setState(() => _clarity = val);
@@ -117,7 +120,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Solution color',
+              l10n.solutionColor,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -132,7 +135,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Sensory maturity scores (1–5)',
+              l10n.sensoryMaturityScores,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -154,7 +157,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
               child: Column(
                 children: [
                   _buildRatingRow(
-                    'Alcohol Softness / Dissipation',
+                    l10n.alcoholSoftness,
                     _alcoholSoftness,
                     (val) => setState(() => _alcoholSoftness = val),
                   ),
@@ -164,7 +167,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
                     color: AppColors.separator.resolveFrom(context),
                   ),
                   _buildRatingRow(
-                    'Blend Balance & Harmony',
+                    l10n.blendBalanceHarmony,
                     _harmonyScore,
                     (val) => setState(() => _harmonyScore = val),
                   ),
@@ -176,7 +179,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Chill-Filtered Solution?',
+                  l10n.chillFilteredQuestion,
                   style: TextStyle(
                     fontSize: 16,
                     color: AppColors.label.resolveFrom(context),
@@ -190,7 +193,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Perfumer sensory log',
+              l10n.perfumerSensoryLog,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -201,8 +204,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
             CupertinoTextField(
               controller: _notesController,
               maxLines: 4,
-              placeholder:
-                  'Top notes smoothing, drydown longevity, off-notes',
+              placeholder: l10n.sensoryLogPlaceholder,
               padding: const EdgeInsets.all(12),
             ),
           ],

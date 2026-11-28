@@ -1,5 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/lab_backup_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -13,7 +15,17 @@ class LabUtilitiesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final backupService = ref.watch(labBackupServiceProvider);
+    final prefs = ref.watch(appPreferencesProvider);
+    final prefsNotifier = ref.read(appPreferencesProvider.notifier);
+
+    final currentLanguageLabel = kSupportedAppLanguages
+        .firstWhere(
+          (e) => e.$1 == prefs.localeCode,
+          orElse: () => kSupportedAppLanguages.first,
+        )
+        .$2;
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
@@ -22,15 +34,114 @@ class LabUtilitiesScreen extends ConsumerWidget {
           slivers: [
             CupertinoSliverNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              largeTitle: const Text('Lab Utilities'),
+              largeTitle: Text(l10n.labUtilitiesTitle),
+            ),
+
+            // Section 0: App Preferences (Theme & Language)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: Text(
+                  l10n.appPreferencesSection,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.secondaryLabel.resolveFrom(context),
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    LiquidGlass(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                CupertinoIcons.sun_max_fill,
+                                size: 18,
+                                color: AppColors.accent.resolveFrom(context),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                l10n.appearanceTitle,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.label.resolveFrom(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: CupertinoSlidingSegmentedControl<
+                                AppThemeMode>(
+                              groupValue: prefs.themeMode,
+                              thumbColor: AppColors.accent.resolveFrom(context),
+                              backgroundColor: AppColors.recessedWell
+                                  .resolveFrom(context),
+                              children: {
+                                AppThemeMode.system: _buildThemeLabel(
+                                  context,
+                                  l10n.themeSystem,
+                                  prefs.themeMode == AppThemeMode.system,
+                                ),
+                                AppThemeMode.light: _buildThemeLabel(
+                                  context,
+                                  l10n.themeLight,
+                                  prefs.themeMode == AppThemeMode.light,
+                                ),
+                                AppThemeMode.dark: _buildThemeLabel(
+                                  context,
+                                  l10n.themeDark,
+                                  prefs.themeMode == AppThemeMode.dark,
+                                ),
+                              },
+                              onValueChanged: (mode) {
+                                if (mode != null) {
+                                  LabHaptics.selection();
+                                  prefsNotifier.setThemeMode(mode);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.globe,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: l10n.languageTitle,
+                      subtitle: currentLanguageLabel,
+                      onTap: () => _showLanguagePicker(
+                        context,
+                        prefs.localeCode,
+                        prefsNotifier,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
 
             // Section 1: Interactive Calculators
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
                 child: Text(
-                  'Lab calculators',
+                  l10n.labCalculatorsSection,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -48,8 +159,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.flame_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Alcohol Gauging & Proof',
-                      subtitle: 'Dilute 96° to 80° or 70° with contraction factor',
+                      title: l10n.alcoholGaugingTitle,
+                      subtitle: l10n.alcoholGaugingSub,
                       onTap: () {
                         showCupertinoModalPopup(
                           context: context,
@@ -62,8 +173,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.drop_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Solvent Density & Mass',
-                      subtitle: 'Convert ml to grams via DPG, TEC, IPM density',
+                      title: l10n.solventDensityTitle,
+                      subtitle: l10n.solventDensitySub,
                       onTap: () {
                         showCupertinoModalPopup(
                           context: context,
@@ -76,8 +187,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.shield_lefthalf_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'IFRA 51st Amendment Limits',
-                      subtitle: 'Search all 263 standards & 302 natural extracts',
+                      title: l10n.ifraLimitsTitle,
+                      subtitle: l10n.ifraLimitsSub,
                       onTap: () {
                         showCupertinoModalPopup(
                           context: context,
@@ -95,7 +206,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 6),
                 child: Text(
-                  'Formulas & backups',
+                  l10n.formulasBackupsSection,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -113,8 +224,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.arrow_down_doc_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Backup Database (JSON)',
-                      subtitle: 'Export formulas, raw materials & aging logs',
+                      title: l10n.backupDatabaseTitle,
+                      subtitle: l10n.backupDatabaseSub,
                       onTap: () async {
                         await LabHaptics.selection();
                         await backupService.exportDatabaseBackup();
@@ -125,16 +236,17 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.arrow_up_doc_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Restore Database (JSON)',
-                      subtitle: 'Import a previously exported JSON lab backup',
+                      title: l10n.restoreDatabaseTitle,
+                      subtitle: l10n.restoreDatabaseSub,
                       onTap: () async {
                         await LabHaptics.selection();
-                        final count = await backupService.importDatabaseBackup();
+                        final count =
+                            await backupService.importDatabaseBackup();
                         if (context.mounted && count > 0) {
                           _showInfoDialog(
                             context,
-                            'Restore Completed',
-                            'Successfully restored $count records into your laboratory database.',
+                            l10n.restoreCompleteTitle,
+                            '$count',
                           );
                           LabHaptics.batchSuccess();
                         }
@@ -145,8 +257,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.table,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Export Materials Catalog (CSV)',
-                      subtitle: 'Download spreadsheet for physical inventory binder',
+                      title: l10n.exportCsvTitle,
+                      subtitle: l10n.exportCsvSub,
                       onTap: () async {
                         await LabHaptics.selection();
                         await backupService.exportMaterialsCsv();
@@ -159,6 +271,63 @@ class LabUtilitiesScreen extends ConsumerWidget {
 
             const SliverToBoxAdapter(child: SizedBox(height: 100)),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThemeLabel(
+    BuildContext context,
+    String text,
+    bool isSelected,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          color: isSelected
+              ? AppColors.onAccent(context)
+              : AppColors.label.resolveFrom(context),
+        ),
+      ),
+    );
+  }
+
+  void _showLanguagePicker(
+    BuildContext context,
+    String currentCode,
+    AppPreferencesNotifier notifier,
+  ) {
+    final l10n = context.l10n;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: Text(l10n.languageTitle),
+        actions: kSupportedAppLanguages
+            .map(
+              (lang) => CupertinoActionSheetAction(
+                onPressed: () {
+                  LabHaptics.selection();
+                  notifier.setLocaleCode(lang.$1);
+                  Navigator.pop(ctx);
+                },
+                child: Text(
+                  lang.$1 == currentCode ? '${lang.$2} ✓' : lang.$2,
+                  style: TextStyle(
+                    fontWeight: lang.$1 == currentCode
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+              ),
+            )
+            .toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.cancel),
         ),
       ),
     );
@@ -221,6 +390,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
   }
 
   void _showInfoDialog(BuildContext context, String title, String content) {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
@@ -231,7 +401,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('OK'),
+            child: Text(l10n.ok),
             onPressed: () => Navigator.pop(ctx),
           ),
         ],

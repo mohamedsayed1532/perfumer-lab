@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -62,13 +63,13 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('IFRA 51st Library',
+                Text(context.l10n.ifraLibraryTitle,
                     style: AppTypography.headline(context)),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Done',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(context.l10n.done,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -78,7 +79,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
               child: Center(child: CupertinoActivityIndicator()),
             ),
             error: (err, _) => Expanded(
-              child: Center(child: Text('Error loading IFRA database: $err')),
+              child: Center(child: Text(context.l10n.errorPrefix('$err'))),
             ),
             data: (catalog) => Expanded(
               child: Column(
@@ -96,12 +97,12 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                         children: {
                           'standards': _buildModeTab(
                             context,
-                            'Standards (${catalog.standards.length})',
+                            context.l10n.standardsCount(catalog.standards.length),
                             _mode == 'standards',
                           ),
                           'ncs': _buildModeTab(
                             context,
-                            'Natural Extracts (${catalog.ncsEntries.length})',
+                            context.l10n.naturalExtractsCount(catalog.ncsEntries.length),
                             _mode == 'ncs',
                           ),
                         },
@@ -116,8 +117,8 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                     child: CupertinoSearchTextField(
                       focusNode: _focusNode,
                       placeholder: _mode == 'standards'
-                          ? 'Search 263 standards, CAS, synonym'
-                          : 'Search 302 essential oils, botanical, CAS',
+                          ? context.l10n.searchStandardsHint(catalog.standards.length)
+                          : context.l10n.searchNcsHint(catalog.ncsEntries.length),
                       placeholderStyle: TextStyle(
                         color: AppColors.tertiaryLabel.resolveFrom(context),
                         fontSize: 14,
@@ -153,13 +154,13 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                       child: Row(
                         children: [
-                          _buildFilterChip('all', 'All'),
+                          _buildFilterChip('all', context.l10n.all),
                           const SizedBox(width: 8),
-                          _buildFilterChip('restricted', 'Restricted'),
+                          _buildFilterChip('restricted', context.l10n.restrictedFilter),
                           const SizedBox(width: 8),
-                          _buildFilterChip('prohibited', 'Prohibited'),
+                          _buildFilterChip('prohibited', context.l10n.prohibitedFilter),
                           const SizedBox(width: 8),
-                          _buildFilterChip('spec', 'Specification'),
+                          _buildFilterChip('spec', context.l10n.specificationFilter),
                           const SizedBox(width: 8),
                           _buildFilterChip('51', '51st Amdt'),
                         ],
@@ -246,7 +247,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
     if (filtered.isEmpty) {
       return Center(
         child: Text(
-          'No matching IFRA standards',
+          context.l10n.noMatchingIfraStandards,
           style: AppTypography.subheadline(context),
         ),
       );
@@ -327,7 +328,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Cat 4 max',
+                      context.l10n.cat4Max,
                       style: TextStyle(
                         fontSize: 10.5,
                         color: AppColors.tertiaryLabel.resolveFrom(context),
@@ -355,7 +356,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
     if (filtered.isEmpty) {
       return Center(
         child: Text(
-          'No matching natural extracts',
+          context.l10n.noMatchingNaturalExtracts,
           style: AppTypography.subheadline(context),
         ),
       );
@@ -473,8 +474,8 @@ class IfraStandardDetailSheet extends StatelessWidget {
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Done',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(context.l10n.done,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -524,7 +525,7 @@ class IfraStandardDetailSheet extends StatelessWidget {
                       if (standard.endpoint.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Risk endpoint: ${standard.endpoint}',
+                          '${context.l10n.riskEndpoint}: ${standard.endpoint}',
                           style: TextStyle(
                             fontSize: 13,
                             color:
@@ -536,7 +537,10 @@ class IfraStandardDetailSheet extends StatelessWidget {
                           standard.deadlineExisting.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Deadlines — New: ${standard.deadlineNew} • Existing: ${standard.deadlineExisting}',
+                          context.l10n.deadlinesLine(
+                            standard.deadlineNew,
+                            standard.deadlineExisting,
+                          ),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.tertiaryLabel.resolveFrom(context),
@@ -548,7 +552,7 @@ class IfraStandardDetailSheet extends StatelessWidget {
                 ),
                 if (standard.synonyms.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  _buildHeader(context, 'Synonyms'),
+                  _buildHeader(context, context.l10n.synonymsSection),
                   LiquidGlass(
                     padding: const EdgeInsets.all(14),
                     borderRadius: BorderRadius.circular(14),
@@ -563,7 +567,7 @@ class IfraStandardDetailSheet extends StatelessWidget {
                 ],
                 if (standard.notes.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  _buildHeader(context, 'Official Notes & Specifications'),
+                  _buildHeader(context, context.l10n.officialNotesSpecs),
                   LiquidGlass(
                     padding: const EdgeInsets.all(14),
                     borderRadius: BorderRadius.circular(14),
@@ -578,7 +582,7 @@ class IfraStandardDetailSheet extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                _buildHeader(context, 'All 18 IFRA Product Category Limits'),
+                _buildHeader(context, context.l10n.all18IfraLimits),
                 LiquidGlass(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   borderRadius: BorderRadius.circular(14),
@@ -703,8 +707,8 @@ class IfraNcsDetailSheet extends ConsumerWidget {
                 CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Done',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(context.l10n.done,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -745,7 +749,7 @@ class IfraNcsDetailSheet extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 8),
                   child: Text(
-                    'IFRA-regulated constituents (${ncs.constituents.length})',
+                    context.l10n.ifraRegulatedConstituents(ncs.constituents.length),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

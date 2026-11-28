@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -16,6 +17,7 @@ class MaterialDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     IconData noteIcon;
     Color noteColor;
     String noteLabel;
@@ -23,18 +25,18 @@ class MaterialDetailSheet extends ConsumerWidget {
       case 'top':
         noteIcon = CupertinoIcons.triangle;
         noteColor = CupertinoColors.systemYellow;
-        noteLabel = 'TOP NOTE';
+        noteLabel = l10n.topNote;
         break;
       case 'heart':
         noteIcon = CupertinoIcons.heart_fill;
         noteColor = CupertinoColors.systemPink;
-        noteLabel = 'HEART NOTE';
+        noteLabel = l10n.heartNote;
         break;
       case 'base':
       default:
         noteIcon = CupertinoIcons.triangle_fill;
         noteColor = CupertinoColors.systemPurple;
-        noteLabel = 'BASE NOTE';
+        noteLabel = l10n.baseNote;
         break;
     }
 
@@ -53,7 +55,7 @@ class MaterialDetailSheet extends ConsumerWidget {
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Done'),
+          child: Text(l10n.done),
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -64,9 +66,9 @@ class MaterialDetailSheet extends ConsumerWidget {
               builder: (ctx) => CreateMaterialSheet(existing: material),
             );
           },
-          child: const Text(
-            'Edit',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          child: Text(
+            l10n.edit,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -147,25 +149,28 @@ class MaterialDetailSheet extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Organ & Dilution Specifications
-            _buildSectionHeader(context, 'DILUTION & PROPERTIES'),
+            _buildSectionHeader(context, l10n.dilutionProperties),
             _buildGroupedCard(context, [
               _buildDetailRow(
                 context,
-                'Dilution Ratio',
-                '${material.dilutionPercent.toStringAsFixed(0)}% in ${material.defaultSolvent ?? "Neat"}',
+                l10n.dilutionRatio,
+                material.defaultSolvent == null ||
+                        material.defaultSolvent == 'Neat (100%)'
+                    ? '\u200E${material.dilutionPercent.toStringAsFixed(0)}% (Neat)'
+                    : '\u200E${material.dilutionPercent.toStringAsFixed(0)}% in ${material.defaultSolvent}',
               ),
               _buildDivider(context),
               _buildDetailRow(
                 context,
-                'Odor Intensity',
-                '${material.intensity} / 5',
+                l10n.odorIntensity,
+                '\u200E${material.intensity} / 5',
               ),
               if (material.odorLife != null &&
                   material.odorLife!.trim().isNotEmpty) ...[
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  'Odor Life on Blotter',
+                  l10n.odorLifeBlotter,
                   material.odorLife!,
                 ),
               ],
@@ -173,15 +178,15 @@ class MaterialDetailSheet extends ConsumerWidget {
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  'Specific Gravity',
-                  '${material.density!.toStringAsFixed(4)} g/ml',
+                  l10n.specificGravity,
+                  '\u200E${material.density!.toStringAsFixed(4)} g/ml',
                 ),
               ],
               if (material.idealMaxPercent != null) ...[
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  'IFRA Max Usage',
+                  l10n.ifraMaxUsage,
                   '${material.idealMaxPercent!.toStringAsFixed(2)}%',
                 ),
               ],
@@ -189,12 +194,12 @@ class MaterialDetailSheet extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Stock & Cost
-            _buildSectionHeader(context, 'INVENTORY & COSTS'),
+            _buildSectionHeader(context, l10n.inventoryCosts),
             _buildGroupedCard(context, [
               _buildDetailRow(
                 context,
-                'Current Stock',
-                '${material.stockGrams.toStringAsFixed(1)} g',
+                l10n.currentStock,
+                '\u200E${material.stockGrams.toStringAsFixed(1)} g',
                 valueColor: material.stockGrams > 0
                     ? CupertinoColors.systemGreen
                     : CupertinoColors.systemRed,
@@ -204,14 +209,14 @@ class MaterialDetailSheet extends ConsumerWidget {
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  'Cost per Gram',
-                  '\$${material.costPerGram.toStringAsFixed(2)} / g',
+                  l10n.costPerGram,
+                  '\u200E\$${material.costPerGram.toStringAsFixed(2)} / g',
                 ),
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  'Inventory Value',
-                  '\$${(material.stockGrams * material.costPerGram).toStringAsFixed(2)}',
+                  l10n.inventoryValue,
+                  '\u200E\$${(material.stockGrams * material.costPerGram).toStringAsFixed(2)}',
                 ),
               ],
             ]),
@@ -220,12 +225,12 @@ class MaterialDetailSheet extends ConsumerWidget {
             // Botanical / Chemical Nomenclature
             if (material.botanicalName != null ||
                 material.iupacName != null) ...[
-              _buildSectionHeader(context, 'NOMENCLATURE'),
+              _buildSectionHeader(context, l10n.nomenclature),
               _buildGroupedCard(context, [
                 if (material.botanicalName != null) ...[
                   _buildDetailRow(
                     context,
-                    'Botanical Name',
+                    l10n.botanicalNameLabel,
                     material.botanicalName!,
                   ),
                 ],
@@ -235,7 +240,7 @@ class MaterialDetailSheet extends ConsumerWidget {
                 if (material.iupacName != null) ...[
                   _buildDetailRow(
                     context,
-                    'IUPAC Name',
+                    l10n.iupacNameLabel,
                     material.iupacName!,
                   ),
                 ],
@@ -246,7 +251,7 @@ class MaterialDetailSheet extends ConsumerWidget {
             // Notes / Description
             if (material.description != null &&
                 material.description!.trim().isNotEmpty) ...[
-              _buildSectionHeader(context, 'PERFUMER NOTES'),
+              _buildSectionHeader(context, l10n.perfumerNotesSection),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -337,14 +342,14 @@ class MaterialDetailSheet extends ConsumerWidget {
                   builder: (ctx) => CreateMaterialSheet(existing: material),
                 );
               },
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(CupertinoIcons.pencil, size: 18),
-                  SizedBox(width: 8),
+                  const Icon(CupertinoIcons.pencil, size: 18),
+                  const SizedBox(width: 8),
                   Text(
-                    'Edit Material Information',
-                    style: TextStyle(
+                    l10n.editMaterialInfo,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -358,14 +363,14 @@ class MaterialDetailSheet extends ConsumerWidget {
               color: CupertinoColors.systemRed.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
               onPressed: () => _confirmDelete(context, ref),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(CupertinoIcons.trash,
+                  const Icon(CupertinoIcons.trash,
                       size: 18, color: CupertinoColors.systemRed),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    'Delete Material',
+                    l10n.deleteMaterial,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -397,8 +402,9 @@ class MaterialDetailSheet extends ConsumerWidget {
 
     if (std == null && ncs == null) return const [];
 
+    final l10n = context.l10n;
     return [
-      _buildSectionHeader(context, 'IFRA 51ST AMENDMENT PROFILE'),
+      _buildSectionHeader(context, l10n.ifraProfileSection),
       if (std != null)
         GestureDetector(
           onTap: () {
@@ -435,7 +441,7 @@ class MaterialDetailSheet extends ConsumerWidget {
             ),
             if (std.endpoint.isNotEmpty) ...[
               _buildDivider(context),
-              _buildDetailRow(context, 'Risk Endpoint', std.endpoint),
+              _buildDetailRow(context, l10n.riskEndpoint, std.endpoint),
             ],
             _buildDivider(context),
             Padding(
@@ -444,7 +450,7 @@ class MaterialDetailSheet extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'View all 18 IFRA categories & notes',
+                    l10n.viewAll18Ifra,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -473,7 +479,7 @@ class MaterialDetailSheet extends ConsumerWidget {
           child: _buildGroupedCard(context, [
             _buildDetailRow(
               context,
-              'Natural Extract (NCS)',
+              l10n.naturalExtractNcs,
               ncs.name,
               valueColor: AppColors.naturalGreen.resolveFrom(context),
               isBold: true,
@@ -481,8 +487,8 @@ class MaterialDetailSheet extends ConsumerWidget {
             _buildDivider(context),
             _buildDetailRow(
               context,
-              'Regulated Constituents',
-              '${ncs.constituents.length} entries (tap to inspect)',
+              l10n.regulatedConstituents,
+              '${ncs.constituents.length}',
             ),
           ]),
         ),
@@ -492,21 +498,20 @@ class MaterialDetailSheet extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete "${material.name}"?'),
-        content: const Text(
-          'This will permanently delete this raw material from your lab inventory. This cannot be undone.',
-        ),
+        title: Text(l10n.deleteMaterialTitle(material.name)),
+        content: Text(l10n.deleteMaterialMsg),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(materialsRepositoryProvider);

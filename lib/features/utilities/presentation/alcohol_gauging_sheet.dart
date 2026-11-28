@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -53,6 +54,7 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.75,
       decoration: BoxDecoration(
@@ -78,10 +80,10 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Alcohol Gauging & Proof', style: AppTypography.headline(context)),
+                Text(l10n.alcoholGaugingTitle, style: AppTypography.headline(context)),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(l10n.done, style: const TextStyle(fontWeight: FontWeight.w600)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -98,7 +100,7 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TARGET COMPOUND BATCH',
+                        l10n.targetCompoundBatch,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -107,11 +109,11 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      _buildInputField('Target Final Volume (ml)', _targetVolumeController),
+                      _buildInputField(l10n.targetFinalVolumeMl, _targetVolumeController),
                       const SizedBox(height: 10),
-                      _buildInputField('Target Strength (% ABV / °)', _targetABVController),
+                      _buildInputField(l10n.targetStrengthAbv, _targetABVController),
                       const SizedBox(height: 10),
-                      _buildInputField('Starting Spirit ABV (e.g. 96°)', _startABVController),
+                      _buildInputField(l10n.startingSpiritAbv, _startABVController),
                     ],
                   ),
                 ),
@@ -123,7 +125,7 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'REQUIRED QUANTITIES (WITH CONTRACTION)',
+                        l10n.requiredQuantitiesContraction,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -135,9 +137,9 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Base Spirit Volume:', style: TextStyle(fontSize: 15)),
+                          Text(l10n.baseSpiritVolume, style: const TextStyle(fontSize: 15)),
                           Text(
-                            '${_alcoholNeededMl.toStringAsFixed(1)} ml',
+                            '\u200E${_alcoholNeededMl.toStringAsFixed(1)} ml',
                             style: AppTypography.precisionNumber(context, fontSize: 17),
                           ),
                         ],
@@ -146,16 +148,16 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Distilled Water Volume:', style: TextStyle(fontSize: 15)),
+                          Text(l10n.distilledWaterVolume, style: const TextStyle(fontSize: 15)),
                           Text(
-                            '${_waterNeededMl.toStringAsFixed(1)} ml',
+                            '\u200E${_waterNeededMl.toStringAsFixed(1)} ml',
                             style: AppTypography.precisionNumber(context, fontSize: 17),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Note: Water volume includes thermodynamic ethanol-water contraction compensation for ambient 20°C.',
+                        l10n.alcoholContractionNote,
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.secondaryLabel.resolveFrom(context),

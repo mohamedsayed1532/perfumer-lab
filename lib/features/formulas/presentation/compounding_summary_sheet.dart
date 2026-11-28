@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -66,11 +67,12 @@ class CompoundingSummarySheet extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Compounding Complete',
+                            Text(
+                              context.l10n.compoundingComplete,
                               style: TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
+                                color: AppColors.label.resolveFrom(context),
                               ),
                             ),
                             Text(
@@ -87,7 +89,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                     ),
                     CupertinoButton(
                       padding: EdgeInsets.zero,
-                      child: const Text('Done'),
+                      child: Text(context.l10n.done),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -99,10 +101,10 @@ class CompoundingSummarySheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0x1AFFFFFF),
+                    color: AppColors.recessedWell.resolveFrom(context),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0x2AFFFFFF),
+                      color: AppColors.cardBorder.resolveFrom(context),
                       width: 1,
                     ),
                   ),

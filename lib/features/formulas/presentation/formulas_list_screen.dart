@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
@@ -22,6 +23,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final formulasAsync = ref.watch(formulasWithItemsStreamProvider);
     final catalog = ref.watch(ifraCatalogProvider).value;
 
@@ -32,7 +34,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
           slivers: [
             CupertinoSliverNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              largeTitle: const Text('Formulas Lab'),
+              largeTitle: Text(l10n.formulasLabTitle),
               trailing: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () => _openCreateFormula(context),
@@ -60,11 +62,11 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               color: AppColors.tertiaryLabel.resolveFrom(context),
                             ),
                             const SizedBox(height: 12),
-                            Text('No Formulas Created Yet',
+                            Text(l10n.noFormulasTitle,
                                 style: AppTypography.headline(context)),
                             const SizedBox(height: 6),
                             Text(
-                              'Tap + to create your first fragrance formula.',
+                              l10n.noFormulasSubtitle,
                               textAlign: TextAlign.center,
                               style: AppTypography.subheadline(context),
                             ),
@@ -82,7 +84,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                                       color: AppColors.onAccent(context)),
                                   const SizedBox(width: 8),
                                   Text(
-                                    'Create Formula',
+                                    l10n.createFormula,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.onAccent(context),
@@ -134,9 +136,9 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               Expanded(
                                 child: _buildTelemetryTile(
                                   context,
-                                  label: 'Active Trials',
+                                  label: l10n.activeTrials,
                                   value: '${allFormulas.length}',
-                                  sub: 'formulations',
+                                  sub: l10n.formulationsSub,
                                   valueColor: AppColors.label.resolveFrom(context),
                                 ),
                               ),
@@ -144,9 +146,9 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               Expanded(
                                 child: _buildTelemetryTile(
                                   context,
-                                  label: 'IFRA 51st',
+                                  label: l10n.ifra51st,
                                   value: '$compliantCount/${allFormulas.length}',
-                                  sub: 'compliant',
+                                  sub: l10n.compliantSub,
                                   valueColor: AppColors.naturalGreen
                                       .resolveFrom(context),
                                 ),
@@ -155,10 +157,10 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               Expanded(
                                 child: _buildTelemetryTile(
                                   context,
-                                  label: 'Ready',
+                                  label: l10n.readyLabel,
                                   value:
                                       '${allFormulas.where((f) => f.totalPpt >= 950).length}',
-                                  sub: 'balanced',
+                                  sub: l10n.balancedSub,
                                   valueColor:
                                       AppColors.accentInk.resolveFrom(context),
                                 ),
@@ -183,13 +185,13 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                                 .resolveFrom(context),
                             children: {
                               'all': _buildFilterTab(
-                                  context, 'All (${allFormulas.length})', _filter == 'all'),
+                                  context, l10n.allCount(allFormulas.length), _filter == 'all'),
                               'conc': _buildFilterTab(
-                                  context, 'Concentrate', _filter == 'conc'),
+                                  context, l10n.concentrate, _filter == 'conc'),
                               'edp': _buildFilterTab(
-                                  context, 'EdP', _filter == 'edp'),
+                                  context, l10n.edp, _filter == 'edp'),
                               'edt': _buildFilterTab(
-                                  context, 'EdT', _filter == 'edt'),
+                                  context, l10n.edt, _filter == 'edt'),
                             },
                             onValueChanged: (v) {
                               if (v != null) setState(() => _filter = v);
@@ -356,9 +358,10 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
         ? AppColors.naturalGreen.resolveFrom(context)
         : CupertinoColors.systemRed;
 
+    final l10n = context.l10n;
     final concText = formula.targetConcentrationPercent >= 99.5
-        ? 'Pure Concentrate • 100%'
-        : 'Eau de Parfum • ${formula.targetConcentrationPercent.toStringAsFixed(0)}%';
+        ? '${l10n.pureConcentrate} • 100%'
+        : '${l10n.eauDeParfum} • ${formula.targetConcentrationPercent.toStringAsFixed(0)}%';
 
     return GestureDetector(
       onTap: () => _openDetail(context, formula.id),
@@ -449,7 +452,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            isCompliant ? 'IFRA 51 Pass' : 'IFRA Alert',
+                            isCompliant ? l10n.ifra51Pass : l10n.ifraAlert,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -481,7 +484,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Volatility profile',
+                  l10n.volatilityProfile,
                   style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.tertiaryLabel.resolveFrom(context),
@@ -540,7 +543,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     size: 13, color: AppColors.tertiaryLabel.resolveFrom(context)),
                 const SizedBox(width: 5),
                 Text(
-                  '${items.length} ${items.length == 1 ? 'material' : 'materials'}',
+                  l10n.materialsCount(items.length),
                   style: AppTypography.monoData(context, fontSize: 11.5),
                 ),
                 const Spacer(),
@@ -553,7 +556,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   borderRadius: BorderRadius.circular(8),
                   onPressed: () => _openDetail(context, formula.id),
                   child: Text(
-                    'Inspector',
+                    l10n.inspector,
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -579,7 +582,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                       );
                     },
                     child: Text(
-                      'Compound',
+                      l10n.compound,
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,

@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
@@ -10,6 +11,7 @@ import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/formulas_repository.dart';
 import 'bench_compounding_screen.dart';
 import 'add_or_edit_ingredient_sheet.dart';
+import 'create_formula_sheet.dart';
 import 'widgets/ifra_safety_banner.dart';
 import 'widgets/olfactory_pyramid_bar.dart';
 
@@ -25,15 +27,22 @@ class FormulaDetailScreen extends ConsumerStatefulWidget {
 class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   String _viewMode = 'ppt'; // 'ppt' | 'grams' | 'active'
   String _ifraCategory = 'Cat 4';
+  late final Stream<FormulaWithMaterials?> _formulaStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _formulaStream =
+        ref.read(formulasRepositoryProvider).watchFormulaWithItems(widget.formulaId);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final repo = ref.watch(formulasRepositoryProvider);
-    final formulaStream = repo.watchFormulaWithItems(widget.formulaId);
+    final l10n = context.l10n;
     final catalog = ref.watch(ifraCatalogProvider).value;
 
     return StreamBuilder<FormulaWithMaterials?>(
-      stream: formulaStream,
+      stream: _formulaStream,
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data == null) {
           return const CupertinoPageScaffold(
@@ -141,7 +150,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Formula integrity',
+                                  l10n.formulaIntegrity,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -150,7 +159,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '${totalPercent.toStringAsFixed(2)}% Balanced',
+                                  l10n.balancedPercent(totalPercent.toStringAsFixed(2)),
                                   style: AppTypography.monoData(
                                     context,
                                     fontSize: 12,
@@ -198,7 +207,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'IFRA Compliance Check',
+                              l10n.ifraComplianceCheck,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
@@ -276,9 +285,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                               .secondarySystemGroupedBackground
                               .resolveFrom(context),
                           children: {
-                            'ppt': _buildModeTab('Parts / 1000', _viewMode == 'ppt'),
-                            'grams': _buildModeTab('Weight (100g)', _viewMode == 'grams'),
-                            'active': _buildModeTab('Pure Active', _viewMode == 'active'),
+                            'ppt': _buildModeTab(l10n.partsPer1000, _viewMode == 'ppt'),
+                            'grams': _buildModeTab(l10n.weight100g, _viewMode == 'grams'),
+                            'active': _buildModeTab(l10n.pureActive, _viewMode == 'active'),
                           },
                           onValueChanged: (v) {
                             if (v != null) setState(() => _viewMode = v);
@@ -303,11 +312,11 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                       .resolveFrom(context),
                                 ),
                                 const SizedBox(height: 12),
-                                Text('Nothing here yet',
+                                Text(l10n.noIngredientsYet,
                                     style: AppTypography.headline(context)),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Tap + to add your first material and begin the accord.',
+                                  l10n.noIngredientsHint,
                                   style: AppTypography.subheadline(context),
                                 ),
                                 const SizedBox(height: 16),
@@ -325,7 +334,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                           color: AppColors.onAccent(context)),
                                       const SizedBox(width: 6),
                                       Text(
-                                        'Add Ingredient',
+                                        l10n.addIngredientTitle,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.onAccent(context),
@@ -376,7 +385,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                     color: AppColors.label.resolveFrom(context)),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Ingredient',
+                                  l10n.addIngredientBtn,
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -411,7 +420,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Scale & Compound',
+                                    l10n.scaleAndCompound,
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
@@ -510,19 +519,19 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
 
     final sections = [
       (
-        title: 'Top notes',
+        title: context.l10n.topNotes,
         color: AppColors.accent.resolveFrom(context),
         icon: CupertinoIcons.sparkles,
         rows: topItems,
       ),
       (
-        title: 'Heart notes',
+        title: context.l10n.heartNotes,
         color: AppColors.naturalGreen.resolveFrom(context),
         icon: CupertinoIcons.heart_fill,
         rows: heartItems,
       ),
       (
-        title: 'Base notes',
+        title: context.l10n.baseNotes,
         color: AppColors.secondaryLabel.resolveFrom(context),
         icon: CupertinoIcons.shield_fill,
         rows: baseItems,
@@ -696,7 +705,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${item.specifiedDilutionPercent.toStringAsFixed(0)}% dilution${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • ${mat.casNumber}' : ''}',
+                    '${context.l10n.dilutionShort(item.specifiedDilutionPercent.toStringAsFixed(0))}${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • ${mat.casNumber}' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -723,8 +732,15 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                             isProhibited
                                 ? 'IFRA 51st PROHIBITED'
                                 : (isOverIfra
-                                    ? 'IFRA Violation: ${skinExposure.toStringAsFixed(2)}% > Max ${effectiveMaxPercent!.toStringAsFixed(2)}%'
-                                    : 'IFRA Safe ($_ifraCategory): ${skinExposure.toStringAsFixed(2)}% (Max ${effectiveMaxPercent!.toStringAsFixed(2)}%)'),
+                                    ? context.l10n.ifraViolationShort(
+                                        skinExposure.toStringAsFixed(2),
+                                        effectiveMaxPercent!.toStringAsFixed(2),
+                                      )
+                                    : context.l10n.ifraSafeShort(
+                                        _ifraCategory,
+                                        skinExposure.toStringAsFixed(2),
+                                        effectiveMaxPercent!.toStringAsFixed(2),
+                                      )),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -782,6 +798,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     WidgetRef ref,
     Formula formula,
   ) {
+    final l10n = context.l10n;
     showCupertinoModalPopup<void>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
@@ -789,9 +806,19 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
+              showCupertinoModalPopup<void>(
+                context: context,
+                builder: (_) => CreateFormulaSheet(existing: formula),
+              );
+            },
+            child: Text(l10n.editFormula),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(ctx);
               _showDuplicateModDialog(context, ref, formula);
             },
-            child: const Text('Duplicate as Mod'),
+            child: Text(l10n.duplicateAsMod),
           ),
           CupertinoActionSheetAction(
             isDestructiveAction: true,
@@ -799,12 +826,12 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
               Navigator.pop(ctx);
               _confirmDeleteFormula(context, ref, formula);
             },
-            child: const Text('Delete Formula'),
+            child: Text(l10n.deleteFormula),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
       ),
     );

@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
-import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
+import 'package:perfumery_lab/features/ready_oils/data/ready_oils_repository.dart';
 
 class FoDilutionCalculatorSheet extends ConsumerStatefulWidget {
   final ReadyOil? selectedOil;
@@ -50,41 +51,44 @@ class _FoDilutionCalculatorSheetState
     final totalGrams = double.tryParse(_batchWeightController.text) ?? 100.0;
     final concPercent = double.tryParse(_concentrationController.text) ?? 20.0;
     final waterPercent = double.tryParse(_waterController.text) ?? 3.0;
+    final oilGrams = totalGrams * (concPercent / 100.0);
 
-    final db = ref.read(databaseProvider);
+    final repo = ref.read(readyOilsRepositoryProvider);
     final batchId = const Uuid().v4();
     final batchNumber =
         'MAC-${DateTime.now().year}-${DateTime.now().millisecondsSinceEpoch % 10000}';
 
-    await db.into(db.agingBatches).insert(
-          AgingBatchesCompanion.insert(
-            id: batchId,
-            batchNumber: batchNumber,
-            name: _batchNameController.text.trim(),
-            sourceType: 'ready_oil',
-            sourceId: widget.selectedOil?.id ?? 'custom-fo',
-            stage: 'maceration',
-            totalWeightGrams: totalGrams,
-            concentrationPercent: concPercent,
-            waterPercent: drift.Value(waterPercent),
-            alcoholType: const drift.Value('96° Perfumer’s Alcohol'),
-            startDate: DateTime.now(),
-            targetAgingDays: const drift.Value(30),
-          ),
-        );
+    await repo.startMacerationAndDeductStock(
+      batch: AgingBatchesCompanion.insert(
+        id: batchId,
+        batchNumber: batchNumber,
+        name: _batchNameController.text.trim(),
+        sourceType: 'ready_oil',
+        sourceId: widget.selectedOil?.id ?? 'custom-fo',
+        stage: 'maceration',
+        totalWeightGrams: totalGrams,
+        concentrationPercent: concPercent,
+        waterPercent: drift.Value(waterPercent),
+        alcoholType: const drift.Value('96° Perfumer’s Alcohol'),
+        startDate: DateTime.now(),
+        targetAgingDays: const drift.Value(30),
+      ),
+      readyOilId: widget.selectedOil?.id,
+      oilGramsToDeduct: oilGrams,
+    );
 
     await LabHaptics.stepCompleted();
     if (mounted) {
+      final l10n = context.l10n;
       Navigator.pop(context);
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Maceration Batch Started'),
-          content: Text(
-              'Batch $batchNumber created! Timer and aging evaluation schedule is now active in Aging & Batches.'),
+          title: Text(l10n.macerationStartedTitle),
+          content: Text(l10n.macerationStartedMsg(batchNumber)),
           actions: [
             CupertinoDialogAction(
-              child: const Text('Great'),
+              child: Text(l10n.greatBtn),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -95,6 +99,7 @@ class _FoDilutionCalculatorSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final totalGrams = double.tryParse(_batchWeightController.text) ?? 0.0;
     final concPercent = double.tryParse(_concentrationController.text) ?? 0.0;
     final waterPercent = double.tryParse(_waterController.text) ?? 0.0;
@@ -110,11 +115,11 @@ class _FoDilutionCalculatorSheetState
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
       navigationBar: CupertinoNavigationBar(
-        middle: Text('FO Dilution Recipe', style: AppTypography.headline(context)),
+        middle: Text(l10n.foDilutionRecipe, style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
       ),
       child: SafeArea(
@@ -142,7 +147,7 @@ class _FoDilutionCalculatorSheetState
                             ),
                           ),
                           Text(
-                            'Supplier: ${widget.selectedOil!.supplier ?? "In-House"} • Stock: ${widget.selectedOil!.stockGrams.toStringAsFixed(1)}g',
+                            l10n.supplierLotLine(widget.selectedOil!.supplier ?? '—', '${widget.selectedOil!.stockGrams.toStringAsFixed(1)} g'),
                             style: TextStyle(
                               fontSize: 13,
                               color:
@@ -158,7 +163,7 @@ class _FoDilutionCalculatorSheetState
               const SizedBox(height: 16),
             ],
             Text(
-              'Batch targets',
+              l10n.batchTargets,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -178,17 +183,17 @@ class _FoDilutionCalculatorSheetState
               ),
               child: Column(
                 children: [
-                  _buildInputRow('Batch Name', _batchNameController),
+                  _buildInputRow(l10n.batchNameLabel, _batchNameController),
                   _buildDivider(),
-                  _buildInputRow('Total Finished Weight (g)', _batchWeightController,
+                  _buildInputRow(l10n.totalFinishedWeight, _batchWeightController,
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true)),
                   _buildDivider(),
-                  _buildInputRow('Concentration (%)', _concentrationController,
+                  _buildInputRow(l10n.concentrationPercentLabel, _concentrationController,
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true)),
                   _buildDivider(),
-                  _buildInputRow('Distilled Water (%)', _waterController,
+                  _buildInputRow(l10n.distilledWaterLabel, _waterController,
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true)),
                 ],
@@ -196,7 +201,7 @@ class _FoDilutionCalculatorSheetState
             ),
             const SizedBox(height: 24),
             Text(
-              'Bench scale weigh-in recipe',
+              l10n.benchScaleRecipe,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -211,7 +216,7 @@ class _FoDilutionCalculatorSheetState
                 children: [
                   _buildRecipeRow(
                     context,
-                    label: 'Fragrance Oil (FO)',
+                    label: l10n.fragranceOilFo,
                     grams: oilGrams,
                     percentage: concPercent,
                     color: AppColors.accent.resolveFrom(context),
@@ -220,7 +225,7 @@ class _FoDilutionCalculatorSheetState
                   const SizedBox(height: 12),
                   _buildRecipeRow(
                     context,
-                    label: '96° Perfumer’s Alcohol',
+                    label: l10n.perfumersAlcohol96,
                     grams: alcoholGrams,
                     percentage: (alcoholGrams / (totalGrams > 0 ? totalGrams : 1)) *
                         100.0,
@@ -230,7 +235,7 @@ class _FoDilutionCalculatorSheetState
                   const SizedBox(height: 12),
                   _buildRecipeRow(
                     context,
-                    label: 'Distilled Water',
+                    label: l10n.distilledWater,
                     grams: waterGrams,
                     percentage: waterPercent,
                     color: AppColors.secondaryLabel.resolveFrom(context),
@@ -246,7 +251,7 @@ class _FoDilutionCalculatorSheetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Total Batch Weight',
+                        l10n.totalBatchWeight,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -254,7 +259,7 @@ class _FoDilutionCalculatorSheetState
                         ),
                       ),
                       Text(
-                        '${totalGrams.toStringAsFixed(2)} g',
+                        '\u200E${totalGrams.toStringAsFixed(2)} g',
                         style: AppTypography.precisionNumber(context, fontSize: 22),
                       ),
                     ],
@@ -265,8 +270,8 @@ class _FoDilutionCalculatorSheetState
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              height: 50,
               child: CupertinoButton.filled(
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 borderRadius: BorderRadius.circular(14),
                 onPressed: totalGrams > 0 ? _startMacerationBatch : null,
                 child: Row(
@@ -277,7 +282,7 @@ class _FoDilutionCalculatorSheetState
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Start Maceration (30d)',
+                        l10n.startMaceration30d,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -289,7 +294,7 @@ class _FoDilutionCalculatorSheetState
                 ),
               ),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 48),
           ],
         ),
       ),
@@ -375,7 +380,7 @@ class _FoDilutionCalculatorSheetState
                 ),
               ),
               Text(
-                '${percentage.toStringAsFixed(1)}% of total solution',
+                context.l10n.ofTotalSolution(percentage.toStringAsFixed(1)),
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.secondaryLabel.resolveFrom(context),
@@ -385,7 +390,7 @@ class _FoDilutionCalculatorSheetState
           ),
         ),
         Text(
-          '${grams.toStringAsFixed(3)} g',
+          '\u200E${grams.toStringAsFixed(3)} g',
           style: AppTypography.precisionNumber(context, fontSize: 18),
         ),
       ],

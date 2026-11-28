@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 
 class PyramidNoteSelector extends StatelessWidget {
@@ -32,19 +33,19 @@ class PyramidNoteSelector extends StatelessWidget {
         children: {
           'top': _buildSegment(
             context,
-            'Top Note',
+            context.l10n.topNote,
             CupertinoIcons.triangle,
             selectedNote == 'top',
           ),
           'heart': _buildSegment(
             context,
-            'Heart Note',
+            context.l10n.heartNote,
             CupertinoIcons.triangle_lefthalf_fill,
             selectedNote == 'heart',
           ),
           'base': _buildSegment(
             context,
-            'Base Note',
+            context.l10n.baseNote,
             CupertinoIcons.triangle_fill,
             selectedNote == 'base',
           ),
@@ -61,26 +62,31 @@ class PyramidNoteSelector extends StatelessWidget {
     bool isSelected,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             icon,
-            size: 14,
+            size: 13,
             color: isSelected
                 ? AppColors.onAccent(context)
                 : AppColors.secondaryLabel.resolveFrom(context),
           ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-              color: isSelected
-                  ? AppColors.onAccent(context)
-                  : AppColors.label.resolveFrom(context),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected
+                    ? AppColors.onAccent(context)
+                    : AppColors.label.resolveFrom(context),
+              ),
             ),
           ),
         ],

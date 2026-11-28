@@ -1,0 +1,1095 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'Perfumer Lab';
+
+  @override
+  String get tabFormulas => 'Formules';
+
+  @override
+  String get tabMaterials => 'Matières';
+
+  @override
+  String get tabReadyOils => 'Huiles Prêtes';
+
+  @override
+  String get tabAging => 'Macération';
+
+  @override
+  String get tabUtilities => 'Outils';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get create => 'Créer';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get remove => 'Retirer';
+
+  @override
+  String get apply => 'Appliquer';
+
+  @override
+  String get all => 'Tout';
+
+  @override
+  String allCount(int count) {
+    return 'Tout ($count)';
+  }
+
+  @override
+  String errorPrefix(String err) {
+    return 'Erreur : $err';
+  }
+
+  @override
+  String get formulasLabTitle => 'Studio de Formules';
+
+  @override
+  String get noFormulasTitle => 'Aucune formule créée';
+
+  @override
+  String get noFormulasSubtitle =>
+      'Appuyez sur + pour créer votre première formule.';
+
+  @override
+  String get createFormula => 'Créer une formule';
+
+  @override
+  String get activeTrials => 'Essais actifs';
+
+  @override
+  String get formulationsSub => 'formules';
+
+  @override
+  String get ifra51st => 'IFRA 51e';
+
+  @override
+  String get compliantSub => 'conformes';
+
+  @override
+  String get readyLabel => 'Prêtes';
+
+  @override
+  String get balancedSub => 'équilibrées';
+
+  @override
+  String get concentrate => 'Concentré';
+
+  @override
+  String get edp => 'EdP';
+
+  @override
+  String get edt => 'EdT';
+
+  @override
+  String get ifraAlert => 'Alerte IFRA';
+
+  @override
+  String get ifra51Pass => 'IFRA 51 OK';
+
+  @override
+  String get pureConcentrate => 'Concentré Pur';
+
+  @override
+  String get eauDeParfum => 'Eau de Parfum';
+
+  @override
+  String get eauDeToilette => 'Eau de Toilette';
+
+  @override
+  String get volatilityProfile => 'Profil de volatilité';
+
+  @override
+  String materialsCount(int count) {
+    return '$count matières';
+  }
+
+  @override
+  String get inspector => 'Inspecter';
+
+  @override
+  String get compound => 'Peser';
+
+  @override
+  String get newFormula => 'Nouvelle formule';
+
+  @override
+  String get editFormula => 'Modifier la formule';
+
+  @override
+  String get formulaNameRequired => 'Nom requis';
+
+  @override
+  String get formulaNameRequiredMsg =>
+      'Veuillez saisir un nom pour votre formule.';
+
+  @override
+  String get accordIdentity => 'Identité de l\'accord';
+
+  @override
+  String get formulaNameLabel => 'Nom de la formule *';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get descriptionNotesLabel => 'Description / Notes';
+
+  @override
+  String get concentrationTarget => 'Concentration cible';
+
+  @override
+  String get customTargetPercent => 'Cible personnalisée %';
+
+  @override
+  String get customSegment => 'Perso';
+
+  @override
+  String get concentrationHelper =>
+      'La concentration détermine le ratio concentré / alcool lors de la pesée.';
+
+  @override
+  String get formulaIntegrity => 'Équilibre de la formule';
+
+  @override
+  String balancedPercent(String percent) {
+    return '$percent% Équilibré';
+  }
+
+  @override
+  String get ifraComplianceCheck => 'Conformité IFRA';
+
+  @override
+  String ifraSafetyAlertTitle(int count) {
+    return 'Alerte IFRA : $count matière restreinte';
+  }
+
+  @override
+  String ifraSafetyAlertDesc(String category) {
+    return 'Dépasse la limite IFRA $category ou contient une substance interdite.';
+  }
+
+  @override
+  String ifraCompliantTitle(String category) {
+    return 'Conforme IFRA 51e ($category)';
+  }
+
+  @override
+  String get ifraCompliantDesc =>
+      'Toutes les matières respectent les limites cutanées.';
+
+  @override
+  String get olfactoryVolatility => 'Volatilité olfactive';
+
+  @override
+  String get partsPer1000 => 'Pour 1000';
+
+  @override
+  String get weight100g => 'Poids (100g)';
+
+  @override
+  String get pureActive => 'Actif pur';
+
+  @override
+  String get topNotes => 'Notes de tête';
+
+  @override
+  String get heartNotes => 'Notes de cœur';
+
+  @override
+  String get baseNotes => 'Notes de fond';
+
+  @override
+  String get topNote => 'Note de tête';
+
+  @override
+  String get heartNote => 'Note de cœur';
+
+  @override
+  String get baseNote => 'Note de fond';
+
+  @override
+  String get topShort => 'Tête';
+
+  @override
+  String get heartShort => 'Cœur';
+
+  @override
+  String get baseShort => 'Fond';
+
+  @override
+  String get addIngredientBtn => 'Ingrédient';
+
+  @override
+  String get scaleAndCompound => 'Peser & Assembler';
+
+  @override
+  String get duplicateAsMod => 'Dupliquer en Mod';
+
+  @override
+  String get deleteFormula => 'Supprimer la formule';
+
+  @override
+  String get duplicateModTitle => 'Dupliquer en version Mod';
+
+  @override
+  String get duplicateModDesc =>
+      'Créer une variante tout en conservant l\'originale.';
+
+  @override
+  String get duplicateBtn => 'Dupliquer';
+
+  @override
+  String get deleteFormulaTitle => 'Supprimer la formule ?';
+
+  @override
+  String deleteFormulaMsg(String name) {
+    return 'Voulez-vous vraiment supprimer \"$name\" définitivement ?';
+  }
+
+  @override
+  String get noIngredientsYet => 'Aucun ingrédient';
+
+  @override
+  String get noIngredientsHint => 'Appuyez sur + Ingrédient ci-dessous.';
+
+  @override
+  String get addIngredientTitle => 'Ajouter un ingrédient';
+
+  @override
+  String get editIngredientTitle => 'Modifier l\'ingrédient';
+
+  @override
+  String get rawMaterialSection => 'MATIÈRE PREMIÈRE';
+
+  @override
+  String get concentrationUnit => 'UNITÉ DE CONCENTRATION';
+
+  @override
+  String get amountPpt => 'Quantité (ppt) *';
+
+  @override
+  String get amountPercent => 'Quantité (%) *';
+
+  @override
+  String get specifiedDilution => 'Dilution spécifiée %';
+
+  @override
+  String get equivalentConversion => 'Conversion équivalente :';
+
+  @override
+  String get noMaterialsInCatalog => 'Aucune matière première enregistrée.';
+
+  @override
+  String compoundingTitle(String name) {
+    return 'Pesée : $name';
+  }
+
+  @override
+  String targetBadge(String grams) {
+    return 'Cible ${grams}g';
+  }
+
+  @override
+  String get cumulative => 'Cumulé';
+
+  @override
+  String get targetMass => 'Masse cible';
+
+  @override
+  String get yieldLabel => 'Avancement';
+
+  @override
+  String get nextToWeigh => 'Prochaine pesée';
+
+  @override
+  String get weighBtn => 'Peser';
+
+  @override
+  String get allIngredientsWeighed => 'Tous les ingrédients sont pesés';
+
+  @override
+  String get finishCompounding => 'Terminer & Déduire du stock';
+
+  @override
+  String get compoundingComplete => 'Pesée terminée';
+
+  @override
+  String get ifraSafetyAdvisory => 'Avis de sécurité IFRA';
+
+  @override
+  String get acknowledgeProceed => 'Confirmer & Continuer';
+
+  @override
+  String get rawMaterialsTitle => 'Matières Premières';
+
+  @override
+  String get searchRawMaterials => 'Rechercher une matière';
+
+  @override
+  String get noRawMaterialsYet => 'Aucune matière première';
+
+  @override
+  String get noMatchingMaterials => 'Aucun résultat';
+
+  @override
+  String get tapPlusMaterial =>
+      'Appuyez sur + pour ajouter votre première matière.';
+
+  @override
+  String get tryAdjustingSearch => 'Modifiez votre recherche ou filtre.';
+
+  @override
+  String get vessels => 'Flacons';
+
+  @override
+  String get inStock => 'En stock';
+
+  @override
+  String get lowStock => 'Stock bas';
+
+  @override
+  String get newMaterial => 'Nouvelle matière';
+
+  @override
+  String get editMaterial => 'Modifier la matière';
+
+  @override
+  String get discardChangesTitle => 'Annuler les modifications ?';
+
+  @override
+  String get discardChangesMsg =>
+      'Des modifications non enregistrées seront perdues.';
+
+  @override
+  String get discardChanges => 'Abandonner';
+
+  @override
+  String get keepEditing => 'Continuer';
+
+  @override
+  String get materialNameRequired => 'Nom requis';
+
+  @override
+  String get materialNameRequiredMsg => 'Veuillez saisir un nom de matière.';
+
+  @override
+  String get materialNameLabel => 'Nom de la matière *';
+
+  @override
+  String get casNumberLabel => 'Numéro CAS';
+
+  @override
+  String get botanicalNameLabel => 'Nom botanique';
+
+  @override
+  String get iupacNameLabel => 'Nom IUPAC';
+
+  @override
+  String get olfactoryPyramidNote => 'PYRAMIDE OLFACTIVE';
+
+  @override
+  String get categoriesSection => 'CATÉGORIES';
+
+  @override
+  String get dilutionBenchStock => 'DILUTION & STOCK';
+
+  @override
+  String get stockDilution => 'Dilution stock %';
+
+  @override
+  String get defaultSolvent => 'Solvant par défaut';
+
+  @override
+  String get stockAvailable => 'Stock disponible (g)';
+
+  @override
+  String get costPerGram => 'Coût par gramme (\$)';
+
+  @override
+  String get materialProfile => 'PROFIL DE LA MATIÈRE';
+
+  @override
+  String get densityLabel => 'Densité (g/cm³)';
+
+  @override
+  String get odorLifeLabel => 'Tenue sur mouillette';
+
+  @override
+  String get idealMaxIfra => 'Max idéal % (IFRA)';
+
+  @override
+  String get safetyClassification => 'CLASSIFICATION DE SÉCURITÉ';
+
+  @override
+  String get referencesNotes => 'RÉFÉRENCES & NOTES';
+
+  @override
+  String get tgscLink => 'Lien TGSC';
+
+  @override
+  String get perfumerNotes => 'Notes du parfumeur';
+
+  @override
+  String get hazardFlammable => 'Inflammable';
+
+  @override
+  String get hazardIrritant => 'Irritant';
+
+  @override
+  String get hazardHealth => 'Danger santé';
+
+  @override
+  String get hazardEnvironmental => 'Environnement';
+
+  @override
+  String get hazardCorrosive => 'Corrosif';
+
+  @override
+  String get hazardAcuteToxic => 'Toxique aigu';
+
+  @override
+  String get readyOilsTitle => 'Huiles Parfumées Prêtes';
+
+  @override
+  String get noReadyOilsYet => 'Aucune huile prête';
+
+  @override
+  String get tapPlusReadyOil => 'Appuyez sur + pour ajouter une base prête.';
+
+  @override
+  String get addReadyOil => 'Ajouter une huile';
+
+  @override
+  String get diluteAndBottle => 'Diluer & Flaconner (EdP)';
+
+  @override
+  String get agingTitle => 'Macération & Lots';
+
+  @override
+  String get maturation => 'Maturation';
+
+  @override
+  String get maceration => 'Macération';
+
+  @override
+  String get noAgingBatches => 'Aucun lot en cours';
+
+  @override
+  String get noAgingBatchesMsg =>
+      'Pesez une formule ou diluez une huile pour démarrer.';
+
+  @override
+  String get maturationOil => 'Maturation • Concentré';
+
+  @override
+  String get macerationPerfume => 'Macération • Parfum';
+
+  @override
+  String get editBatch => 'Modifier le lot';
+
+  @override
+  String get logSensoryCheck => 'Évaluation olfactive';
+
+  @override
+  String get maturityTargetReached => 'Durée cible atteinte !';
+
+  @override
+  String daysRemaining(int days) {
+    return '$days jours restants';
+  }
+
+  @override
+  String dayOfTarget(int current, int target) {
+    return 'Jour $current sur $target';
+  }
+
+  @override
+  String get labUtilitiesTitle => 'Outils du Labo';
+
+  @override
+  String get appPreferencesSection => 'Préférences';
+
+  @override
+  String get appearanceTitle => 'Thème';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
+  String get languageTitle => 'Langue';
+
+  @override
+  String get labCalculatorsSection => 'Calculateurs';
+
+  @override
+  String get alcoholGaugingTitle => 'Mouillage de l\'alcool';
+
+  @override
+  String get alcoholGaugingSub => 'Diluer 96° vers 80° ou 70° avec contraction';
+
+  @override
+  String get solventDensityTitle => 'Densité & Masse des solvants';
+
+  @override
+  String get solventDensitySub => 'Convertir ml en g via DPG, TEC, IPM';
+
+  @override
+  String get ifraLimitsTitle => 'Limites IFRA 51e Amendement';
+
+  @override
+  String get ifraLimitsSub => 'Rechercher 263 normes et 302 extraits naturels';
+
+  @override
+  String get formulasBackupsSection => 'Sauvegardes & Export';
+
+  @override
+  String get backupDatabaseTitle => 'Sauvegarder la base (JSON)';
+
+  @override
+  String get backupDatabaseSub => 'Exporter formules, matières et lots';
+
+  @override
+  String get restoreDatabaseTitle => 'Restaurer une sauvegarde (JSON)';
+
+  @override
+  String get restoreDatabaseSub => 'Importer un fichier JSON précédent';
+
+  @override
+  String get exportCsvTitle => 'Exporter le catalogue (CSV)';
+
+  @override
+  String get exportCsvSub => 'Télécharger le tableau d\'inventaire';
+
+  @override
+  String get restoreCompleteTitle => 'Restauration réussie';
+
+  @override
+  String get restoreFailedTitle => 'Échec de la restauration';
+
+  @override
+  String get ifraLibraryTitle => 'Bibliothèque IFRA 51e';
+
+  @override
+  String get addBtn => 'Ajouter';
+
+  @override
+  String get updateBtn => 'Mettre à jour';
+
+  @override
+  String get invalidQuantityTitle => 'Quantité invalide';
+
+  @override
+  String get invalidQuantityMsg =>
+      'Veuillez saisir une quantité supérieure à 0.';
+
+  @override
+  String get removeIngredientBtn => 'Retirer l\'ingrédient';
+
+  @override
+  String removeIngredientTitle(String name) {
+    return 'Retirer « $name » ?';
+  }
+
+  @override
+  String get removeIngredientMsg =>
+      'Cet ingrédient sera retiré de cette formule.';
+
+  @override
+  String dilutionShort(String percent) {
+    return 'dilution $percent%';
+  }
+
+  @override
+  String ifraViolationShort(String exposure, String max) {
+    return 'Violation IFRA : $exposure% > Max $max%';
+  }
+
+  @override
+  String ifraSafeShort(String cat, String exposure, String max) {
+    return 'Conforme IFRA ($cat) : $exposure% (Max $max%)';
+  }
+
+  @override
+  String get ifraSafetyViolations => 'Non-conformités IFRA';
+
+  @override
+  String targetWithGrams(String grams) {
+    return 'Cible : $grams g';
+  }
+
+  @override
+  String stockWithGrams(String grams) {
+    return 'Stock $grams g';
+  }
+
+  @override
+  String noteWithDilution(String note, String dilution, String grams) {
+    return '$note • $dilution% • Stock $grams g';
+  }
+
+  @override
+  String get setTargetBatchSize => 'Définir la taille du lot';
+
+  @override
+  String get gramsUnit => 'grammes';
+
+  @override
+  String recordWeightTitle(String name) {
+    return 'Enregistrer le poids : $name';
+  }
+
+  @override
+  String recordWeightMsg(String grams) {
+    return 'Cible : $grams g\nPosez le bécher, tarez et pesez la matière.';
+  }
+
+  @override
+  String get recordScaleWeightBtn => 'Enregistrer la pesée et valider';
+
+  @override
+  String get incompleteCompoundingTitle => 'Pesée incomplète';
+
+  @override
+  String incompleteCompoundingMsg(int count) {
+    return '$count ingrédient(s) non validé(s). Terminer quand même et déduire du stock ?';
+  }
+
+  @override
+  String get returnToScale => 'Retour à la balance';
+
+  @override
+  String get finishAnyway => 'Terminer quand même';
+
+  @override
+  String get dilutionProperties => 'DILUTION ET PROPRIÉTÉS';
+
+  @override
+  String get dilutionRatio => 'Taux de dilution';
+
+  @override
+  String get odorIntensity => 'Intensité olfactive';
+
+  @override
+  String get odorLifeBlotter => 'Tenue sur mouillette';
+
+  @override
+  String get specificGravity => 'Densité';
+
+  @override
+  String get ifraMaxUsage => 'Limite max IFRA';
+
+  @override
+  String get inventoryCosts => 'STOCK ET COÛTS';
+
+  @override
+  String get currentStock => 'Stock actuel';
+
+  @override
+  String get inventoryValue => 'Valeur du stock';
+
+  @override
+  String get nomenclature => 'NOMENCLATURE';
+
+  @override
+  String get perfumerNotesSection => 'NOTES DU PARFUMEUR';
+
+  @override
+  String get editMaterialInfo => 'Modifier la matière';
+
+  @override
+  String get deleteMaterial => 'Supprimer la matière';
+
+  @override
+  String deleteMaterialTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String get deleteMaterialMsg =>
+      'Cette matière première sera définitivement supprimée.';
+
+  @override
+  String get ifraProfileSection => 'PROFIL IFRA 51e AMENDEMENT';
+
+  @override
+  String get riskEndpoint => 'Critère de risque';
+
+  @override
+  String get viewAll18Ifra => 'Voir les 18 catégories IFRA et notes';
+
+  @override
+  String get naturalExtractNcs => 'Extrait naturel (NCS)';
+
+  @override
+  String get regulatedConstituents => 'Constituants réglementés';
+
+  @override
+  String supplierLotLine(String supplier, String lot) {
+    return 'Fournisseur : $supplier • Lot : $lot';
+  }
+
+  @override
+  String get editReadyOil => 'Modifier l\'huile parfumée';
+
+  @override
+  String get oilNameRequired => 'Nom requis';
+
+  @override
+  String get oilNameRequiredMsg =>
+      'Veuillez saisir un nom pour l\'huile parfumée.';
+
+  @override
+  String deleteReadyOilTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String get deleteReadyOilMsg =>
+      'Cette huile parfumée sera définitivement supprimée.';
+
+  @override
+  String get deleteReadyOilBtn => 'Supprimer l\'huile parfumée';
+
+  @override
+  String get oilInfoSection => 'INFORMATIONS HUILE';
+
+  @override
+  String get oilNameLabel => 'Nom de l\'huile *';
+
+  @override
+  String get supplierLabel => 'Fournisseur';
+
+  @override
+  String get lotBatchLabel => 'N° de lot';
+
+  @override
+  String get inventoryDosageSection => 'STOCK ET DOSAGE';
+
+  @override
+  String get stockGramsLabel => 'Stock (g)';
+
+  @override
+  String get recDosageLabel => 'Dosage rec. %';
+
+  @override
+  String get costGramLabel => 'Coût / Gramme (\$)';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get foDilutionRecipe => 'Recette de dilution FO';
+
+  @override
+  String get batchTargets => 'Paramètres du lot';
+
+  @override
+  String get batchNameLabel => 'Nom du lot';
+
+  @override
+  String get totalFinishedWeight => 'Poids total fini (g)';
+
+  @override
+  String get concentrationPercentLabel => 'Concentration (%)';
+
+  @override
+  String get distilledWaterLabel => 'Eau distillée (%)';
+
+  @override
+  String get benchScaleRecipe => 'Formule de pesée sur balance';
+
+  @override
+  String get fragranceOilFo => 'Huile parfumée (FO)';
+
+  @override
+  String get perfumersAlcohol96 => 'Alcool de parfumeur 96°';
+
+  @override
+  String get distilledWater => 'Eau distillée';
+
+  @override
+  String ofTotalSolution(String percent) {
+    return '$percent% de la solution totale';
+  }
+
+  @override
+  String get totalBatchWeight => 'Poids total du lot';
+
+  @override
+  String get startMaceration30d => 'Lancer la macération (30j)';
+
+  @override
+  String get macerationStartedTitle => 'Lot en macération lancé';
+
+  @override
+  String macerationStartedMsg(String batch) {
+    return 'Le lot $batch a été créé et suivi dans Vieillissement.';
+  }
+
+  @override
+  String get greatBtn => 'Parfait';
+
+  @override
+  String batchConcLine(String grams, String conc) {
+    return 'Lot : ${grams}g • Concentration : $conc%';
+  }
+
+  @override
+  String get editAgingBatch => 'Modifier le lot';
+
+  @override
+  String get batchDetailsSection => 'DÉTAILS DU LOT';
+
+  @override
+  String get batchNameReqLabel => 'Nom du lot *';
+
+  @override
+  String get batchCodeLabel => 'Code du lot';
+
+  @override
+  String get agingStageSection => 'ÉTAPE';
+
+  @override
+  String get macerationPerfumeStage => 'Macération (Parfum)';
+
+  @override
+  String get maturationOilStage => 'Maturation (Huile)';
+
+  @override
+  String get parametersSection => 'PARAMÈTRES';
+
+  @override
+  String get targetDaysLabel => 'Jours cibles';
+
+  @override
+  String get totalBatchGramsLabel => 'Poids total (g)';
+
+  @override
+  String get markBatchCompleted => 'Marquer comme terminé';
+
+  @override
+  String get markBatchCompletedTitle => 'Marquer le lot comme terminé ?';
+
+  @override
+  String get markBatchCompletedMsg => 'Le lot sera archivé comme terminé.';
+
+  @override
+  String get completeBatchBtn => 'Terminer le lot';
+
+  @override
+  String get deleteAgingBatchBtn => 'Supprimer le lot';
+
+  @override
+  String get deleteAgingBatchMsg =>
+      'Ce lot et ses évaluations seront définitivement supprimés.';
+
+  @override
+  String evaluationDayTitle(int day) {
+    return 'Évaluation : Jour $day';
+  }
+
+  @override
+  String get visualClarity => 'Clarté visuelle';
+
+  @override
+  String get crystalClear => 'Limpide';
+
+  @override
+  String get slightHaze => 'Léger trouble';
+
+  @override
+  String get sediment => 'Dépôt';
+
+  @override
+  String get solutionColor => 'Couleur de la solution';
+
+  @override
+  String get sensoryMaturityScores => 'Notes sensorielles (1–5)';
+
+  @override
+  String get alcoholSoftness => 'Douceur et dissipation de l\'alcool';
+
+  @override
+  String get blendBalanceHarmony => 'Équilibre et harmonie';
+
+  @override
+  String get chillFilteredQuestion => 'Filtration à froid ?';
+
+  @override
+  String get perfumerSensoryLog => 'Journal sensoriel du parfumeur';
+
+  @override
+  String get sensoryLogPlaceholder =>
+      'Lissage de tête, tenue en fond, défauts éventuels';
+
+  @override
+  String get targetCompoundBatch => 'LOT CIBLE';
+
+  @override
+  String get targetFinalVolumeMl => 'Volume final cible (ml)';
+
+  @override
+  String get targetStrengthAbv => 'Titre cible (% ABV / °)';
+
+  @override
+  String get startingSpiritAbv => 'Alcool de départ (ex. 96°)';
+
+  @override
+  String get requiredQuantitiesContraction =>
+      'QUANTITÉS REQUISES (AVEC CONTRACTION)';
+
+  @override
+  String get baseSpiritVolume => 'Volume d\'alcool de base :';
+
+  @override
+  String get distilledWaterVolume => 'Volume d\'eau distillée :';
+
+  @override
+  String get alcoholContractionNote =>
+      'Note : inclut la compensation de contraction éthanol-eau à 20°C.';
+
+  @override
+  String get selectSolvent => 'Choisir le solvant';
+
+  @override
+  String get mlToGrams => 'ml → grammes';
+
+  @override
+  String get gramsToMl => 'grammes → ml';
+
+  @override
+  String get inputVolumeMl => 'Volume saisi (ml)';
+
+  @override
+  String get inputMassGrams => 'Masse saisie (grammes)';
+
+  @override
+  String calculatedValueDensity(String density) {
+    return 'Valeur calculée (densité $density g/cm³)';
+  }
+
+  @override
+  String get targetWeightScale => 'Poids cible (balance) :';
+
+  @override
+  String get volumeLabel => 'Volume :';
+
+  @override
+  String standardsCount(int count) {
+    return 'Normes ($count)';
+  }
+
+  @override
+  String naturalExtractsCount(int count) {
+    return 'Extraits naturels ($count)';
+  }
+
+  @override
+  String searchStandardsHint(int count) {
+    return 'Rechercher $count normes, CAS, synonyme';
+  }
+
+  @override
+  String searchNcsHint(int count) {
+    return 'Rechercher $count huiles essentielles, CAS';
+  }
+
+  @override
+  String get restrictedFilter => 'Restreint';
+
+  @override
+  String get prohibitedFilter => 'Interdit';
+
+  @override
+  String get specificationFilter => 'Spécification';
+
+  @override
+  String get noMatchingIfraStandards => 'Aucune norme IFRA correspondante';
+
+  @override
+  String get noMatchingNaturalExtracts => 'Aucun extrait naturel correspondant';
+
+  @override
+  String get cat4Max => 'Max Cat 4';
+
+  @override
+  String get synonymsSection => 'Synonymes';
+
+  @override
+  String get officialNotesSpecs => 'Notes officielles et spécifications';
+
+  @override
+  String get all18IfraLimits => 'Limites des 18 catégories IFRA';
+
+  @override
+  String ifraRegulatedConstituents(int count) {
+    return 'Constituants réglementés IFRA ($count)';
+  }
+
+  @override
+  String deadlinesLine(String newDate, String existingDate) {
+    return 'Échéances — Nouveaux : $newDate • Existants : $existingDate';
+  }
+
+  @override
+  String get detailsBtn => 'Détails';
+
+  @override
+  String get agingBatchDetailsTitle => 'Détails du lot';
+
+  @override
+  String get elapsedTimeLabel => 'Temps écoulé';
+
+  @override
+  String get remainingTimeLabel => 'Temps restant';
+
+  @override
+  String get alcoholUsedLabel => 'Base d\'alcool';
+
+  @override
+  String get waterPercentLabel => 'Eau %';
+
+  @override
+  String get sensoryHistorySection => 'ÉVALUATIONS SENSORIELLES';
+
+  @override
+  String get noEvaluationsYet => 'Aucune évaluation enregistrée.';
+
+  @override
+  String daysShortUnit(int days) {
+    return '${days}j';
+  }
+}

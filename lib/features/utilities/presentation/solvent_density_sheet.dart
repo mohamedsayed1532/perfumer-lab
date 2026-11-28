@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -75,10 +76,10 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Solvent Density & Mass', style: AppTypography.headline(context)),
+                Text(context.l10n.solventDensityTitle, style: AppTypography.headline(context)),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                  child: Text(context.l10n.done, style: const TextStyle(fontWeight: FontWeight.w600)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -95,7 +96,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Select solvent',
+                        context.l10n.selectSolvent,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -160,7 +161,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                             true: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 7),
                               child: Text(
-                                'ml → grams',
+                                context.l10n.mlToGrams,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: _isConvertingFromVolume
@@ -175,7 +176,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                             false: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 7),
                               child: Text(
-                                'grams → ml',
+                                context.l10n.gramsToMl,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: !_isConvertingFromVolume
@@ -198,7 +199,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        _isConvertingFromVolume ? 'Input Volume (ml)' : 'Input Mass (grams)',
+                        _isConvertingFromVolume ? context.l10n.inputVolumeMl : context.l10n.inputMassGrams,
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.secondaryLabel.resolveFrom(context),
@@ -235,7 +236,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Calculated value (density ${density.toStringAsFixed(3)} g/cm³)',
+                        context.l10n.calculatedValueDensity(density.toStringAsFixed(3)),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -247,13 +248,13 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            _isConvertingFromVolume ? 'Target Weight (Scale):' : 'Volume:',
+                            _isConvertingFromVolume ? context.l10n.targetWeightScale : context.l10n.volumeLabel,
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                           ),
                           Text(
                             _isConvertingFromVolume
-                                ? '${_result.toStringAsFixed(2)} g'
-                                : '${_result.toStringAsFixed(2)} ml',
+                                ? '\u200E${_result.toStringAsFixed(2)} g'
+                                : '\u200E${_result.toStringAsFixed(2)} ml',
                             style: AppTypography.precisionNumber(context, fontSize: 20),
                           ),
                         ],

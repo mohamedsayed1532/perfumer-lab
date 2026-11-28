@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -137,25 +138,26 @@ class _CreateOrEditReadyOilSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isEditing = widget.existing != null;
 
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          isEditing ? 'Edit Fragrance Oil' : 'Add Fragrance Oil',
+          isEditing ? l10n.editReadyOil : l10n.addReadyOil,
           style: AppTypography.headline(context),
         ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
           child: Text(
-            isEditing ? 'Done' : 'Save',
+            isEditing ? l10n.done : l10n.save,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
@@ -164,22 +166,22 @@ class _CreateOrEditReadyOilSheetState
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
-            _buildSectionHeader('OIL INFORMATION'),
+            _buildSectionHeader(l10n.oilInfoSection),
             _buildGroupedCard([
-              _buildRow('Oil Name *', _nameController,
+              _buildRow(l10n.oilNameLabel, _nameController,
                   placeholder: 'e.g. Alexandria 2, Aventus Type'),
               _buildDivider(),
-              _buildRow('Supplier', _supplierController,
+              _buildRow(l10n.supplierLabel, _supplierController,
                   placeholder: 'e.g. Luzi, Expressions Parfumées'),
               _buildDivider(),
-              _buildRow('Lot / Batch #', _lotController,
+              _buildRow(l10n.lotBatchLabel, _lotController,
                   placeholder: 'e.g. LZ-2026-99'),
             ]),
             const SizedBox(height: 24),
-            _buildSectionHeader('INVENTORY & DOSAGE'),
+            _buildSectionHeader(l10n.inventoryDosageSection),
             _buildGroupedCard([
               _buildRow(
-                'Stock (g)',
+                l10n.stockGramsLabel,
                 _stockController,
                 placeholder: '100.0',
                 keyboardType:
@@ -187,7 +189,7 @@ class _CreateOrEditReadyOilSheetState
               ),
               _buildDivider(),
               _buildRow(
-                'Rec. Dosage %',
+                l10n.recDosageLabel,
                 _dosageController,
                 placeholder: '20',
                 keyboardType:
@@ -195,7 +197,7 @@ class _CreateOrEditReadyOilSheetState
               ),
               _buildDivider(),
               _buildRow(
-                'Cost / Gram (\$)',
+                l10n.costGramLabel,
                 _costController,
                 placeholder: '0.45',
                 keyboardType:
@@ -203,10 +205,10 @@ class _CreateOrEditReadyOilSheetState
               ),
             ]),
             const SizedBox(height: 24),
-            _buildSectionHeader('PERFUMER NOTES'),
+            _buildSectionHeader(l10n.perfumerNotesSection),
             _buildGroupedCard([
               _buildRow(
-                'Notes',
+                l10n.notesLabel,
                 _notesController,
                 placeholder: 'e.g. Rich agarwood and lavender oriental blend',
                 maxLines: 2,
@@ -219,14 +221,14 @@ class _CreateOrEditReadyOilSheetState
                 color: CupertinoColors.systemRed.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
                 onPressed: _confirmDelete,
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(CupertinoIcons.trash,
+                    const Icon(CupertinoIcons.trash,
                         size: 18, color: CupertinoColors.systemRed),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Delete Fragrance Oil',
+                      l10n.deleteReadyOilBtn,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,

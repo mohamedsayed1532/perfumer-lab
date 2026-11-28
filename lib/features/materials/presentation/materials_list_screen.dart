@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -36,6 +37,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
 
     return LiquidGlassBackground(
@@ -45,7 +47,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
           slivers: [
             CupertinoSliverNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              largeTitle: const Text('Raw Materials'),
+              largeTitle: Text(l10n.rawMaterialsTitle),
               trailing: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () {
@@ -67,7 +69,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: CupertinoSearchTextField(
                 focusNode: _searchFocusNode,
-                placeholder: 'Search raw materials',
+                placeholder: l10n.searchRawMaterials,
                 placeholderStyle: TextStyle(
                   color: AppColors.tertiaryLabel.resolveFrom(context),
                   fontSize: 14.5,
@@ -109,12 +111,12 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                   backgroundColor: AppColors.secondarySystemGroupedBackground
                       .resolveFrom(context),
                   children: {
-                    'all': _buildSegmentLabel('All', _selectedFilter == 'all'),
-                    'top': _buildSegmentLabel('Top', _selectedFilter == 'top'),
+                    'all': _buildSegmentLabel(l10n.all, _selectedFilter == 'all'),
+                    'top': _buildSegmentLabel(l10n.topShort, _selectedFilter == 'top'),
                     'heart':
-                        _buildSegmentLabel('Heart', _selectedFilter == 'heart'),
+                        _buildSegmentLabel(l10n.heartShort, _selectedFilter == 'heart'),
                     'base':
-                        _buildSegmentLabel('Base', _selectedFilter == 'base'),
+                        _buildSegmentLabel(l10n.baseShort, _selectedFilter == 'base'),
                   },
                   onValueChanged: (val) {
                     if (val != null) setState(() => _selectedFilter = val);
@@ -154,15 +156,15 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                         const SizedBox(height: 12),
                         Text(
                           materials.isEmpty
-                              ? 'No Raw Materials Yet'
-                              : 'No Matching Materials',
+                              ? l10n.noRawMaterialsYet
+                              : l10n.noMatchingMaterials,
                           style: AppTypography.headline(context),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           materials.isEmpty
-                              ? 'Tap + to catalog your first aroma chemical.'
-                              : 'Try adjusting your search or filter.',
+                              ? l10n.tapPlusMaterial
+                              : l10n.tryAdjustingSearch,
                           style: AppTypography.subheadline(context),
                         ),
                       ],
@@ -184,7 +186,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                             Expanded(
                               child: _buildOrganStatTile(
                                 context,
-                                label: 'Vessels',
+                                label: l10n.vessels,
                                 value: '${materials.length}',
                                 color: AppColors.label.resolveFrom(context),
                               ),
@@ -193,7 +195,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                             Expanded(
                               child: _buildOrganStatTile(
                                 context,
-                                label: 'In stock',
+                                label: l10n.inStock,
                                 value: '$inStockCount',
                                 color:
                                     AppColors.naturalGreen.resolveFrom(context),
@@ -203,7 +205,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                             Expanded(
                               child: _buildOrganStatTile(
                                 context,
-                                label: 'Low stock',
+                                label: l10n.lowStock,
                                 value: '$lowStockCount',
                                 color: lowStockCount > 0
                                     ? CupertinoColors.systemRed
@@ -301,6 +303,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
   }
 
   Widget _buildMaterialCard(BuildContext context, Material item) {
+    final l10n = context.l10n;
     IconData noteIcon;
     Color noteColor;
     String noteTitle;
@@ -308,18 +311,18 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
       case 'top':
         noteIcon = CupertinoIcons.sparkles;
         noteColor = AppColors.accent.resolveFrom(context);
-        noteTitle = 'Top note';
+        noteTitle = l10n.topNote;
         break;
       case 'heart':
         noteIcon = CupertinoIcons.heart_fill;
         noteColor = AppColors.naturalGreen.resolveFrom(context);
-        noteTitle = 'Heart note';
+        noteTitle = l10n.heartNote;
         break;
       case 'base':
       default:
         noteIcon = CupertinoIcons.shield_fill;
         noteColor = AppColors.secondaryLabel.resolveFrom(context);
-        noteTitle = 'Base note';
+        noteTitle = l10n.baseNote;
         break;
     }
 

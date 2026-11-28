@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -54,17 +55,18 @@ class _BenchCompoundingScreenState
     );
 
     if (!evaluation.isCompliant && mounted) {
+      final l10n = context.l10n;
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Row(
+          title: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(CupertinoIcons.exclamationmark_shield_fill,
+              const Icon(CupertinoIcons.exclamationmark_shield_fill,
                   color: CupertinoColors.systemRed, size: 20),
-              SizedBox(width: 6),
-              Text('IFRA Safety Advisory'),
+              const SizedBox(width: 6),
+              Text(l10n.ifraSafetyAdvisory),
             ],
           ),
           content: Text(
@@ -72,7 +74,7 @@ class _BenchCompoundingScreenState
           ),
           actions: [
             CupertinoDialogAction(
-              child: const Text('Acknowledge & Proceed'),
+              child: Text(l10n.acknowledgeProceed),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -83,6 +85,7 @@ class _BenchCompoundingScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final formula = widget.formulaWithMaterials.formula;
     final items = widget.formulaWithMaterials.items;
     final totalPpt = widget.formulaWithMaterials.totalPpt > 0
@@ -99,12 +102,12 @@ class _BenchCompoundingScreenState
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: Text('Compounding: ${formula.name}',
+          middle: Text(l10n.compoundingTitle(formula.name),
               style: AppTypography.headline(context)),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _showTargetBatchDialog,
-            child: Text('${_targetBatchGrams.toStringAsFixed(0)}g Target',
+            child: Text(l10n.targetBadge(_targetBatchGrams.toStringAsFixed(0)),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
         ),
@@ -124,7 +127,7 @@ class _BenchCompoundingScreenState
                           Expanded(
                             child: _buildHudMetricTile(
                               context,
-                              label: 'Cumulative',
+                              label: l10n.cumulative,
                               value: '${totalAddedSoFar.toStringAsFixed(3)} g',
                               color: AppColors.accentInk.resolveFrom(context),
                             ),
@@ -133,7 +136,7 @@ class _BenchCompoundingScreenState
                           Expanded(
                             child: _buildHudMetricTile(
                               context,
-                              label: 'Target mass',
+                              label: l10n.targetMass,
                               value: '${_targetBatchGrams.toStringAsFixed(1)} g',
                               color: AppColors.label.resolveFrom(context),
                             ),
@@ -142,7 +145,7 @@ class _BenchCompoundingScreenState
                           Expanded(
                             child: _buildHudMetricTile(
                               context,
-                              label: 'Yield',
+                              label: l10n.yieldLabel,
                               value: '${(progressPercent * 100).toStringAsFixed(1)}%',
                               color: AppColors.naturalGreen.resolveFrom(context),
                             ),
@@ -157,7 +160,7 @@ class _BenchCompoundingScreenState
                           height: 6,
                           color: AppColors.recessedWell.resolveFrom(context),
                           child: Align(
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: FractionallySizedBox(
                               widthFactor: progressPercent,
                               child: Container(
@@ -188,17 +191,19 @@ class _BenchCompoundingScreenState
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                           borderRadius: BorderRadius.circular(14),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              Icon(CupertinoIcons.checkmark_seal_fill,
+                              const Icon(CupertinoIcons.checkmark_seal_fill,
                                   color: CupertinoColors.systemGreen, size: 18),
-                              SizedBox(width: 10),
-                              Text(
-                                'All ingredients weighed and ready to log',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: CupertinoColors.systemGreen,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  l10n.allIngredientsWeighed,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: CupertinoColors.systemGreen,
+                                  ),
                                 ),
                               ),
                             ],
@@ -233,7 +238,7 @@ class _BenchCompoundingScreenState
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
-                                        'Next to weigh',
+                                        l10n.nextToWeigh,
                                         style: TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600,
@@ -254,7 +259,11 @@ class _BenchCompoundingScreenState
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Target ${nextTarget.toStringAsFixed(3)} g • ${nextRow.item.specifiedDilutionPercent.toStringAsFixed(0)}% dilution',
+                                    l10n.noteWithDilution(
+                                      l10n.targetWithGrams(nextTarget.toStringAsFixed(3)),
+                                      nextRow.item.specifiedDilutionPercent.toStringAsFixed(0),
+                                      nextRow.material.stockGrams.toStringAsFixed(1),
+                                    ),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.secondaryLabel
@@ -277,7 +286,7 @@ class _BenchCompoundingScreenState
                                 nextAdded,
                               ),
                               child: Text(
-                                'Weigh',
+                                l10n.weighBtn,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -382,7 +391,15 @@ class _BenchCompoundingScreenState
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    '${mat.pyramidNote[0].toUpperCase()}${mat.pyramidNote.substring(1).toLowerCase()} note • ${item.specifiedDilutionPercent.toStringAsFixed(0)}% • Stock ${mat.stockGrams.toStringAsFixed(1)} g',
+                                    l10n.noteWithDilution(
+                                      switch (mat.pyramidNote.toLowerCase()) {
+                                        'top' => l10n.topNote,
+                                        'heart' => l10n.heartNote,
+                                        _ => l10n.baseNote,
+                                      },
+                                      item.specifiedDilutionPercent.toStringAsFixed(0),
+                                      mat.stockGrams.toStringAsFixed(1),
+                                    ),
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: AppColors.secondaryLabel
@@ -396,7 +413,7 @@ class _BenchCompoundingScreenState
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  'Target: ${itemTargetGrams.toStringAsFixed(3)} g',
+                                  l10n.targetWithGrams(itemTargetGrams.toStringAsFixed(3)),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -407,8 +424,8 @@ class _BenchCompoundingScreenState
                                 const SizedBox(height: 2),
                                 Text(
                                   isDone
-                                      ? '${addedGrams.toStringAsFixed(3)} g'
-                                      : '0.000 g',
+                                      ? '\u200E${addedGrams.toStringAsFixed(3)} g'
+                                      : '\u200E0.000 g',
                                   style: AppTypography.precisionNumber(
                                     context,
                                     fontSize: 16,
@@ -437,7 +454,7 @@ class _BenchCompoundingScreenState
                     borderRadius: BorderRadius.circular(16),
                     onPressed: _finishCompounding,
                     child: Text(
-                      'Finish Compounding & Deduct Stock',
+                      l10n.finishCompounding,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -494,31 +511,32 @@ class _BenchCompoundingScreenState
   }
 
   void _showTargetBatchDialog() {
+    final l10n = context.l10n;
     final controller =
         TextEditingController(text: _targetBatchGrams.toStringAsFixed(0));
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Set Target Batch Size'),
+        title: Text(l10n.setTargetBatchSize),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: CupertinoTextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            suffix: const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: Text('grams'),
+            suffix: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(l10n.gramsUnit),
             ),
           ),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Update'),
+            child: Text(l10n.updateBtn),
             onPressed: () {
               final val = double.tryParse(controller.text);
               if (val != null && val > 0) {
@@ -538,6 +556,7 @@ class _BenchCompoundingScreenState
     double targetGrams,
     double currentAdded,
   ) {
+    final l10n = context.l10n;
     final controller = TextEditingController(
         text: currentAdded > 0
             ? currentAdded.toStringAsFixed(3)
@@ -546,9 +565,8 @@ class _BenchCompoundingScreenState
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: Text('Record Weight: $materialName'),
-        message: Text(
-            'Target: ${targetGrams.toStringAsFixed(3)} g\nPlace beaker on scale, tare, and dispense material.'),
+        title: Text(l10n.recordWeightTitle(materialName)),
+        message: Text(l10n.recordWeightMsg(targetGrams.toStringAsFixed(3))),
         actions: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -561,7 +579,7 @@ class _BenchCompoundingScreenState
             ),
           ),
           CupertinoActionSheetAction(
-            child: const Text('Record Scale Weight & Mark Done'),
+            child: Text(l10n.recordScaleWeightBtn),
             onPressed: () async {
               final val = double.tryParse(controller.text) ?? targetGrams;
               await LabHaptics.stepCompleted();
@@ -576,7 +594,7 @@ class _BenchCompoundingScreenState
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
           onPressed: () => Navigator.pop(ctx),
         ),
       ),
@@ -584,6 +602,7 @@ class _BenchCompoundingScreenState
   }
 
   Future<void> _finishCompounding() async {
+    final l10n = context.l10n;
     final items = widget.formulaWithMaterials.items;
     final unweighedCount = items.length - _completedItems.length;
 
@@ -591,18 +610,16 @@ class _BenchCompoundingScreenState
       final shouldProceed = await showCupertinoDialog<bool>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Incomplete Compounding'),
-          content: Text(
-            '$unweighedCount ingredient(s) have not been checked off on the scale. Finish compounding with only the recorded items and deduct their stock?',
-          ),
+          title: Text(l10n.incompleteCompoundingTitle),
+          content: Text(l10n.incompleteCompoundingMsg(unweighedCount)),
           actions: [
             CupertinoDialogAction(
-              child: const Text('Return to Scale'),
+              child: Text(l10n.returnToScale),
               onPressed: () => Navigator.pop(ctx, false),
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
-              child: const Text('Finish Anyway'),
+              child: Text(l10n.finishAnyway),
               onPressed: () => Navigator.pop(ctx, true),
             ),
           ],

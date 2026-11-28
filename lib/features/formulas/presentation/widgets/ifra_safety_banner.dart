@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -33,13 +34,14 @@ class IfraSafetyBanner extends StatelessWidget {
         ? CupertinoColors.systemGreen
         : CupertinoColors.systemRed;
 
+    final l10n = context.l10n;
     final title = isCompliant
-        ? 'IFRA 51st Amendment Compliant'
-        : 'IFRA Safety Alert: ${violations.length} Restricted ${violations.length == 1 ? "Material" : "Materials"}';
+        ? l10n.ifraCompliantTitle(categoryKey)
+        : l10n.ifraSafetyAlertTitle(violations.length);
 
     final subtitle = isCompliant
-        ? 'All materials safe for $categoryKey contact at ${targetConcentrationPercent.toStringAsFixed(0)}% concentration.'
-        : 'Exceeds IFRA $categoryKey limit or uses a prohibited material. Tap for details.';
+        ? l10n.ifraCompliantDesc
+        : l10n.ifraSafetyAlertDesc(categoryKey);
 
     return GestureDetector(
       onTap: isCompliant

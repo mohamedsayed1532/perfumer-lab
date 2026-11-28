@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 
 class GhsPicker extends StatelessWidget {
@@ -50,6 +51,19 @@ class GhsPicker extends StatelessWidget {
     },
   ];
 
+  String _localizedLabel(BuildContext context, String id, String fallback) {
+    final l10n = context.l10n;
+    return switch (id) {
+      'flammable' => l10n.hazardFlammable,
+      'irritant' => l10n.hazardIrritant,
+      'health_hazard' => l10n.hazardHealth,
+      'environmental' => l10n.hazardEnvironmental,
+      'corrosive' => l10n.hazardCorrosive,
+      'acute_toxic' => l10n.hazardAcuteToxic,
+      _ => fallback,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -57,7 +71,7 @@ class GhsPicker extends StatelessWidget {
       runSpacing: 8,
       children: pictograms.map((item) {
         final id = item['id'] as String;
-        final label = item['label'] as String;
+        final label = _localizedLabel(context, id, item['label'] as String);
         final icon = item['icon'] as IconData;
         final itemColor = item['color'] as Color;
         final isSelected = selected.contains(id);

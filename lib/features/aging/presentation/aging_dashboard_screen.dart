@@ -1,12 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import '../data/aging_repository.dart';
 import 'add_evaluation_sheet.dart';
-import 'edit_aging_batch_sheet.dart';
+import 'aging_batch_detail_sheet.dart';
 
 class AgingDashboardScreen extends ConsumerStatefulWidget {
   const AgingDashboardScreen({super.key});
@@ -21,6 +22,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final batchesAsync = ref.watch(activeAgingBatchesStreamProvider);
 
     return LiquidGlassBackground(
@@ -30,7 +32,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
           slivers: [
             CupertinoSliverNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              largeTitle: const Text('Aging & Batches'),
+              largeTitle: Text(l10n.agingTitle),
             ),
           SliverToBoxAdapter(
             child: Padding(
@@ -44,11 +46,11 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                   backgroundColor: AppColors.secondarySystemGroupedBackground
                       .resolveFrom(context),
                   children: {
-                    'all': _buildSegmentLabel('All', _selectedStage == 'all'),
+                    'all': _buildSegmentLabel(l10n.all, _selectedStage == 'all'),
                     'maturation': _buildSegmentLabel(
-                        'Maturation', _selectedStage == 'maturation'),
+                        l10n.maturation, _selectedStage == 'maturation'),
                     'maceration': _buildSegmentLabel(
-                        'Maceration', _selectedStage == 'maceration'),
+                        l10n.maceration, _selectedStage == 'maceration'),
                   },
                   onValueChanged: (val) {
                     if (val != null) setState(() => _selectedStage = val);
@@ -77,11 +79,11 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                           color: AppColors.tertiaryLabel.resolveFrom(context),
                         ),
                         const SizedBox(height: 12),
-                        Text('No Active Aging Batches',
+                        Text(l10n.noAgingBatches,
                             style: AppTypography.headline(context)),
                         const SizedBox(height: 6),
                         Text(
-                          'Compound a formula or dilute an FO to start tracking aging.',
+                          l10n.noAgingBatchesMsg,
                           style: AppTypography.subheadline(context),
                         ),
                       ],
@@ -137,6 +139,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
   }
 
   Widget _buildBatchCard(BuildContext context, AgingBatche batch) {
+    final l10n = context.l10n;
     final daysElapsed = DateTime.now().difference(batch.startDate).inDays;
     final targetDays = batch.targetAgingDays;
     final progress =
@@ -147,7 +150,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
         : AppColors.accent.resolveFrom(context);
 
     return GestureDetector(
-      onTap: () => _openEditSheet(context, batch),
+      onTap: () => _openDetailsSheet(context, batch),
       child: LiquidGlass(
         padding: const EdgeInsets.all(16),
         borderRadius: BorderRadius.circular(16),
@@ -171,8 +174,8 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                     const SizedBox(width: 7),
                     Text(
                       isMaturation
-                          ? 'Maturation • Oil'
-                          : 'Maceration • Perfume',
+                          ? l10n.maturationOil
+                          : l10n.macerationPerfume,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -199,7 +202,10 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Batch: ${batch.totalWeightGrams.toStringAsFixed(1)}g • Concentration: ${batch.concentrationPercent.toStringAsFixed(0)}%',
+              l10n.batchConcLine(
+                batch.totalWeightGrams.toStringAsFixed(1),
+                batch.concentrationPercent.toStringAsFixed(0),
+              ),
               style: TextStyle(
                 fontSize: 13,
                 color: AppColors.secondaryLabel.resolveFrom(context),
@@ -210,13 +216,13 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Day $daysElapsed of $targetDays',
+                  l10n.dayOfTarget(daysElapsed, targetDays),
                   style: AppTypography.precisionNumber(context, fontSize: 16),
                 ),
                 Text(
                   daysElapsed >= targetDays
-                      ? 'Maturity Target Reached!'
-                      : '${targetDays - daysElapsed} days remaining',
+                      ? l10n.maturityTargetReached
+                      : l10n.daysRemaining(targetDays - daysElapsed),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -235,7 +241,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                 height: 6,
                 color: AppColors.cardBorder.resolveFrom(context),
                 child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   widthFactor: progress,
                   child: Container(
                     decoration: BoxDecoration(
@@ -265,18 +271,18 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     minimumSize: Size.zero,
-                    onPressed: () => _openEditSheet(context, batch),
+                    onPressed: () => _openDetailsSheet(context, batch),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          CupertinoIcons.pencil,
+                          CupertinoIcons.info_circle,
                           size: 14,
                           color: AppColors.accent.resolveFrom(context),
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          'Edit Batch',
+                          l10n.detailsBtn,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -316,7 +322,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          'Log Sensory Check',
+                          l10n.logSensoryCheck,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -335,10 +341,10 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
     );
   }
 
-  void _openEditSheet(BuildContext context, AgingBatche batch) {
+  void _openDetailsSheet(BuildContext context, AgingBatche batch) {
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => EditAgingBatchSheet(batch: batch),
+      builder: (ctx) => AgingBatchDetailSheet(batch: batch),
     );
   }
 }

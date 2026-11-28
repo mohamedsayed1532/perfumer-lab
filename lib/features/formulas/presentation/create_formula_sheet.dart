@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -10,20 +11,42 @@ import '../data/formulas_repository.dart';
 import 'formula_detail_screen.dart';
 
 class CreateFormulaSheet extends ConsumerStatefulWidget {
-  const CreateFormulaSheet({super.key});
+  final Formula? existing;
+  const CreateFormulaSheet({super.key, this.existing});
 
   @override
   ConsumerState<CreateFormulaSheet> createState() => _CreateFormulaSheetState();
 }
 
 class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
-  final _nameController = TextEditingController();
-  final _versionController = TextEditingController(text: '1.0');
-  final _descriptionController = TextEditingController();
-  final _customConcentrationController = TextEditingController(text: '20.0');
+  late final TextEditingController _nameController;
+  late final TextEditingController _versionController;
+  late final TextEditingController _descriptionController;
+  late final TextEditingController _customConcentrationController;
 
   double _targetConcentration = 20.0;
   String _concentrationType = 'edp20';
+
+  @override
+  void initState() {
+    super.initState();
+    final f = widget.existing;
+    _nameController = TextEditingController(text: f?.name ?? '');
+    _versionController = TextEditingController(text: f?.version ?? '1.0');
+    _descriptionController = TextEditingController(text: f?.description ?? '');
+    _targetConcentration = f?.targetConcentrationPercent ?? 20.0;
+    _customConcentrationController =
+        TextEditingController(text: _targetConcentration.toStringAsFixed(1));
+    if (f != null) {
+      _concentrationType = switch (_targetConcentration) {
+        10.0 => 'edt10',
+        15.0 => 'edt15',
+        20.0 => 'edp20',
+        25.0 => 'extrait25',
+        _ => 'custom',
+      };
+    }
+  }
 
   @override
   void dispose() {
@@ -63,17 +86,18 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
     });
   }
 
-  Future<void> _create() async {
+  Future<void> _save() async {
+    final l10n = context.l10n;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Formula Name Required'),
-          content: const Text('Please enter a name for your fragrance formula.'),
+          title: Text(l10n.formulaNameRequired),
+          content: Text(l10n.formulaNameRequiredMsg),
           actions: [
             CupertinoDialogAction(
-              child: const Text('OK'),
+              child: Text(l10n.ok),
               onPressed: () => Navigator.pop(ctx),
             ),
           ],
@@ -82,20 +106,38 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
       return;
     }
 
-    final formulaId = const Uuid().v4();
     final repo = ref.read(formulasRepositoryProvider);
+    final version = _versionController.text.trim().isEmpty
+        ? '1.0'
+        : _versionController.text.trim();
+    final desc = _descriptionController.text.trim().isEmpty
+        ? null
+        : _descriptionController.text.trim();
 
+    if (widget.existing != null) {
+      await repo.updateFormula(
+        FormulasCompanion(
+          id: drift.Value(widget.existing!.id),
+          name: drift.Value(name),
+          version: drift.Value(version),
+          targetConcentrationPercent: drift.Value(_targetConcentration),
+          description: drift.Value(desc),
+          updatedAt: drift.Value(DateTime.now()),
+        ),
+      );
+      await LabHaptics.stepCompleted();
+      if (mounted) Navigator.pop(context);
+      return;
+    }
+
+    final formulaId = const Uuid().v4();
     await repo.createFormula(
       FormulasCompanion.insert(
         id: formulaId,
         name: name,
-        version: drift.Value(_versionController.text.trim().isEmpty
-            ? '1.0'
-            : _versionController.text.trim()),
+        version: drift.Value(version),
         targetConcentrationPercent: drift.Value(_targetConcentration),
-        description: drift.Value(_descriptionController.text.trim().isEmpty
-            ? null
-            : _descriptionController.text.trim()),
+        description: drift.Value(desc),
         updatedAt: drift.Value(DateTime.now()),
       ),
     );
@@ -116,21 +158,26 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isEdit = widget.existing != null;
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
       navigationBar: CupertinoNavigationBar(
-        middle: Text('New Formula', style: AppTypography.headline(context)),
+        middle: Text(
+          isEdit ? l10n.editFormula : l10n.newFormula,
+          style: AppTypography.headline(context),
+        ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: _create,
-          child: const Text(
-            'Create',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          onPressed: _save,
+          child: Text(
+            isEdit ? l10n.save : l10n.create,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -138,20 +185,20 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
-            _buildSectionHeader('Accord identity'),
+            _buildSectionHeader(l10n.accordIdentity),
             _buildCard([
-              _buildTextField('Formula Name *', _nameController,
+              _buildTextField(l10n.formulaNameLabel, _nameController,
                   placeholder: 'Santal Minimal'),
               _buildDivider(),
-              _buildTextField('Version', _versionController,
+              _buildTextField(l10n.versionLabel, _versionController,
                   placeholder: '1.0'),
               _buildDivider(),
-              _buildTextField('Description / Notes', _descriptionController,
+              _buildTextField(l10n.descriptionNotesLabel, _descriptionController,
                   placeholder: 'Warm woody sandalwood',
                   maxLines: 2),
             ]),
             const SizedBox(height: 24),
-            _buildSectionHeader('Concentration target'),
+            _buildSectionHeader(l10n.concentrationTarget),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: SizedBox(
@@ -171,7 +218,7 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
                     'extrait25': _buildSegmentLabel(
                         '25% Ext.', _concentrationType == 'extrait25'),
                     'custom': _buildSegmentLabel(
-                        'Custom', _concentrationType == 'custom'),
+                        l10n.customSegment, _concentrationType == 'custom'),
                   },
                   onValueChanged: _onConcentrationSegmentChanged,
                 ),
@@ -180,7 +227,7 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
             if (_concentrationType == 'custom') ...[
               _buildCard([
                 _buildTextField(
-                  'Custom Target %',
+                  l10n.customTargetPercent,
                   _customConcentrationController,
                   placeholder: 'e.g. 18.5',
                   keyboardType:
@@ -196,7 +243,7 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                'Concentration determines the oil concentrate to alcohol dilution ratio during bench compounding.',
+                l10n.concentrationHelper,
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.secondaryLabel.resolveFrom(context),

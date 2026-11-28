@@ -32,4 +32,28 @@ class ReadyOilsRepository {
   Future<int> deleteReadyOil(String id) {
     return (_db.delete(_db.readyOils)..where((t) => t.id.equals(id))).go();
   }
+
+  /// Inserts a maceration batch and atomically deducts [oilGramsToDeduct]
+  /// from [readyOilId] when provided.
+  Future<void> startMacerationAndDeductStock({
+    required AgingBatchesCompanion batch,
+    String? readyOilId,
+    double oilGramsToDeduct = 0.0,
+  }) {
+    return _db.transaction(() async {
+      await _db.into(_db.agingBatches).insert(batch);
+      if (readyOilId != null && oilGramsToDeduct > 0) {
+        final oil = await (_db.select(_db.readyOils)
+              ..where((t) => t.id.equals(readyOilId)))
+            .getSingleOrNull();
+        if (oil != null) {
+          final nextStock =
+              (oil.stockGrams - oilGramsToDeduct).clamp(0.0, double.infinity);
+          await (_db.update(_db.readyOils)
+                ..where((t) => t.id.equals(readyOilId)))
+              .write(ReadyOilsCompanion(stockGrams: Value(nextStock)));
+        }
+      }
+    });
+  }
 }

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -72,21 +73,20 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
   }
 
   void _confirmComplete() {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Mark Batch as Completed?'),
-        content: const Text(
-          'This will move this batch to completed aging history and conclude the maceration/maturation schedule.',
-        ),
+        title: Text(l10n.markBatchCompletedTitle),
+        content: Text(l10n.markBatchCompletedMsg),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Complete Batch'),
+            child: Text(l10n.completeBatchBtn),
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(agingRepositoryProvider);
@@ -101,21 +101,20 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
   }
 
   void _confirmDelete() {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete "${widget.batch.name}"?'),
-        content: const Text(
-          'This will permanently delete this aging batch and all its sensory evaluation records. This cannot be undone.',
-        ),
+        title: Text(l10n.deleteReadyOilTitle(widget.batch.name)),
+        content: Text(l10n.deleteAgingBatchMsg),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(agingRepositoryProvider);
@@ -131,21 +130,22 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
       navigationBar: CupertinoNavigationBar(
-        middle: Text('Edit Aging Batch', style: AppTypography.headline(context)),
+        middle: Text(l10n.editAgingBatch, style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _save,
-          child: const Text(
-            'Done',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          child: Text(
+            l10n.done,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       ),
@@ -153,16 +153,16 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
-            _buildSectionHeader('BATCH DETAILS'),
+            _buildSectionHeader(l10n.batchDetailsSection),
             _buildGroupedCard([
-              _buildRow('Batch Name *', _nameController,
+              _buildRow(l10n.batchNameReqLabel, _nameController,
                   placeholder: 'e.g. Alexandria 2 20% EdP'),
               _buildDivider(),
-              _buildRow('Batch Code', TextEditingController(text: widget.batch.batchNumber),
+              _buildRow(l10n.batchCodeLabel, TextEditingController(text: widget.batch.batchNumber),
                   placeholder: '', enabled: false),
             ]),
             const SizedBox(height: 24),
-            _buildSectionHeader('AGING STAGE'),
+            _buildSectionHeader(l10n.agingStageSection),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: SizedBox(
@@ -174,9 +174,9 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
                       .resolveFrom(context),
                   children: {
                     'maturation': _buildSegmentLabel(
-                        'Maturation (Oil)', _stage == 'maturation'),
+                        l10n.maturationOilStage, _stage == 'maturation'),
                     'maceration': _buildSegmentLabel(
-                        'Maceration (Perfume)', _stage == 'maceration'),
+                        l10n.macerationPerfumeStage, _stage == 'maceration'),
                   },
                   onValueChanged: (val) {
                     if (val != null) setState(() => _stage = val);
@@ -185,17 +185,17 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            _buildSectionHeader('PARAMETERS'),
+            _buildSectionHeader(l10n.parametersSection),
             _buildGroupedCard([
               _buildRow(
-                'Target Days',
+                l10n.targetDaysLabel,
                 _targetDaysController,
                 placeholder: '30',
                 keyboardType: TextInputType.number,
               ),
               _buildDivider(),
               _buildRow(
-                'Total Batch (g)',
+                l10n.totalBatchGramsLabel,
                 _weightController,
                 placeholder: '100.0',
                 keyboardType:
@@ -203,7 +203,7 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
               ),
               _buildDivider(),
               _buildRow(
-                'Concentration %',
+                l10n.concentrationPercentLabel,
                 _concentrationController,
                 placeholder: '20',
                 keyboardType:
