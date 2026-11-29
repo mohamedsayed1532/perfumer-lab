@@ -2345,6 +2345,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search odors...'**
   String get searchOdorsShort;
+
+  /// No description provided for @tabCosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Costing'**
+  String get tabCosting;
+
+  /// No description provided for @costingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Costing & Pricing'**
+  String get costingTitle;
+
+  /// No description provided for @pricingDefaultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & Density Defaults'**
+  String get pricingDefaultsTitle;
+
+  /// No description provided for @inventoryValuationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab Inventory Valuation'**
+  String get inventoryValuationTitle;
+
+  /// No description provided for @materialsStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Materials Value'**
+  String get materialsStockValue;
+
+  /// No description provided for @readyOilsStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready Oils Value'**
+  String get readyOilsStockValue;
+
+  /// No description provided for @totalLabStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Lab Stock Value'**
+  String get totalLabStockValue;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @alcoholCostPerLiterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol Cost / L'**
+  String get alcoholCostPerLiterLabel;
+
+  /// No description provided for @alcoholDensityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol Density (g/ml)'**
+  String get alcoholDensityLabel;
+
+  /// No description provided for @solventCostPerGramLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Solvent Cost / g'**
+  String get solventCostPerGramLabel;
+
+  /// No description provided for @oilDensityFallbackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Oil Density (g/ml)'**
+  String get oilDensityFallbackLabel;
+
+  /// No description provided for @packagingDefaultsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PACKAGING DEFAULTS (BOTTLE + CAP + BOX)'**
+  String get packagingDefaultsSection;
+
+  /// No description provided for @defaultPricingRuleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Pricing Rule'**
+  String get defaultPricingRuleLabel;
+
+  /// No description provided for @multiplierModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier ×'**
+  String get multiplierModeLabel;
+
+  /// No description provided for @marginModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin %'**
+  String get marginModeLabel;
+
+  /// No description provided for @multiplierValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost Multiplier (×)'**
+  String get multiplierValueLabel;
+
+  /// No description provided for @marginPercentValueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Margin (%)'**
+  String get marginPercentValueLabel;
+
+  /// No description provided for @concentrateCostPerGramLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentrate / g'**
+  String get concentrateCostPerGramLabel;
+
+  /// No description provided for @concentrateCostPer100gLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentrate / 100g'**
+  String get concentrateCostPer100gLabel;
+
+  /// No description provided for @unpricedWarningBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ingredient(s) missing price'**
+  String unpricedWarningBanner(int count);
+
+  /// No description provided for @alcoholNotPricedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alcohol cost is set to 0. Configure it in Pricing Settings for full COGS.'**
+  String get alcoholNotPricedNote;
+
+  /// No description provided for @concentrationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Concentration %'**
+  String get concentrationLabel;
+
+  /// No description provided for @oilDensityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil Density (g/ml)'**
+  String get oilDensityLabel;
+
+  /// No description provided for @resetAutoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get resetAutoLabel;
+
+  /// No description provided for @bottleSizeCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle'**
+  String get bottleSizeCol;
+
+  /// No description provided for @oilCostCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil'**
+  String get oilCostCol;
+
+  /// No description provided for @alcoholPackagingCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Alc + Pkg'**
+  String get alcoholPackagingCol;
+
+  /// No description provided for @netCostCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Cost'**
+  String get netCostCol;
+
+  /// No description provided for @sellingPriceCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling'**
+  String get sellingPriceCol;
+
+  /// No description provided for @netProfitCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get netProfitCol;
+
+  /// No description provided for @saveCustomPricingBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Custom Pricing'**
+  String get saveCustomPricingBtn;
+
+  /// No description provided for @resetToLabDefaultsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to Lab Defaults'**
+  String get resetToLabDefaultsBtn;
+
+  /// No description provided for @savePriceSnapshotBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Price Snapshot'**
+  String get savePriceSnapshotBtn;
+
+  /// No description provided for @snapshotSavedDelta.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {price} ({delta})'**
+  String snapshotSavedDelta(String price, String delta);
+
+  /// No description provided for @customOverridesBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customOverridesBadge;
+
+  /// No description provided for @productionCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Production Cost'**
+  String get productionCostLabel;
+
+  /// No description provided for @unpricedItemsSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'(+{count} unpriced)'**
+  String unpricedItemsSuffix(int count);
+
+  /// No description provided for @costPerGramWithCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per Gram ({currency})'**
+  String costPerGramWithCurrency(String currency);
+
+  /// No description provided for @costGramLabelWithCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost / Gram ({currency})'**
+  String costGramLabelWithCurrency(String currency);
+
+  /// No description provided for @bottleMlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} ml'**
+  String bottleMlLabel(int size);
+
+  /// No description provided for @packagingCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get packagingCostLabel;
+
+  /// No description provided for @alcoholAndSolventSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ALCOHOL & SOLVENT'**
+  String get alcoholAndSolventSection;
+
+  /// No description provided for @pricingRuleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PRICING RULE'**
+  String get pricingRuleSection;
+
+  /// No description provided for @bottlePricingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'BOTTLE PRICING (10 / 30 / 50 / 100 ML)'**
+  String get bottlePricingSection;
+
+  /// No description provided for @searchCostingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search formulas or ready oils'**
+  String get searchCostingHint;
+
+  /// No description provided for @noCostingItemsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Fragrances to Cost Yet'**
+  String get noCostingItemsYet;
+
+  /// No description provided for @itemsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String itemsCountLabel(int count);
 }
 
 class _AppLocalizationsDelegate

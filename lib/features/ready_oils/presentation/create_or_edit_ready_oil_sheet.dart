@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
+import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -142,6 +144,11 @@ class _CreateOrEditReadyOilSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isEditing = widget.existing != null;
+    final currencyCode = ref.watch(
+      appPreferencesProvider.select((p) => p.pricingDefaults.currencyCode),
+    );
+    final currencySymbol =
+        const PricingService().currencySymbolFor(currencyCode).trim();
 
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
@@ -199,7 +206,7 @@ class _CreateOrEditReadyOilSheetState
               ),
               _buildDivider(),
               _buildRow(
-                l10n.costGramLabel,
+                l10n.costGramLabelWithCurrency(currencySymbol),
                 _costController,
                 placeholder: '0.45',
                 keyboardType:

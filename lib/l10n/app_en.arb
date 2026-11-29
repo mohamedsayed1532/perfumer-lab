@@ -686,5 +686,105 @@
       }
     }
   },
-  "searchOdorsShort": "Search odors..."
+  "searchOdorsShort": "Search odors...",
+  "tabCosting": "Costing",
+  "costingTitle": "Costing & Pricing",
+  "pricingDefaultsTitle": "Pricing & Density Defaults",
+  "inventoryValuationTitle": "Lab Inventory Valuation",
+  "materialsStockValue": "Raw Materials Value",
+  "readyOilsStockValue": "Ready Oils Value",
+  "totalLabStockValue": "Total Lab Stock Value",
+  "currencyLabel": "Currency",
+  "alcoholCostPerLiterLabel": "Alcohol Cost / L",
+  "alcoholDensityLabel": "Alcohol Density (g/ml)",
+  "solventCostPerGramLabel": "Solvent Cost / g",
+  "oilDensityFallbackLabel": "Default Oil Density (g/ml)",
+  "packagingDefaultsSection": "PACKAGING DEFAULTS (BOTTLE + CAP + BOX)",
+  "defaultPricingRuleLabel": "Default Pricing Rule",
+  "multiplierModeLabel": "Multiplier ×",
+  "marginModeLabel": "Margin %",
+  "multiplierValueLabel": "Cost Multiplier (×)",
+  "marginPercentValueLabel": "Gross Margin (%)",
+  "concentrateCostPerGramLabel": "Concentrate / g",
+  "concentrateCostPer100gLabel": "Concentrate / 100g",
+  "unpricedWarningBanner": "{count} ingredient(s) missing price",
+  "@unpricedWarningBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alcoholNotPricedNote": "Alcohol cost is set to 0. Configure it in Pricing Settings for full COGS.",
+  "concentrationLabel": "Concentration %",
+  "oilDensityLabel": "Oil Density (g/ml)",
+  "resetAutoLabel": "Auto",
+  "bottleSizeCol": "Bottle",
+  "oilCostCol": "Oil",
+  "alcoholPackagingCol": "Alc + Pkg",
+  "netCostCol": "Net Cost",
+  "sellingPriceCol": "Selling",
+  "netProfitCol": "Profit",
+  "saveCustomPricingBtn": "Save Custom Pricing",
+  "resetToLabDefaultsBtn": "Reset to Lab Defaults",
+  "savePriceSnapshotBtn": "Save Price Snapshot",
+  "snapshotSavedDelta": "Saved: {price} ({delta})",
+  "@snapshotSavedDelta": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "customOverridesBadge": "Custom",
+  "productionCostLabel": "Production Cost",
+  "unpricedItemsSuffix": "(+{count} unpriced)",
+  "@unpricedItemsSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "costPerGramWithCurrency": "Cost per Gram ({currency})",
+  "@costPerGramWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "costGramLabelWithCurrency": "Cost / Gram ({currency})",
+  "@costGramLabelWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "bottleMlLabel": "{size} ml",
+  "@bottleMlLabel": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "packagingCostLabel": "Packaging",
+  "alcoholAndSolventSection": "ALCOHOL & SOLVENT",
+  "pricingRuleSection": "PRICING RULE",
+  "bottlePricingSection": "BOTTLE PRICING (10 / 30 / 50 / 100 ML)",
+  "searchCostingHint": "Search formulas or ready oils",
+  "noCostingItemsYet": "No Fragrances to Cost Yet",
+  "itemsCountLabel": "{count} items",
+  "@itemsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

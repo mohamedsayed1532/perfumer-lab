@@ -3,6 +3,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
+import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -53,6 +55,9 @@ class _AgingBatchDetailSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final activeCurrencyCode = ref.watch(
+      appPreferencesProvider.select((p) => p.pricingDefaults.currencyCode),
+    );
     final activeBatches = ref.watch(activeAgingBatchesStreamProvider).value;
     final currentBatch = activeBatches?.firstWhere(
           (b) => b.id == widget.batch.id,
@@ -220,6 +225,14 @@ class _AgingBatchDetailSheetState
                 l10n.targetDaysLabel,
                 '${currentBatch.targetAgingDays}',
               ),
+              if (currentBatch.snapshotTotalCost != null) ...[
+                _buildDivider(context),
+                _buildProductionCostRow(
+                  context,
+                  currentBatch,
+                  activeCurrencyCode,
+                ),
+              ],
             ]),
             const SizedBox(height: 20),
             Row(
@@ -456,6 +469,86 @@ class _AgingBatchDetailSheetState
                 fontWeight: FontWeight.w600,
                 color: AppColors.label.resolveFrom(context),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductionCostRow(
+    BuildContext context,
+    AgingBatche batch,
+    String fallbackCurrencyCode,
+  ) {
+    final l10n = context.l10n;
+    const pricing = PricingService();
+    final currencyCode = batch.snapshotCurrencyCode ?? fallbackCurrencyCode;
+    final totalCost = batch.snapshotTotalCost!;
+    final perGram = batch.snapshotCostPerGram ??
+        (batch.totalWeightGrams > 0
+            ? totalCost / batch.totalWeightGrams
+            : 0.0);
+    final unpricedCount = batch.snapshotUnpricedCount ?? 0;
+
+    final totalFormatted = pricing.formatMoney(totalCost, currencyCode);
+    final perGramFormatted = pricing.formatMoney(perGram, currencyCode);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.productionCostLabel,
+            style: TextStyle(
+              fontSize: 14.5,
+              color: AppColors.secondaryLabel.resolveFrom(context),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '$totalFormatted ($perGramFormatted / g)',
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.label.resolveFrom(context),
+                  ),
+                ),
+                if (unpricedCount > 0) ...[
+                  const SizedBox(height: 4),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: CupertinoColors.systemOrange
+                          .resolveFrom(context)
+                          .withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: CupertinoColors.systemOrange
+                            .resolveFrom(context)
+                            .withValues(alpha: 0.45),
+                        width: 0.6,
+                      ),
+                    ),
+                    child: Text(
+                      l10n.unpricedItemsSuffix(unpricedCount),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: CupertinoColors.systemOrange.resolveFrom(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

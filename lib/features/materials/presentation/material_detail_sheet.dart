@@ -3,8 +3,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
+import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -19,6 +21,11 @@ class MaterialDetailSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final currencyCode = ref.watch(
+      appPreferencesProvider.select((p) => p.pricingDefaults.currencyCode),
+    );
+    const pricing = PricingService();
+    final currencySymbol = pricing.currencySymbolFor(currencyCode).trim();
     IconData noteIcon;
     Color noteColor;
     String noteLabel;
@@ -213,14 +220,17 @@ class MaterialDetailSheet extends ConsumerWidget {
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
-                  l10n.costPerGram,
-                  '\u200E\$${material.costPerGram.toStringAsFixed(2)} / g',
+                  l10n.costPerGramWithCurrency(currencySymbol),
+                  '${pricing.formatMoney(material.costPerGram, currencyCode)} / g',
                 ),
                 _buildDivider(context),
                 _buildDetailRow(
                   context,
                   l10n.inventoryValue,
-                  '\u200E\$${(material.stockGrams * material.costPerGram).toStringAsFixed(2)}',
+                  pricing.formatMoney(
+                    material.stockGrams * material.costPerGram,
+                    currencyCode,
+                  ),
                 ),
               ],
             ]),

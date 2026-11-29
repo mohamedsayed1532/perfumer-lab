@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/materials_catalog_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
+import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -361,6 +363,11 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final currencyCode = ref.watch(
+      appPreferencesProvider.select((p) => p.pricingDefaults.currencyCode),
+    );
+    final currencySymbol =
+        const PricingService().currencySymbolFor(currencyCode).trim();
     ref.listen<AsyncValue<MaterialsCatalogData>>(
       materialsCatalogProvider,
       (_, next) {
@@ -458,7 +465,9 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: 'e.g. 250.00'),
                 _buildDivider(),
-                _buildTextField(context.l10n.costPerGram, _costPerGramController,
+                _buildTextField(
+                    context.l10n.costPerGramWithCurrency(currencySymbol),
+                    _costPerGramController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     placeholder: '0.15'),

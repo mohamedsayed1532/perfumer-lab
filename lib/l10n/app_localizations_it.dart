@@ -1231,4 +1231,164 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get searchOdorsShort => 'Cerca odori...';
+
+  @override
+  String get tabCosting => 'Costi';
+
+  @override
+  String get costingTitle => 'Costi e prezzi';
+
+  @override
+  String get pricingDefaultsTitle => 'Impostazioni prezzi e densità';
+
+  @override
+  String get inventoryValuationTitle => 'Valutazione inventario';
+
+  @override
+  String get materialsStockValue => 'Valore materie prime';
+
+  @override
+  String get readyOilsStockValue => 'Valore oli pronti';
+
+  @override
+  String get totalLabStockValue => 'Valore totale stock';
+
+  @override
+  String get currencyLabel => 'Valuta';
+
+  @override
+  String get alcoholCostPerLiterLabel => 'Costo alcol / L';
+
+  @override
+  String get alcoholDensityLabel => 'Densità alcol (g/ml)';
+
+  @override
+  String get solventCostPerGramLabel => 'Costo solvente / g';
+
+  @override
+  String get oilDensityFallbackLabel => 'Densità olio predefinita (g/ml)';
+
+  @override
+  String get packagingDefaultsSection =>
+      'CONFEZIONAMENTO PREDEFINITO (FLACONE + TAPPO + SCATOLA)';
+
+  @override
+  String get defaultPricingRuleLabel => 'Regola prezzo predefinita';
+
+  @override
+  String get multiplierModeLabel => 'Moltiplicatore ×';
+
+  @override
+  String get marginModeLabel => 'Margine %';
+
+  @override
+  String get multiplierValueLabel => 'Moltiplicatore costo (×)';
+
+  @override
+  String get marginPercentValueLabel => 'Margine lordo (%)';
+
+  @override
+  String get concentrateCostPerGramLabel => 'Concentrato / g';
+
+  @override
+  String get concentrateCostPer100gLabel => 'Concentrato / 100g';
+
+  @override
+  String unpricedWarningBanner(int count) {
+    return '$count ingrediente/i senza prezzo';
+  }
+
+  @override
+  String get alcoholNotPricedNote =>
+      'Il costo dell\'alcol è impostato su 0. Configuralo nelle impostazioni per il COGS completo.';
+
+  @override
+  String get concentrationLabel => 'Concentrazione %';
+
+  @override
+  String get oilDensityLabel => 'Densità olio (g/ml)';
+
+  @override
+  String get resetAutoLabel => 'Auto';
+
+  @override
+  String get bottleSizeCol => 'Flacone';
+
+  @override
+  String get oilCostCol => 'Olio';
+
+  @override
+  String get alcoholPackagingCol => 'Alcol + Conf';
+
+  @override
+  String get netCostCol => 'Costo netto';
+
+  @override
+  String get sellingPriceCol => 'Vendita';
+
+  @override
+  String get netProfitCol => 'Profitto';
+
+  @override
+  String get saveCustomPricingBtn => 'Salva prezzi personalizzati';
+
+  @override
+  String get resetToLabDefaultsBtn => 'Ripristina predefiniti';
+
+  @override
+  String get savePriceSnapshotBtn => 'Salva snapshot prezzo';
+
+  @override
+  String snapshotSavedDelta(String price, String delta) {
+    return 'Salvato: $price ($delta)';
+  }
+
+  @override
+  String get customOverridesBadge => 'Personalizzato';
+
+  @override
+  String get productionCostLabel => 'Costo di produzione';
+
+  @override
+  String unpricedItemsSuffix(int count) {
+    return '(+$count senza prezzo)';
+  }
+
+  @override
+  String costPerGramWithCurrency(String currency) {
+    return 'Costo al grammo ($currency)';
+  }
+
+  @override
+  String costGramLabelWithCurrency(String currency) {
+    return 'Costo / Grammo ($currency)';
+  }
+
+  @override
+  String bottleMlLabel(int size) {
+    return '$size ml';
+  }
+
+  @override
+  String get packagingCostLabel => 'Confezione';
+
+  @override
+  String get alcoholAndSolventSection => 'ALCOL E SOLVENTE';
+
+  @override
+  String get pricingRuleSection => 'REGOLA PREZZI';
+
+  @override
+  String get bottlePricingSection => 'PREZZI FLACONI (10 / 30 / 50 / 100 ML)';
+
+  @override
+  String get searchCostingHint => 'Cerca formule o oli pronti';
+
+  @override
+  String get noCostingItemsYet => 'Nessuna fragranza da prezzare';
+
+  @override
+  String itemsCountLabel(int count) {
+    return '$count elementi';
+  }
 }

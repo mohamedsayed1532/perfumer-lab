@@ -1238,4 +1238,164 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchOdorsShort => 'Search odors...';
+
+  @override
+  String get tabCosting => 'Costing';
+
+  @override
+  String get costingTitle => 'Costing & Pricing';
+
+  @override
+  String get pricingDefaultsTitle => 'Pricing & Density Defaults';
+
+  @override
+  String get inventoryValuationTitle => 'Lab Inventory Valuation';
+
+  @override
+  String get materialsStockValue => 'Raw Materials Value';
+
+  @override
+  String get readyOilsStockValue => 'Ready Oils Value';
+
+  @override
+  String get totalLabStockValue => 'Total Lab Stock Value';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get alcoholCostPerLiterLabel => 'Alcohol Cost / L';
+
+  @override
+  String get alcoholDensityLabel => 'Alcohol Density (g/ml)';
+
+  @override
+  String get solventCostPerGramLabel => 'Solvent Cost / g';
+
+  @override
+  String get oilDensityFallbackLabel => 'Default Oil Density (g/ml)';
+
+  @override
+  String get packagingDefaultsSection =>
+      'PACKAGING DEFAULTS (BOTTLE + CAP + BOX)';
+
+  @override
+  String get defaultPricingRuleLabel => 'Default Pricing Rule';
+
+  @override
+  String get multiplierModeLabel => 'Multiplier ×';
+
+  @override
+  String get marginModeLabel => 'Margin %';
+
+  @override
+  String get multiplierValueLabel => 'Cost Multiplier (×)';
+
+  @override
+  String get marginPercentValueLabel => 'Gross Margin (%)';
+
+  @override
+  String get concentrateCostPerGramLabel => 'Concentrate / g';
+
+  @override
+  String get concentrateCostPer100gLabel => 'Concentrate / 100g';
+
+  @override
+  String unpricedWarningBanner(int count) {
+    return '$count ingredient(s) missing price';
+  }
+
+  @override
+  String get alcoholNotPricedNote =>
+      'Alcohol cost is set to 0. Configure it in Pricing Settings for full COGS.';
+
+  @override
+  String get concentrationLabel => 'Concentration %';
+
+  @override
+  String get oilDensityLabel => 'Oil Density (g/ml)';
+
+  @override
+  String get resetAutoLabel => 'Auto';
+
+  @override
+  String get bottleSizeCol => 'Bottle';
+
+  @override
+  String get oilCostCol => 'Oil';
+
+  @override
+  String get alcoholPackagingCol => 'Alc + Pkg';
+
+  @override
+  String get netCostCol => 'Net Cost';
+
+  @override
+  String get sellingPriceCol => 'Selling';
+
+  @override
+  String get netProfitCol => 'Profit';
+
+  @override
+  String get saveCustomPricingBtn => 'Save Custom Pricing';
+
+  @override
+  String get resetToLabDefaultsBtn => 'Reset to Lab Defaults';
+
+  @override
+  String get savePriceSnapshotBtn => 'Save Price Snapshot';
+
+  @override
+  String snapshotSavedDelta(String price, String delta) {
+    return 'Saved: $price ($delta)';
+  }
+
+  @override
+  String get customOverridesBadge => 'Custom';
+
+  @override
+  String get productionCostLabel => 'Production Cost';
+
+  @override
+  String unpricedItemsSuffix(int count) {
+    return '(+$count unpriced)';
+  }
+
+  @override
+  String costPerGramWithCurrency(String currency) {
+    return 'Cost per Gram ($currency)';
+  }
+
+  @override
+  String costGramLabelWithCurrency(String currency) {
+    return 'Cost / Gram ($currency)';
+  }
+
+  @override
+  String bottleMlLabel(int size) {
+    return '$size ml';
+  }
+
+  @override
+  String get packagingCostLabel => 'Packaging';
+
+  @override
+  String get alcoholAndSolventSection => 'ALCOHOL & SOLVENT';
+
+  @override
+  String get pricingRuleSection => 'PRICING RULE';
+
+  @override
+  String get bottlePricingSection => 'BOTTLE PRICING (10 / 30 / 50 / 100 ML)';
+
+  @override
+  String get searchCostingHint => 'Search formulas or ready oils';
+
+  @override
+  String get noCostingItemsYet => 'No Fragrances to Cost Yet';
+
+  @override
+  String itemsCountLabel(int count) {
+    return '$count items';
+  }
 }

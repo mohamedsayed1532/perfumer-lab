@@ -1230,4 +1230,164 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchOdorsShort => 'ابحث في الروائح...';
+
+  @override
+  String get tabCosting => 'التكلفة';
+
+  @override
+  String get costingTitle => 'التكلفة والتسعير';
+
+  @override
+  String get pricingDefaultsTitle => 'إعدادات التسعير والكثافة';
+
+  @override
+  String get inventoryValuationTitle => 'تقييم مخزون المختبر';
+
+  @override
+  String get materialsStockValue => 'قيمة المواد الخام';
+
+  @override
+  String get readyOilsStockValue => 'قيمة الزيوت الجاهزة';
+
+  @override
+  String get totalLabStockValue => 'إجمالي قيمة المخزون';
+
+  @override
+  String get currencyLabel => 'العملة';
+
+  @override
+  String get alcoholCostPerLiterLabel => 'تكلفة الكحول / لتر';
+
+  @override
+  String get alcoholDensityLabel => 'كثافة الكحول (جم/مل)';
+
+  @override
+  String get solventCostPerGramLabel => 'تكلفة المذيب / جم';
+
+  @override
+  String get oilDensityFallbackLabel => 'كثافة الزيت الافتراضية (جم/مل)';
+
+  @override
+  String get packagingDefaultsSection =>
+      'تكاليف التعبئة الافتراضية (زجاجة + غطاء + علبة)';
+
+  @override
+  String get defaultPricingRuleLabel => 'قاعدة التسعير الافتراضية';
+
+  @override
+  String get multiplierModeLabel => 'المضاعف ×';
+
+  @override
+  String get marginModeLabel => 'هامش الربح %';
+
+  @override
+  String get multiplierValueLabel => 'مضاعف التكلفة (×)';
+
+  @override
+  String get marginPercentValueLabel => 'هامش الربح (%)';
+
+  @override
+  String get concentrateCostPerGramLabel => 'تكلفة المركز / جم';
+
+  @override
+  String get concentrateCostPer100gLabel => 'تكلفة المركز / 100 جم';
+
+  @override
+  String unpricedWarningBanner(int count) {
+    return '$count مكوّن(ات) بدون سعر';
+  }
+
+  @override
+  String get alcoholNotPricedNote =>
+      'تكلفة الكحول مضبوطة على 0. قم بضبطها في إعدادات التسعير لحساب التكلفة الكاملة.';
+
+  @override
+  String get concentrationLabel => 'نسبة التركيز %';
+
+  @override
+  String get oilDensityLabel => 'كثافة الزيت (جم/مل)';
+
+  @override
+  String get resetAutoLabel => 'تلقائي';
+
+  @override
+  String get bottleSizeCol => 'العبوة';
+
+  @override
+  String get oilCostCol => 'الزيت';
+
+  @override
+  String get alcoholPackagingCol => 'كحول + تعبئة';
+
+  @override
+  String get netCostCol => 'التكلفة';
+
+  @override
+  String get sellingPriceCol => 'البيع';
+
+  @override
+  String get netProfitCol => 'الربح';
+
+  @override
+  String get saveCustomPricingBtn => 'حفظ التسعير المخصص';
+
+  @override
+  String get resetToLabDefaultsBtn => 'استعادة إعدادات المختبر';
+
+  @override
+  String get savePriceSnapshotBtn => 'حفظ لقطة السعر';
+
+  @override
+  String snapshotSavedDelta(String price, String delta) {
+    return 'المحفوظ: $price ($delta)';
+  }
+
+  @override
+  String get customOverridesBadge => 'مخصص';
+
+  @override
+  String get productionCostLabel => 'تكلفة الإنتاج';
+
+  @override
+  String unpricedItemsSuffix(int count) {
+    return '(+$count غير مسعّرة)';
+  }
+
+  @override
+  String costPerGramWithCurrency(String currency) {
+    return 'التكلفة لكل جرام ($currency)';
+  }
+
+  @override
+  String costGramLabelWithCurrency(String currency) {
+    return 'التكلفة / جم ($currency)';
+  }
+
+  @override
+  String bottleMlLabel(int size) {
+    return '$size مل';
+  }
+
+  @override
+  String get packagingCostLabel => 'التعبئة';
+
+  @override
+  String get alcoholAndSolventSection => 'الكحول والمذيب';
+
+  @override
+  String get pricingRuleSection => 'قاعدة التسعير';
+
+  @override
+  String get bottlePricingSection => 'تسعير العبوات (10 / 30 / 50 / 100 مل)';
+
+  @override
+  String get searchCostingHint => 'ابحث في التركيبات أو الزيوت الجاهزة';
+
+  @override
+  String get noCostingItemsYet => 'لا توجد عطور للتسعير بعد';
+
+  @override
+  String itemsCountLabel(int count) {
+    return '$count عناصر';
+  }
 }
