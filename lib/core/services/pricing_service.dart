@@ -314,12 +314,16 @@ class PricingService {
     double amount,
     String currencyCode, {
     int decimals = 2,
+    bool signed = false,
   }) {
     final safeDecimals = decimals < 0 ? 0 : decimals;
     final safeAmount = amount.isFinite ? amount : 0.0;
     final absFixed = safeAmount.abs().toStringAsFixed(safeDecimals);
     final zeroFixed = 0.0.toStringAsFixed(safeDecimals);
-    final sign = (safeAmount < 0 && absFixed != zeroFixed) ? '-' : '';
+    final isZero = absFixed == zeroFixed;
+    final sign = isZero
+        ? ''
+        : (safeAmount < 0 ? '-' : (signed ? '+' : ''));
     final symbol = currencySymbolFor(currencyCode);
     return '\u200E$sign$symbol$absFixed';
   }

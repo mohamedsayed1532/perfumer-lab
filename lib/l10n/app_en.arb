@@ -786,5 +786,30 @@
         "type": "int"
       }
     }
+  },
+  "bottleWeightsBreakdown": "\u200E{oilGrams} g oil • \u200E{alcoholGrams} g alc",
+  "@bottleWeightsBreakdown": {
+    "placeholders": {
+      "oilGrams": {
+        "type": "String"
+      },
+      "alcoholGrams": {
+        "type": "String"
+      }
+    }
+  },
+  "bottleWeightsWithWater": "\u200E{oilGrams} g oil • \u200E{alcoholGrams} g alc • \u200E{waterGrams} g water",
+  "@bottleWeightsWithWater": {
+    "placeholders": {
+      "oilGrams": {
+        "type": "String"
+      },
+      "alcoholGrams": {
+        "type": "String"
+      },
+      "waterGrams": {
+        "type": "String"
+      }
+    }
   }
 }

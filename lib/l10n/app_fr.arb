@@ -421,5 +421,7 @@
   "bottlePricingSection": "TARIFS FLACONS (10 / 30 / 50 / 100 ML)",
   "searchCostingHint": "Rechercher formules ou huiles",
   "noCostingItemsYet": "Aucun parfum à chiffrer",
-  "itemsCountLabel": "{count} éléments"
+  "itemsCountLabel": "{count} éléments",
+  "bottleWeightsBreakdown": "\u200E{oilGrams} g huile • \u200E{alcoholGrams} g alc.",
+  "bottleWeightsWithWater": "\u200E{oilGrams} g huile • \u200E{alcoholGrams} g alc. • \u200E{waterGrams} g eau"
 }

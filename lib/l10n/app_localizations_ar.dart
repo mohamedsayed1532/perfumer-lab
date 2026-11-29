@@ -1390,4 +1390,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String itemsCountLabel(int count) {
     return '$count عناصر';
   }
+
+  @override
+  String bottleWeightsBreakdown(String oilGrams, String alcoholGrams) {
+    return '‎$oilGrams جم زيت • ‎$alcoholGrams جم كحول';
+  }
+
+  @override
+  String bottleWeightsWithWater(
+    String oilGrams,
+    String alcoholGrams,
+    String waterGrams,
+  ) {
+    return '‎$oilGrams جم زيت • ‎$alcoholGrams جم كحول • ‎$waterGrams جم ماء';
+  }
 }

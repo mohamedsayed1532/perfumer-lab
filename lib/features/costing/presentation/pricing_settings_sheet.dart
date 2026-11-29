@@ -191,7 +191,7 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
                         horizontal: 12,
                         vertical: 8,
                       ),
-                      minimumSize: const Size(52, 40),
+                      minimumSize: const Size(52, 44),
                       color: selected
                           ? AppColors.accent.resolveFrom(context)
                           : AppColors.tertiarySystemGroupedBackground

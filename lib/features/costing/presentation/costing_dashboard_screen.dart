@@ -36,7 +36,9 @@ class _CostingDashboardScreenState
   void initState() {
     super.initState();
     _searchFocusNode = FocusNode();
-    _searchFocusNode.addListener(() => setState(() {}));
+    _searchFocusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -206,9 +208,11 @@ class _CostingDashboardScreenState
                   defaults,
                 ),
                 loading: () => const SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: CupertinoActivityIndicator()),
                 ),
                 error: (err, _) => SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: Text(l10n.errorPrefix(err.toString()))),
                 ),
               )
@@ -220,9 +224,11 @@ class _CostingDashboardScreenState
                   defaults,
                 ),
                 loading: () => const SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: CupertinoActivityIndicator()),
                 ),
                 error: (err, _) => SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: Text(l10n.errorPrefix(err.toString()))),
                 ),
               ),

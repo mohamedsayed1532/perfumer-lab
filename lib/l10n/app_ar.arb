@@ -421,5 +421,7 @@
   "bottlePricingSection": "تسعير العبوات (10 / 30 / 50 / 100 مل)",
   "searchCostingHint": "ابحث في التركيبات أو الزيوت الجاهزة",
   "noCostingItemsYet": "لا توجد عطور للتسعير بعد",
-  "itemsCountLabel": "{count} عناصر"
+  "itemsCountLabel": "{count} عناصر",
+  "bottleWeightsBreakdown": "\u200E{oilGrams} جم زيت • \u200E{alcoholGrams} جم كحول",
+  "bottleWeightsWithWater": "\u200E{oilGrams} جم زيت • \u200E{alcoholGrams} جم كحول • \u200E{waterGrams} جم ماء"
 }

@@ -421,5 +421,7 @@
   "bottlePricingSection": "PREZZI FLACONI (10 / 30 / 50 / 100 ML)",
   "searchCostingHint": "Cerca formule o oli pronti",
   "noCostingItemsYet": "Nessuna fragranza da prezzare",
-  "itemsCountLabel": "{count} elementi"
+  "itemsCountLabel": "{count} elementi",
+  "bottleWeightsBreakdown": "\u200E{oilGrams} g olio • \u200E{alcoholGrams} g alc.",
+  "bottleWeightsWithWater": "\u200E{oilGrams} g olio • \u200E{alcoholGrams} g alc. • \u200E{waterGrams} g acqua"
 }

@@ -305,7 +305,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0.85'), findsWidgets);
 
-    await tester.tap(find.byKey(const ValueKey('reset_auto_oil_density')));
+    final resetAutoBtn = find.byKey(const ValueKey('reset_auto_oil_density'));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('concentration_percent_field')),
+      -200,
+      scrollable: listScrollable,
+    );
+    await tester.drag(listScrollable, const Offset(0, 120));
+    await tester.pumpAndSettle();
+    await tester.tap(resetAutoBtn);
     await tester.pumpAndSettle();
     expect(find.text('0.95'), findsWidgets);
 
@@ -424,7 +432,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Select EGP currency
+    // Select EGP currency (verify >= 44px tap target height)
+    final egpButton = find.byKey(const ValueKey('currency_EGP'));
+    expect(tester.getSize(egpButton).height, greaterThanOrEqualTo(44.0));
     await tester.tap(find.text('EGP'));
     await tester.pumpAndSettle();
 
@@ -496,4 +506,95 @@ void main() {
       await _closeDb(tester, db);
     });
   }
+
+  testWidgets(
+      'BottlePricingDetailSheet localizes bottle weights (including water > 0) in Arabic, isolates + delta inside LRM, and meets 44px touch targets',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final db = await _seedDatabase(tester);
+    await FormulasRepository(db).saveFormulaCostSnapshot('f1', 2.0);
+
+    final formulaRow = await (db.select(db.formulas)
+          ..where((t) => t.id.equals('f1')))
+        .getSingle();
+    final itemRows = await (db.select(db.formulaItems)
+          ..where((t) => t.formulaId.equals('f1')))
+        .get();
+    final matRows = await db.select(db.materials).get();
+    final matsById = {for (final m in matRows) m.id: m};
+    final amber = FormulaWithMaterials(
+      formula: formulaRow,
+      items: itemRows
+          .map(
+            (i) => FormulaItemWithMaterial(
+              item: i,
+              material: matsById[i.materialId]!,
+            ),
+          )
+          .toList(),
+    );
+
+    await tester.pumpWidget(
+      _wrapApp(
+        locale: const Locale('ar'),
+        home: BottlePricingDetailSheet(formulaWithMaterials: amber),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          appPreferencesProvider.overrideWith(
+            () => _TestPrefsNotifier(const AppPreferences(localeCode: 'ar')),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Positive snapshot delta has '+' inside '\u200E' isolate (not '+\u200E')
+    expect(find.textContaining('(\u200E+\$1.00)'), findsOneWidget);
+
+    // 44px minimum touch targets on Auto reset button and quick chips
+    expect(
+      tester.getSize(find.byKey(const ValueKey('reset_auto_oil_density'))).height,
+      greaterThanOrEqualTo(44.0),
+    );
+    expect(
+      tester.getSize(find.widgetWithText(CupertinoButton, '×2.5')).height,
+      greaterThanOrEqualTo(44.0),
+    );
+
+    // Arabic bottle weight breakdown without water
+    final listScrollable = find.byType(Scrollable).first;
+    final firstOilWeight = find.textContaining('جم زيت').first;
+    await tester.scrollUntilVisible(
+      firstOilWeight,
+      200,
+      scrollable: listScrollable,
+    );
+    expect(find.textContaining('جم زيت'), findsWidgets);
+    expect(find.textContaining('g oil'), findsNothing);
+    expect(find.textContaining('جم ماء'), findsNothing);
+
+    // Enter Water % = 5.0 -> water weight appears in Arabic breakdown
+    final waterField = find.byKey(const ValueKey('water_percent_field'));
+    await tester.scrollUntilVisible(
+      waterField,
+      -200,
+      scrollable: listScrollable,
+    );
+    await tester.enterText(waterField, '5.0');
+    await tester.pumpAndSettle();
+
+    final waterWeight = find.textContaining('جم ماء').first;
+    await tester.scrollUntilVisible(
+      waterWeight,
+      200,
+      scrollable: listScrollable,
+    );
+    expect(find.textContaining('جم ماء'), findsWidgets);
+
+    await _closeDb(tester, db);
+  });
 }

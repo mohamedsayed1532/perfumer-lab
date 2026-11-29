@@ -2633,6 +2633,22 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} items'**
   String itemsCountLabel(int count);
+
+  /// No description provided for @bottleWeightsBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'‎{oilGrams} g oil • ‎{alcoholGrams} g alc'**
+  String bottleWeightsBreakdown(String oilGrams, String alcoholGrams);
+
+  /// No description provided for @bottleWeightsWithWater.
+  ///
+  /// In en, this message translates to:
+  /// **'‎{oilGrams} g oil • ‎{alcoholGrams} g alc • ‎{waterGrams} g water'**
+  String bottleWeightsWithWater(
+    String oilGrams,
+    String alcoholGrams,
+    String waterGrams,
+  );
 }
 
 class _AppLocalizationsDelegate

@@ -545,9 +545,8 @@ class _BottlePricingDetailSheetState
     if (snapshotCost != null) {
       final delta = concResult.costPerGram - snapshotCost;
       final savedStr = _pricing.formatMoney(snapshotCost, currencyCode);
-      final deltaStr = delta > 0.0001
-          ? '+${_pricing.formatMoney(delta, currencyCode)}'
-          : _pricing.formatMoney(delta, currencyCode);
+      final deltaStr =
+          _pricing.formatMoney(delta, currencyCode, signed: true);
       snapshotText = l10n.snapshotSavedDelta(savedStr, deltaStr);
       deltaColor = delta > 0.0001
           ? AppColors.amberRose.resolveFrom(context)
@@ -724,10 +723,10 @@ class _BottlePricingDetailSheetState
                         CupertinoButton(
                           key: const ValueKey('reset_auto_oil_density'),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
-                          minimumSize: Size.zero,
+                          minimumSize: const Size(44, 44),
                           onPressed: () {
                             LabHaptics.selection();
                             setState(() {
@@ -879,9 +878,9 @@ class _BottlePricingDetailSheetState
               return CupertinoButton(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 6,
+                  vertical: 8,
                 ),
-                minimumSize: const Size(48, 34),
+                minimumSize: const Size(48, 44),
                 color: isActive
                     ? AppColors.accent.resolveFrom(context)
                     : AppColors.recessedWell.resolveFrom(context),
@@ -915,6 +914,15 @@ class _BottlePricingDetailSheetState
   }) {
     final l10n = context.l10n;
     final pkgCtrl = _packagingControllers[row.sizeMl]!;
+    final oilGramsStr = row.oilGrams.toStringAsFixed(1);
+    final alcGramsStr = row.alcoholGrams.toStringAsFixed(1);
+    final weightSummary = row.waterGrams > 0.05
+        ? l10n.bottleWeightsWithWater(
+            oilGramsStr,
+            alcGramsStr,
+            row.waterGrams.toStringAsFixed(1),
+          )
+        : l10n.bottleWeightsBreakdown(oilGramsStr, alcGramsStr);
 
     return LiquidGlass(
       padding: const EdgeInsets.all(14),
@@ -945,8 +953,8 @@ class _BottlePricingDetailSheetState
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${row.oilGrams.toStringAsFixed(1)} g oil • ${row.alcoholGrams.toStringAsFixed(1)} g alc',
-                  maxLines: 1,
+                  weightSummary,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption1(context),
                 ),
