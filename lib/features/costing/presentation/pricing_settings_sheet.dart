@@ -34,40 +34,53 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
     _pricingMode = defaults.defaultPricingMode;
     _alcoholCostController = TextEditingController(
       text: defaults.alcoholCostPerLiter > 0
-          ? _formatNum(defaults.alcoholCostPerLiter)
+          ? _formatCurrencyNum(defaults.alcoholCostPerLiter)
           : '',
     );
     _alcoholDensityController = TextEditingController(
-      text: _formatNum(defaults.defaultAlcoholDensity),
+      text: _formatFixedTrimmed(defaults.defaultAlcoholDensity, 3),
     );
     _solventCostController = TextEditingController(
       text: defaults.solventCostPerGram > 0
-          ? _formatNum(defaults.solventCostPerGram)
+          ? _formatFixedTrimmed(defaults.solventCostPerGram, 4)
           : '',
     );
     _oilDensityController = TextEditingController(
-      text: _formatNum(defaults.defaultOilDensityFallback),
+      text: _formatFixedTrimmed(defaults.defaultOilDensityFallback, 3),
     );
     _multiplierController = TextEditingController(
-      text: _formatNum(defaults.defaultMultiplier),
+      text: _formatFixedTrimmed(defaults.defaultMultiplier, 2),
     );
     _marginController = TextEditingController(
-      text: _formatNum(defaults.defaultMarginPercent),
+      text: _formatFixedTrimmed(defaults.defaultMarginPercent, 2),
     );
     _packagingControllers = {
       for (final size in kStandardBottleSizesMl)
         size: TextEditingController(
           text: (defaults.bottlePackagingCosts[size] ?? 0.0) > 0
-              ? _formatNum(defaults.bottlePackagingCosts[size]!)
+              ? _formatCurrencyNum(defaults.bottlePackagingCosts[size]!)
               : '',
         ),
     };
   }
 
-  String _formatNum(double value) {
-    final two = value.toStringAsFixed(2);
-    if (two.endsWith('00')) return value.toStringAsFixed(1);
+  String _formatCurrencyNum(double value) {
+    final safe = value.isFinite ? value : 0.0;
+    final two = safe.toStringAsFixed(2);
+    if (two.endsWith('00')) return safe.toStringAsFixed(1);
     return two;
+  }
+
+  String _formatFixedTrimmed(double value, int maxDecimals) {
+    final safe = value.isFinite ? value : 0.0;
+    final fixed = safe.toStringAsFixed(maxDecimals);
+    final dot = fixed.indexOf('.');
+    if (dot == -1) return fixed;
+    var end = fixed.length;
+    while (end > dot + 2 && fixed[end - 1] == '0') {
+      end--;
+    }
+    return fixed.substring(0, end);
   }
 
   @override

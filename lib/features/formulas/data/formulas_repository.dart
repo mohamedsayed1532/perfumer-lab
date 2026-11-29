@@ -292,7 +292,7 @@ class FormulasRepository {
       for (final entry in weighedGramsByMaterialId.entries) {
         final matId = entry.key;
         final weighedGrams = entry.value;
-        if (weighedGrams <= 0) continue;
+        if (!weighedGrams.isFinite || weighedGrams <= 0) continue;
 
         totalWeighed += weighedGrams;
 

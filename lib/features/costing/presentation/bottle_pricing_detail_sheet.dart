@@ -239,18 +239,24 @@ class _BottlePricingDetailSheetState
                 .abs() >
             0.0001;
 
-    final concChanged =
+    final concMatchesBase =
+        _concentrationController.text.trim() == _formatNumber(baseConc);
+    final concChanged = !concMatchesBase &&
         ((live.customConcentrationPercent ?? baseConc) - baseConc).abs() >
             0.0001;
     final waterChanged = (live.customWaterPercent ?? 0.0) > 0.0001;
-    final oilDensityChanged =
+    final oilDensityMatchesAuto =
+        _oilDensityController.text.trim() == _formatDensity(autoOilDensity);
+    final oilDensityChanged = !oilDensityMatchesAuto &&
         ((live.customOilDensity ?? autoOilDensity) - autoOilDensity).abs() >
             0.0001;
-    final alcDensityChanged = ((live.customAlcoholDensity ??
-                    defaults.defaultAlcoholDensity) -
-                defaults.defaultAlcoholDensity)
-            .abs() >
-        0.0001;
+    final alcDensityMatchesDefault = _alcoholDensityController.text.trim() ==
+        _formatDensity(defaults.defaultAlcoholDensity);
+    final alcDensityChanged = !alcDensityMatchesDefault &&
+        ((live.customAlcoholDensity ?? defaults.defaultAlcoholDensity) -
+                    defaults.defaultAlcoholDensity)
+                .abs() >
+            0.0001;
 
     return PricingOverrides(
       pricingMode: (modeChanged || multChanged || marginChanged)

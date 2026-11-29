@@ -597,4 +597,226 @@ void main() {
 
     await _closeDb(tester, db);
   });
+
+  testWidgets(
+      'PricingSettingsSheet preserves 4-decimal solventCostPerGram and 3-decimal densities across reopen and re-save',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const initialDefaults = PricingDefaults(
+      solventCostPerGram: 0.004,
+      defaultAlcoholDensity: 0.806,
+      defaultOilDensityFallback: 0.965,
+    );
+
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appPreferencesProvider.overrideWith(
+            () => _TestPrefsNotifier(
+              const AppPreferences(pricingDefaults: initialDefaults),
+            ),
+          ),
+        ],
+        child: Builder(
+          builder: (context) {
+            container = ProviderScope.containerOf(context);
+            return const CupertinoApp(
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: [
+                ...AppLocalizations.localizationsDelegates,
+                _CupertinoUiTestDelegate(),
+              ],
+              home: PricingSettingsSheet(key: ValueKey('sheet_1')),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final solventField =
+        tester.widget<CupertinoTextField>(
+          find.byKey(const ValueKey('solvent_cost_per_gram_field')),
+        );
+    final alcField = tester.widget<CupertinoTextField>(
+      find.byKey(const ValueKey('alcohol_density_field')),
+    );
+    final oilField = tester.widget<CupertinoTextField>(
+      find.byKey(const ValueKey('oil_density_fallback_field')),
+    );
+    expect(solventField.controller!.text, '0.004');
+    expect(alcField.controller!.text, '0.806');
+    expect(oilField.controller!.text, '0.965');
+
+    // Change only currency, then Save
+    await tester.tap(find.byKey(const ValueKey('currency_EGP')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved1 = container.read(appPreferencesProvider).pricingDefaults;
+    expect(saved1.currencyCode, 'EGP');
+    expect(saved1.solventCostPerGram, closeTo(0.004, 1e-6));
+    expect(saved1.defaultAlcoholDensity, closeTo(0.806, 1e-6));
+    expect(saved1.defaultOilDensityFallback, closeTo(0.965, 1e-6));
+
+    // Reopen with saved defaults, change only multiplier, then re-Save
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appPreferencesProvider.overrideWith(
+            () => _TestPrefsNotifier(AppPreferences(pricingDefaults: saved1)),
+          ),
+        ],
+        child: Builder(
+          builder: (context) {
+            container = ProviderScope.containerOf(context);
+            return const CupertinoApp(
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: [
+                ...AppLocalizations.localizationsDelegates,
+                _CupertinoUiTestDelegate(),
+              ],
+              home: PricingSettingsSheet(key: ValueKey('sheet_2')),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final multField = find.byKey(const ValueKey('default_multiplier_field'));
+    await tester.ensureVisible(multField);
+    await tester.enterText(multField, '3.0');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved2 = container.read(appPreferencesProvider).pricingDefaults;
+    expect(saved2.defaultMultiplier, closeTo(3.0, 0.01));
+    expect(saved2.solventCostPerGram, closeTo(0.004, 1e-6));
+    expect(saved2.defaultAlcoholDensity, closeTo(0.806, 1e-6));
+    expect(saved2.defaultOilDensityFallback, closeTo(0.965, 1e-6));
+  });
+
+  testWidgets(
+      'BottlePricingDetailSheet does not falsely lock customOilDensity when autoOilDensity has >3 decimals',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final db = await _seedDatabase(tester);
+    final formRepo = FormulasRepository(db);
+
+    // 332.9 ppt @ 0.90 + 667.1 ppt @ 1.00 => autoOilDensity = 0.96671 -> '0.967'
+    await formRepo.createFormula(
+      db_pkg.FormulasCompanion.insert(
+        id: 'f_prec',
+        name: 'Precision Mist',
+        targetConcentrationPercent: const Value(20.0),
+      ),
+    );
+    await formRepo.addOrUpdateItem(
+      db_pkg.FormulaItemsCompanion.insert(
+        id: 'fi_prec_1',
+        formulaId: 'f_prec',
+        materialId: 'm1',
+        partsPerThousand: 332.9,
+      ),
+    );
+    await formRepo.addOrUpdateItem(
+      db_pkg.FormulaItemsCompanion.insert(
+        id: 'fi_prec_2',
+        formulaId: 'f_prec',
+        materialId: 'm2',
+        partsPerThousand: 667.1,
+      ),
+    );
+
+    final formulaRow = await (db.select(db.formulas)
+          ..where((t) => t.id.equals('f_prec')))
+        .getSingle();
+    final itemRows = await (db.select(db.formulaItems)
+          ..where((t) => t.formulaId.equals('f_prec')))
+        .get();
+    final matRows = await db.select(db.materials).get();
+    final matsById = {for (final m in matRows) m.id: m};
+    final precisionFormula = FormulaWithMaterials(
+      formula: formulaRow,
+      items: itemRows
+          .map(
+            (i) => FormulaItemWithMaterial(
+              item: i,
+              material: matsById[i.materialId]!,
+            ),
+          )
+          .toList(),
+    );
+
+    await tester.pumpWidget(
+      _wrapApp(
+        home: BottlePricingDetailSheet(formulaWithMaterials: precisionFormula),
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          appPreferencesProvider.overrideWith(
+            () => _TestPrefsNotifier(const AppPreferences()),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final oilDensityField = find.byKey(const ValueKey('oil_density_field'));
+    expect(
+      tester.widget<CupertinoTextField>(oilDensityField).controller!.text,
+      '0.967',
+    );
+
+    // Edit oil density, then tap Auto to reset back to '0.967'
+    await tester.enterText(oilDensityField, '0.85');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reset_auto_oil_density')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CupertinoTextField>(oilDensityField).controller!.text,
+      '0.967',
+    );
+
+    // Change only 50 ml packaging and tap Save Custom Pricing
+    final listScrollable = find.byType(Scrollable).first;
+    final pkg50Field = find.byKey(const ValueKey('packaging_50_field'));
+    await tester.scrollUntilVisible(
+      pkg50Field,
+      200,
+      scrollable: listScrollable,
+    );
+    await tester.enterText(pkg50Field, '5.0');
+    await tester.pumpAndSettle();
+
+    final saveOverridesBtn = find.text('Save Custom Pricing');
+    await tester.scrollUntilVisible(
+      saveOverridesBtn,
+      200,
+      scrollable: listScrollable,
+    );
+    await tester.tap(saveOverridesBtn);
+    await tester.pumpAndSettle();
+
+    final updated = await (db.select(db.formulas)
+          ..where((t) => t.id.equals('f_prec')))
+        .getSingle();
+    final parsed = PricingOverrides.tryParse(updated.pricingOverridesJson);
+    expect(parsed, isNotNull);
+    expect(parsed!.bottlePackagingCosts?[50], closeTo(5.0, 0.01));
+    expect(parsed.customOilDensity, isNull);
+
+    await _closeDb(tester, db);
+  });
 }
