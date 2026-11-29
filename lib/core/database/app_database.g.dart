@@ -2348,6 +2348,17 @@ class $ReadyOilsTable extends ReadyOils
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pricingOverridesJsonMeta =
+      const VerificationMeta('pricingOverridesJson');
+  @override
+  late final GeneratedColumn<String> pricingOverridesJson =
+      GeneratedColumn<String>(
+        'pricing_overrides_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2384,6 +2395,7 @@ class $ReadyOilsTable extends ReadyOils
     ifraMaxPercent,
     flashPoint,
     notes,
+    pricingOverridesJson,
     createdAt,
     updatedAt,
   ];
@@ -2469,6 +2481,15 @@ class $ReadyOilsTable extends ReadyOils
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('pricing_overrides_json')) {
+      context.handle(
+        _pricingOverridesJsonMeta,
+        pricingOverridesJson.isAcceptableOrUnknown(
+          data['pricing_overrides_json']!,
+          _pricingOverridesJsonMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2530,6 +2551,10 @@ class $ReadyOilsTable extends ReadyOils
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      pricingOverridesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pricing_overrides_json'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2558,6 +2583,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
   final double? ifraMaxPercent;
   final double? flashPoint;
   final String? notes;
+  final String? pricingOverridesJson;
   final DateTime createdAt;
   final DateTime updatedAt;
   const ReadyOil({
@@ -2571,6 +2597,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
     this.ifraMaxPercent,
     this.flashPoint,
     this.notes,
+    this.pricingOverridesJson,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -2601,6 +2628,9 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    if (!nullToAbsent || pricingOverridesJson != null) {
+      map['pricing_overrides_json'] = Variable<String>(pricingOverridesJson);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -2630,6 +2660,9 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      pricingOverridesJson: pricingOverridesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pricingOverridesJson),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -2653,6 +2686,9 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
       ifraMaxPercent: serializer.fromJson<double?>(json['ifraMaxPercent']),
       flashPoint: serializer.fromJson<double?>(json['flashPoint']),
       notes: serializer.fromJson<String?>(json['notes']),
+      pricingOverridesJson: serializer.fromJson<String?>(
+        json['pricingOverridesJson'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -2673,6 +2709,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
       'ifraMaxPercent': serializer.toJson<double?>(ifraMaxPercent),
       'flashPoint': serializer.toJson<double?>(flashPoint),
       'notes': serializer.toJson<String?>(notes),
+      'pricingOverridesJson': serializer.toJson<String?>(pricingOverridesJson),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -2689,6 +2726,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
     Value<double?> ifraMaxPercent = const Value.absent(),
     Value<double?> flashPoint = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<String?> pricingOverridesJson = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => ReadyOil(
@@ -2706,6 +2744,9 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
         : this.ifraMaxPercent,
     flashPoint: flashPoint.present ? flashPoint.value : this.flashPoint,
     notes: notes.present ? notes.value : this.notes,
+    pricingOverridesJson: pricingOverridesJson.present
+        ? pricingOverridesJson.value
+        : this.pricingOverridesJson,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -2731,6 +2772,9 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
           ? data.flashPoint.value
           : this.flashPoint,
       notes: data.notes.present ? data.notes.value : this.notes,
+      pricingOverridesJson: data.pricingOverridesJson.present
+          ? data.pricingOverridesJson.value
+          : this.pricingOverridesJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -2749,6 +2793,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
           ..write('ifraMaxPercent: $ifraMaxPercent, ')
           ..write('flashPoint: $flashPoint, ')
           ..write('notes: $notes, ')
+          ..write('pricingOverridesJson: $pricingOverridesJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -2767,6 +2812,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
     ifraMaxPercent,
     flashPoint,
     notes,
+    pricingOverridesJson,
     createdAt,
     updatedAt,
   );
@@ -2784,6 +2830,7 @@ class ReadyOil extends DataClass implements Insertable<ReadyOil> {
           other.ifraMaxPercent == this.ifraMaxPercent &&
           other.flashPoint == this.flashPoint &&
           other.notes == this.notes &&
+          other.pricingOverridesJson == this.pricingOverridesJson &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -2799,6 +2846,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
   final Value<double?> ifraMaxPercent;
   final Value<double?> flashPoint;
   final Value<String?> notes;
+  final Value<String?> pricingOverridesJson;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -2813,6 +2861,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
     this.ifraMaxPercent = const Value.absent(),
     this.flashPoint = const Value.absent(),
     this.notes = const Value.absent(),
+    this.pricingOverridesJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2828,6 +2877,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
     this.ifraMaxPercent = const Value.absent(),
     this.flashPoint = const Value.absent(),
     this.notes = const Value.absent(),
+    this.pricingOverridesJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2844,6 +2894,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
     Expression<double>? ifraMaxPercent,
     Expression<double>? flashPoint,
     Expression<String>? notes,
+    Expression<String>? pricingOverridesJson,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -2860,6 +2911,8 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
       if (ifraMaxPercent != null) 'ifra_max_percent': ifraMaxPercent,
       if (flashPoint != null) 'flash_point': flashPoint,
       if (notes != null) 'notes': notes,
+      if (pricingOverridesJson != null)
+        'pricing_overrides_json': pricingOverridesJson,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2877,6 +2930,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
     Value<double?>? ifraMaxPercent,
     Value<double?>? flashPoint,
     Value<String?>? notes,
+    Value<String?>? pricingOverridesJson,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -2893,6 +2947,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
       ifraMaxPercent: ifraMaxPercent ?? this.ifraMaxPercent,
       flashPoint: flashPoint ?? this.flashPoint,
       notes: notes ?? this.notes,
+      pricingOverridesJson: pricingOverridesJson ?? this.pricingOverridesJson,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -2934,6 +2989,11 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (pricingOverridesJson.present) {
+      map['pricing_overrides_json'] = Variable<String>(
+        pricingOverridesJson.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2959,6 +3019,7 @@ class ReadyOilsCompanion extends UpdateCompanion<ReadyOil> {
           ..write('ifraMaxPercent: $ifraMaxPercent, ')
           ..write('flashPoint: $flashPoint, ')
           ..write('notes: $notes, ')
+          ..write('pricingOverridesJson: $pricingOverridesJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3025,6 +3086,40 @@ class $FormulasTable extends Formulas with TableInfo<$FormulasTable, Formula> {
         requiredDuringInsert: false,
         defaultValue: const Constant(20.0),
       );
+  static const VerificationMeta _pricingOverridesJsonMeta =
+      const VerificationMeta('pricingOverridesJson');
+  @override
+  late final GeneratedColumn<String> pricingOverridesJson =
+      GeneratedColumn<String>(
+        'pricing_overrides_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snapshotCostPerGramMeta =
+      const VerificationMeta('snapshotCostPerGram');
+  @override
+  late final GeneratedColumn<double> snapshotCostPerGram =
+      GeneratedColumn<double>(
+        'snapshot_cost_per_gram',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snapshotSavedAtMeta = const VerificationMeta(
+    'snapshotSavedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snapshotSavedAt =
+      GeneratedColumn<DateTime>(
+        'snapshot_saved_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3056,6 +3151,9 @@ class $FormulasTable extends Formulas with TableInfo<$FormulasTable, Formula> {
     version,
     description,
     targetConcentrationPercent,
+    pricingOverridesJson,
+    snapshotCostPerGram,
+    snapshotSavedAt,
     createdAt,
     updatedAt,
   ];
@@ -3108,6 +3206,33 @@ class $FormulasTable extends Formulas with TableInfo<$FormulasTable, Formula> {
         ),
       );
     }
+    if (data.containsKey('pricing_overrides_json')) {
+      context.handle(
+        _pricingOverridesJsonMeta,
+        pricingOverridesJson.isAcceptableOrUnknown(
+          data['pricing_overrides_json']!,
+          _pricingOverridesJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snapshot_cost_per_gram')) {
+      context.handle(
+        _snapshotCostPerGramMeta,
+        snapshotCostPerGram.isAcceptableOrUnknown(
+          data['snapshot_cost_per_gram']!,
+          _snapshotCostPerGramMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snapshot_saved_at')) {
+      context.handle(
+        _snapshotSavedAtMeta,
+        snapshotSavedAt.isAcceptableOrUnknown(
+          data['snapshot_saved_at']!,
+          _snapshotSavedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -3149,6 +3274,18 @@ class $FormulasTable extends Formulas with TableInfo<$FormulasTable, Formula> {
         DriftSqlType.double,
         data['${effectivePrefix}target_concentration_percent'],
       )!,
+      pricingOverridesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pricing_overrides_json'],
+      ),
+      snapshotCostPerGram: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}snapshot_cost_per_gram'],
+      ),
+      snapshotSavedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snapshot_saved_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3172,6 +3309,9 @@ class Formula extends DataClass implements Insertable<Formula> {
   final String version;
   final String? description;
   final double targetConcentrationPercent;
+  final String? pricingOverridesJson;
+  final double? snapshotCostPerGram;
+  final DateTime? snapshotSavedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Formula({
@@ -3180,6 +3320,9 @@ class Formula extends DataClass implements Insertable<Formula> {
     required this.version,
     this.description,
     required this.targetConcentrationPercent,
+    this.pricingOverridesJson,
+    this.snapshotCostPerGram,
+    this.snapshotSavedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -3195,6 +3338,15 @@ class Formula extends DataClass implements Insertable<Formula> {
     map['target_concentration_percent'] = Variable<double>(
       targetConcentrationPercent,
     );
+    if (!nullToAbsent || pricingOverridesJson != null) {
+      map['pricing_overrides_json'] = Variable<String>(pricingOverridesJson);
+    }
+    if (!nullToAbsent || snapshotCostPerGram != null) {
+      map['snapshot_cost_per_gram'] = Variable<double>(snapshotCostPerGram);
+    }
+    if (!nullToAbsent || snapshotSavedAt != null) {
+      map['snapshot_saved_at'] = Variable<DateTime>(snapshotSavedAt);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -3209,6 +3361,15 @@ class Formula extends DataClass implements Insertable<Formula> {
           ? const Value.absent()
           : Value(description),
       targetConcentrationPercent: Value(targetConcentrationPercent),
+      pricingOverridesJson: pricingOverridesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pricingOverridesJson),
+      snapshotCostPerGram: snapshotCostPerGram == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotCostPerGram),
+      snapshotSavedAt: snapshotSavedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotSavedAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -3227,6 +3388,13 @@ class Formula extends DataClass implements Insertable<Formula> {
       targetConcentrationPercent: serializer.fromJson<double>(
         json['targetConcentrationPercent'],
       ),
+      pricingOverridesJson: serializer.fromJson<String?>(
+        json['pricingOverridesJson'],
+      ),
+      snapshotCostPerGram: serializer.fromJson<double?>(
+        json['snapshotCostPerGram'],
+      ),
+      snapshotSavedAt: serializer.fromJson<DateTime?>(json['snapshotSavedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -3242,6 +3410,9 @@ class Formula extends DataClass implements Insertable<Formula> {
       'targetConcentrationPercent': serializer.toJson<double>(
         targetConcentrationPercent,
       ),
+      'pricingOverridesJson': serializer.toJson<String?>(pricingOverridesJson),
+      'snapshotCostPerGram': serializer.toJson<double?>(snapshotCostPerGram),
+      'snapshotSavedAt': serializer.toJson<DateTime?>(snapshotSavedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -3253,6 +3424,9 @@ class Formula extends DataClass implements Insertable<Formula> {
     String? version,
     Value<String?> description = const Value.absent(),
     double? targetConcentrationPercent,
+    Value<String?> pricingOverridesJson = const Value.absent(),
+    Value<double?> snapshotCostPerGram = const Value.absent(),
+    Value<DateTime?> snapshotSavedAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Formula(
@@ -3262,6 +3436,15 @@ class Formula extends DataClass implements Insertable<Formula> {
     description: description.present ? description.value : this.description,
     targetConcentrationPercent:
         targetConcentrationPercent ?? this.targetConcentrationPercent,
+    pricingOverridesJson: pricingOverridesJson.present
+        ? pricingOverridesJson.value
+        : this.pricingOverridesJson,
+    snapshotCostPerGram: snapshotCostPerGram.present
+        ? snapshotCostPerGram.value
+        : this.snapshotCostPerGram,
+    snapshotSavedAt: snapshotSavedAt.present
+        ? snapshotSavedAt.value
+        : this.snapshotSavedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -3276,6 +3459,15 @@ class Formula extends DataClass implements Insertable<Formula> {
       targetConcentrationPercent: data.targetConcentrationPercent.present
           ? data.targetConcentrationPercent.value
           : this.targetConcentrationPercent,
+      pricingOverridesJson: data.pricingOverridesJson.present
+          ? data.pricingOverridesJson.value
+          : this.pricingOverridesJson,
+      snapshotCostPerGram: data.snapshotCostPerGram.present
+          ? data.snapshotCostPerGram.value
+          : this.snapshotCostPerGram,
+      snapshotSavedAt: data.snapshotSavedAt.present
+          ? data.snapshotSavedAt.value
+          : this.snapshotSavedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -3289,6 +3481,9 @@ class Formula extends DataClass implements Insertable<Formula> {
           ..write('version: $version, ')
           ..write('description: $description, ')
           ..write('targetConcentrationPercent: $targetConcentrationPercent, ')
+          ..write('pricingOverridesJson: $pricingOverridesJson, ')
+          ..write('snapshotCostPerGram: $snapshotCostPerGram, ')
+          ..write('snapshotSavedAt: $snapshotSavedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3302,6 +3497,9 @@ class Formula extends DataClass implements Insertable<Formula> {
     version,
     description,
     targetConcentrationPercent,
+    pricingOverridesJson,
+    snapshotCostPerGram,
+    snapshotSavedAt,
     createdAt,
     updatedAt,
   );
@@ -3314,6 +3512,9 @@ class Formula extends DataClass implements Insertable<Formula> {
           other.version == this.version &&
           other.description == this.description &&
           other.targetConcentrationPercent == this.targetConcentrationPercent &&
+          other.pricingOverridesJson == this.pricingOverridesJson &&
+          other.snapshotCostPerGram == this.snapshotCostPerGram &&
+          other.snapshotSavedAt == this.snapshotSavedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -3324,6 +3525,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
   final Value<String> version;
   final Value<String?> description;
   final Value<double> targetConcentrationPercent;
+  final Value<String?> pricingOverridesJson;
+  final Value<double?> snapshotCostPerGram;
+  final Value<DateTime?> snapshotSavedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -3333,6 +3537,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
     this.version = const Value.absent(),
     this.description = const Value.absent(),
     this.targetConcentrationPercent = const Value.absent(),
+    this.pricingOverridesJson = const Value.absent(),
+    this.snapshotCostPerGram = const Value.absent(),
+    this.snapshotSavedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3343,6 +3550,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
     this.version = const Value.absent(),
     this.description = const Value.absent(),
     this.targetConcentrationPercent = const Value.absent(),
+    this.pricingOverridesJson = const Value.absent(),
+    this.snapshotCostPerGram = const Value.absent(),
+    this.snapshotSavedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3354,6 +3564,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
     Expression<String>? version,
     Expression<String>? description,
     Expression<double>? targetConcentrationPercent,
+    Expression<String>? pricingOverridesJson,
+    Expression<double>? snapshotCostPerGram,
+    Expression<DateTime>? snapshotSavedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -3365,6 +3578,11 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
       if (description != null) 'description': description,
       if (targetConcentrationPercent != null)
         'target_concentration_percent': targetConcentrationPercent,
+      if (pricingOverridesJson != null)
+        'pricing_overrides_json': pricingOverridesJson,
+      if (snapshotCostPerGram != null)
+        'snapshot_cost_per_gram': snapshotCostPerGram,
+      if (snapshotSavedAt != null) 'snapshot_saved_at': snapshotSavedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -3377,6 +3595,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
     Value<String>? version,
     Value<String?>? description,
     Value<double>? targetConcentrationPercent,
+    Value<String?>? pricingOverridesJson,
+    Value<double?>? snapshotCostPerGram,
+    Value<DateTime?>? snapshotSavedAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -3388,6 +3609,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
       description: description ?? this.description,
       targetConcentrationPercent:
           targetConcentrationPercent ?? this.targetConcentrationPercent,
+      pricingOverridesJson: pricingOverridesJson ?? this.pricingOverridesJson,
+      snapshotCostPerGram: snapshotCostPerGram ?? this.snapshotCostPerGram,
+      snapshotSavedAt: snapshotSavedAt ?? this.snapshotSavedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -3414,6 +3638,19 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
         targetConcentrationPercent.value,
       );
     }
+    if (pricingOverridesJson.present) {
+      map['pricing_overrides_json'] = Variable<String>(
+        pricingOverridesJson.value,
+      );
+    }
+    if (snapshotCostPerGram.present) {
+      map['snapshot_cost_per_gram'] = Variable<double>(
+        snapshotCostPerGram.value,
+      );
+    }
+    if (snapshotSavedAt.present) {
+      map['snapshot_saved_at'] = Variable<DateTime>(snapshotSavedAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3434,6 +3671,9 @@ class FormulasCompanion extends UpdateCompanion<Formula> {
           ..write('version: $version, ')
           ..write('description: $description, ')
           ..write('targetConcentrationPercent: $targetConcentrationPercent, ')
+          ..write('pricingOverridesJson: $pricingOverridesJson, ')
+          ..write('snapshotCostPerGram: $snapshotCostPerGram, ')
+          ..write('snapshotSavedAt: $snapshotSavedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -4028,6 +4268,50 @@ class $AgingBatchesTable extends AgingBatches
     requiredDuringInsert: false,
     defaultValue: const Constant('active'),
   );
+  static const VerificationMeta _snapshotTotalCostMeta = const VerificationMeta(
+    'snapshotTotalCost',
+  );
+  @override
+  late final GeneratedColumn<double> snapshotTotalCost =
+      GeneratedColumn<double>(
+        'snapshot_total_cost',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snapshotCostPerGramMeta =
+      const VerificationMeta('snapshotCostPerGram');
+  @override
+  late final GeneratedColumn<double> snapshotCostPerGram =
+      GeneratedColumn<double>(
+        'snapshot_cost_per_gram',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snapshotCurrencyCodeMeta =
+      const VerificationMeta('snapshotCurrencyCode');
+  @override
+  late final GeneratedColumn<String> snapshotCurrencyCode =
+      GeneratedColumn<String>(
+        'snapshot_currency_code',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snapshotUnpricedCountMeta =
+      const VerificationMeta('snapshotUnpricedCount');
+  @override
+  late final GeneratedColumn<int> snapshotUnpricedCount = GeneratedColumn<int>(
+    'snapshot_unpriced_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4055,6 +4339,10 @@ class $AgingBatchesTable extends AgingBatches
     startDate,
     targetAgingDays,
     status,
+    snapshotTotalCost,
+    snapshotCostPerGram,
+    snapshotCurrencyCode,
+    snapshotUnpricedCount,
     createdAt,
   ];
   @override
@@ -4180,6 +4468,42 @@ class $AgingBatchesTable extends AgingBatches
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
+    if (data.containsKey('snapshot_total_cost')) {
+      context.handle(
+        _snapshotTotalCostMeta,
+        snapshotTotalCost.isAcceptableOrUnknown(
+          data['snapshot_total_cost']!,
+          _snapshotTotalCostMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snapshot_cost_per_gram')) {
+      context.handle(
+        _snapshotCostPerGramMeta,
+        snapshotCostPerGram.isAcceptableOrUnknown(
+          data['snapshot_cost_per_gram']!,
+          _snapshotCostPerGramMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snapshot_currency_code')) {
+      context.handle(
+        _snapshotCurrencyCodeMeta,
+        snapshotCurrencyCode.isAcceptableOrUnknown(
+          data['snapshot_currency_code']!,
+          _snapshotCurrencyCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snapshot_unpriced_count')) {
+      context.handle(
+        _snapshotUnpricedCountMeta,
+        snapshotUnpricedCount.isAcceptableOrUnknown(
+          data['snapshot_unpriced_count']!,
+          _snapshotUnpricedCountMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4247,6 +4571,22 @@ class $AgingBatchesTable extends AgingBatches
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      snapshotTotalCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}snapshot_total_cost'],
+      ),
+      snapshotCostPerGram: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}snapshot_cost_per_gram'],
+      ),
+      snapshotCurrencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}snapshot_currency_code'],
+      ),
+      snapshotUnpricedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}snapshot_unpriced_count'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4274,6 +4614,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
   final DateTime startDate;
   final int targetAgingDays;
   final String status;
+  final double? snapshotTotalCost;
+  final double? snapshotCostPerGram;
+  final String? snapshotCurrencyCode;
+  final int? snapshotUnpricedCount;
   final DateTime createdAt;
   const AgingBatche({
     required this.id,
@@ -4289,6 +4633,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
     required this.startDate,
     required this.targetAgingDays,
     required this.status,
+    this.snapshotTotalCost,
+    this.snapshotCostPerGram,
+    this.snapshotCurrencyCode,
+    this.snapshotUnpricedCount,
     required this.createdAt,
   });
   @override
@@ -4309,6 +4657,18 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
     map['start_date'] = Variable<DateTime>(startDate);
     map['target_aging_days'] = Variable<int>(targetAgingDays);
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || snapshotTotalCost != null) {
+      map['snapshot_total_cost'] = Variable<double>(snapshotTotalCost);
+    }
+    if (!nullToAbsent || snapshotCostPerGram != null) {
+      map['snapshot_cost_per_gram'] = Variable<double>(snapshotCostPerGram);
+    }
+    if (!nullToAbsent || snapshotCurrencyCode != null) {
+      map['snapshot_currency_code'] = Variable<String>(snapshotCurrencyCode);
+    }
+    if (!nullToAbsent || snapshotUnpricedCount != null) {
+      map['snapshot_unpriced_count'] = Variable<int>(snapshotUnpricedCount);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -4330,6 +4690,18 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
       startDate: Value(startDate),
       targetAgingDays: Value(targetAgingDays),
       status: Value(status),
+      snapshotTotalCost: snapshotTotalCost == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotTotalCost),
+      snapshotCostPerGram: snapshotCostPerGram == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotCostPerGram),
+      snapshotCurrencyCode: snapshotCurrencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotCurrencyCode),
+      snapshotUnpricedCount: snapshotUnpricedCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snapshotUnpricedCount),
       createdAt: Value(createdAt),
     );
   }
@@ -4355,6 +4727,18 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       targetAgingDays: serializer.fromJson<int>(json['targetAgingDays']),
       status: serializer.fromJson<String>(json['status']),
+      snapshotTotalCost: serializer.fromJson<double?>(
+        json['snapshotTotalCost'],
+      ),
+      snapshotCostPerGram: serializer.fromJson<double?>(
+        json['snapshotCostPerGram'],
+      ),
+      snapshotCurrencyCode: serializer.fromJson<String?>(
+        json['snapshotCurrencyCode'],
+      ),
+      snapshotUnpricedCount: serializer.fromJson<int?>(
+        json['snapshotUnpricedCount'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -4375,6 +4759,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
       'startDate': serializer.toJson<DateTime>(startDate),
       'targetAgingDays': serializer.toJson<int>(targetAgingDays),
       'status': serializer.toJson<String>(status),
+      'snapshotTotalCost': serializer.toJson<double?>(snapshotTotalCost),
+      'snapshotCostPerGram': serializer.toJson<double?>(snapshotCostPerGram),
+      'snapshotCurrencyCode': serializer.toJson<String?>(snapshotCurrencyCode),
+      'snapshotUnpricedCount': serializer.toJson<int?>(snapshotUnpricedCount),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -4393,6 +4781,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
     DateTime? startDate,
     int? targetAgingDays,
     String? status,
+    Value<double?> snapshotTotalCost = const Value.absent(),
+    Value<double?> snapshotCostPerGram = const Value.absent(),
+    Value<String?> snapshotCurrencyCode = const Value.absent(),
+    Value<int?> snapshotUnpricedCount = const Value.absent(),
     DateTime? createdAt,
   }) => AgingBatche(
     id: id ?? this.id,
@@ -4408,6 +4800,18 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
     startDate: startDate ?? this.startDate,
     targetAgingDays: targetAgingDays ?? this.targetAgingDays,
     status: status ?? this.status,
+    snapshotTotalCost: snapshotTotalCost.present
+        ? snapshotTotalCost.value
+        : this.snapshotTotalCost,
+    snapshotCostPerGram: snapshotCostPerGram.present
+        ? snapshotCostPerGram.value
+        : this.snapshotCostPerGram,
+    snapshotCurrencyCode: snapshotCurrencyCode.present
+        ? snapshotCurrencyCode.value
+        : this.snapshotCurrencyCode,
+    snapshotUnpricedCount: snapshotUnpricedCount.present
+        ? snapshotUnpricedCount.value
+        : this.snapshotUnpricedCount,
     createdAt: createdAt ?? this.createdAt,
   );
   AgingBatche copyWithCompanion(AgingBatchesCompanion data) {
@@ -4439,6 +4843,18 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
           ? data.targetAgingDays.value
           : this.targetAgingDays,
       status: data.status.present ? data.status.value : this.status,
+      snapshotTotalCost: data.snapshotTotalCost.present
+          ? data.snapshotTotalCost.value
+          : this.snapshotTotalCost,
+      snapshotCostPerGram: data.snapshotCostPerGram.present
+          ? data.snapshotCostPerGram.value
+          : this.snapshotCostPerGram,
+      snapshotCurrencyCode: data.snapshotCurrencyCode.present
+          ? data.snapshotCurrencyCode.value
+          : this.snapshotCurrencyCode,
+      snapshotUnpricedCount: data.snapshotUnpricedCount.present
+          ? data.snapshotUnpricedCount.value
+          : this.snapshotUnpricedCount,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -4459,6 +4875,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
           ..write('startDate: $startDate, ')
           ..write('targetAgingDays: $targetAgingDays, ')
           ..write('status: $status, ')
+          ..write('snapshotTotalCost: $snapshotTotalCost, ')
+          ..write('snapshotCostPerGram: $snapshotCostPerGram, ')
+          ..write('snapshotCurrencyCode: $snapshotCurrencyCode, ')
+          ..write('snapshotUnpricedCount: $snapshotUnpricedCount, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4479,6 +4899,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
     startDate,
     targetAgingDays,
     status,
+    snapshotTotalCost,
+    snapshotCostPerGram,
+    snapshotCurrencyCode,
+    snapshotUnpricedCount,
     createdAt,
   );
   @override
@@ -4498,6 +4922,10 @@ class AgingBatche extends DataClass implements Insertable<AgingBatche> {
           other.startDate == this.startDate &&
           other.targetAgingDays == this.targetAgingDays &&
           other.status == this.status &&
+          other.snapshotTotalCost == this.snapshotTotalCost &&
+          other.snapshotCostPerGram == this.snapshotCostPerGram &&
+          other.snapshotCurrencyCode == this.snapshotCurrencyCode &&
+          other.snapshotUnpricedCount == this.snapshotUnpricedCount &&
           other.createdAt == this.createdAt);
 }
 
@@ -4515,6 +4943,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
   final Value<DateTime> startDate;
   final Value<int> targetAgingDays;
   final Value<String> status;
+  final Value<double?> snapshotTotalCost;
+  final Value<double?> snapshotCostPerGram;
+  final Value<String?> snapshotCurrencyCode;
+  final Value<int?> snapshotUnpricedCount;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const AgingBatchesCompanion({
@@ -4531,6 +4963,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
     this.startDate = const Value.absent(),
     this.targetAgingDays = const Value.absent(),
     this.status = const Value.absent(),
+    this.snapshotTotalCost = const Value.absent(),
+    this.snapshotCostPerGram = const Value.absent(),
+    this.snapshotCurrencyCode = const Value.absent(),
+    this.snapshotUnpricedCount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4548,6 +4984,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
     required DateTime startDate,
     this.targetAgingDays = const Value.absent(),
     this.status = const Value.absent(),
+    this.snapshotTotalCost = const Value.absent(),
+    this.snapshotCostPerGram = const Value.absent(),
+    this.snapshotCurrencyCode = const Value.absent(),
+    this.snapshotUnpricedCount = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -4573,6 +5013,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
     Expression<DateTime>? startDate,
     Expression<int>? targetAgingDays,
     Expression<String>? status,
+    Expression<double>? snapshotTotalCost,
+    Expression<double>? snapshotCostPerGram,
+    Expression<String>? snapshotCurrencyCode,
+    Expression<int>? snapshotUnpricedCount,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -4591,6 +5035,13 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
       if (startDate != null) 'start_date': startDate,
       if (targetAgingDays != null) 'target_aging_days': targetAgingDays,
       if (status != null) 'status': status,
+      if (snapshotTotalCost != null) 'snapshot_total_cost': snapshotTotalCost,
+      if (snapshotCostPerGram != null)
+        'snapshot_cost_per_gram': snapshotCostPerGram,
+      if (snapshotCurrencyCode != null)
+        'snapshot_currency_code': snapshotCurrencyCode,
+      if (snapshotUnpricedCount != null)
+        'snapshot_unpriced_count': snapshotUnpricedCount,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4610,6 +5061,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
     Value<DateTime>? startDate,
     Value<int>? targetAgingDays,
     Value<String>? status,
+    Value<double?>? snapshotTotalCost,
+    Value<double?>? snapshotCostPerGram,
+    Value<String?>? snapshotCurrencyCode,
+    Value<int?>? snapshotUnpricedCount,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -4627,6 +5082,11 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
       startDate: startDate ?? this.startDate,
       targetAgingDays: targetAgingDays ?? this.targetAgingDays,
       status: status ?? this.status,
+      snapshotTotalCost: snapshotTotalCost ?? this.snapshotTotalCost,
+      snapshotCostPerGram: snapshotCostPerGram ?? this.snapshotCostPerGram,
+      snapshotCurrencyCode: snapshotCurrencyCode ?? this.snapshotCurrencyCode,
+      snapshotUnpricedCount:
+          snapshotUnpricedCount ?? this.snapshotUnpricedCount,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -4676,6 +5136,24 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (snapshotTotalCost.present) {
+      map['snapshot_total_cost'] = Variable<double>(snapshotTotalCost.value);
+    }
+    if (snapshotCostPerGram.present) {
+      map['snapshot_cost_per_gram'] = Variable<double>(
+        snapshotCostPerGram.value,
+      );
+    }
+    if (snapshotCurrencyCode.present) {
+      map['snapshot_currency_code'] = Variable<String>(
+        snapshotCurrencyCode.value,
+      );
+    }
+    if (snapshotUnpricedCount.present) {
+      map['snapshot_unpriced_count'] = Variable<int>(
+        snapshotUnpricedCount.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4701,6 +5179,10 @@ class AgingBatchesCompanion extends UpdateCompanion<AgingBatche> {
           ..write('startDate: $startDate, ')
           ..write('targetAgingDays: $targetAgingDays, ')
           ..write('status: $status, ')
+          ..write('snapshotTotalCost: $snapshotTotalCost, ')
+          ..write('snapshotCostPerGram: $snapshotCostPerGram, ')
+          ..write('snapshotCurrencyCode: $snapshotCurrencyCode, ')
+          ..write('snapshotUnpricedCount: $snapshotUnpricedCount, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7021,6 +7503,7 @@ typedef $$ReadyOilsTableCreateCompanionBuilder = ReadyOilsCompanion Function({
   Value<double?> ifraMaxPercent,
   Value<double?> flashPoint,
   Value<String?> notes,
+  Value<String?> pricingOverridesJson,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -7036,6 +7519,7 @@ typedef $$ReadyOilsTableUpdateCompanionBuilder = ReadyOilsCompanion Function({
   Value<double?> ifraMaxPercent,
   Value<double?> flashPoint,
   Value<String?> notes,
+  Value<String?> pricingOverridesJson,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -7097,6 +7581,11 @@ class $$ReadyOilsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7170,6 +7659,11 @@ class $$ReadyOilsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7230,6 +7724,11 @@ class $$ReadyOilsTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
+  GeneratedColumn<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -7275,6 +7774,7 @@ class $$ReadyOilsTableTableManager
                 Value<double?> ifraMaxPercent = const Value.absent(),
                 Value<double?> flashPoint = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> pricingOverridesJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7289,6 +7789,7 @@ class $$ReadyOilsTableTableManager
                 ifraMaxPercent: ifraMaxPercent,
                 flashPoint: flashPoint,
                 notes: notes,
+                pricingOverridesJson: pricingOverridesJson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -7305,6 +7806,7 @@ class $$ReadyOilsTableTableManager
                 Value<double?> ifraMaxPercent = const Value.absent(),
                 Value<double?> flashPoint = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> pricingOverridesJson = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7319,6 +7821,7 @@ class $$ReadyOilsTableTableManager
                 ifraMaxPercent: ifraMaxPercent,
                 flashPoint: flashPoint,
                 notes: notes,
+                pricingOverridesJson: pricingOverridesJson,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -7360,6 +7863,9 @@ typedef $$FormulasTableCreateCompanionBuilder = FormulasCompanion Function({
   Value<String> version,
   Value<String?> description,
   Value<double> targetConcentrationPercent,
+  Value<String?> pricingOverridesJson,
+  Value<double?> snapshotCostPerGram,
+  Value<DateTime?> snapshotSavedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -7370,6 +7876,9 @@ typedef $$FormulasTableUpdateCompanionBuilder = FormulasCompanion Function({
   Value<String> version,
   Value<String?> description,
   Value<double> targetConcentrationPercent,
+  Value<String?> pricingOverridesJson,
+  Value<double?> snapshotCostPerGram,
+  Value<DateTime?> snapshotSavedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<int> rowid,
@@ -7429,6 +7938,21 @@ class $$FormulasTableFilterComposer
 
   ColumnFilters<double> get targetConcentrationPercent => $composableBuilder(
     column: $table.targetConcentrationPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snapshotSavedAt => $composableBuilder(
+    column: $table.snapshotSavedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7502,6 +8026,21 @@ class $$FormulasTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snapshotSavedAt => $composableBuilder(
+    column: $table.snapshotSavedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7538,6 +8077,21 @@ class $$FormulasTableAnnotationComposer
 
   GeneratedColumn<double> get targetConcentrationPercent => $composableBuilder(
     column: $table.targetConcentrationPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pricingOverridesJson => $composableBuilder(
+    column: $table.pricingOverridesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get snapshotSavedAt => $composableBuilder(
+    column: $table.snapshotSavedAt,
     builder: (column) => column,
   );
 
@@ -7606,6 +8160,9 @@ class $$FormulasTableTableManager
                 Value<String> version = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<double> targetConcentrationPercent = const Value.absent(),
+                Value<String?> pricingOverridesJson = const Value.absent(),
+                Value<double?> snapshotCostPerGram = const Value.absent(),
+                Value<DateTime?> snapshotSavedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7615,6 +8172,9 @@ class $$FormulasTableTableManager
                 version: version,
                 description: description,
                 targetConcentrationPercent: targetConcentrationPercent,
+                pricingOverridesJson: pricingOverridesJson,
+                snapshotCostPerGram: snapshotCostPerGram,
+                snapshotSavedAt: snapshotSavedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -7626,6 +8186,9 @@ class $$FormulasTableTableManager
                 Value<String> version = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<double> targetConcentrationPercent = const Value.absent(),
+                Value<String?> pricingOverridesJson = const Value.absent(),
+                Value<double?> snapshotCostPerGram = const Value.absent(),
+                Value<DateTime?> snapshotSavedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7635,6 +8198,9 @@ class $$FormulasTableTableManager
                 version: version,
                 description: description,
                 targetConcentrationPercent: targetConcentrationPercent,
+                pricingOverridesJson: pricingOverridesJson,
+                snapshotCostPerGram: snapshotCostPerGram,
+                snapshotSavedAt: snapshotSavedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -8132,6 +8698,10 @@ typedef $$AgingBatchesTableCreateCompanionBuilder =
       required DateTime startDate,
       Value<int> targetAgingDays,
       Value<String> status,
+      Value<double?> snapshotTotalCost,
+      Value<double?> snapshotCostPerGram,
+      Value<String?> snapshotCurrencyCode,
+      Value<int?> snapshotUnpricedCount,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -8150,6 +8720,10 @@ typedef $$AgingBatchesTableUpdateCompanionBuilder =
       Value<DateTime> startDate,
       Value<int> targetAgingDays,
       Value<String> status,
+      Value<double?> snapshotTotalCost,
+      Value<double?> snapshotCostPerGram,
+      Value<String?> snapshotCurrencyCode,
+      Value<int?> snapshotUnpricedCount,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -8250,6 +8824,26 @@ class $$AgingBatchesTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get snapshotTotalCost => $composableBuilder(
+    column: $table.snapshotTotalCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get snapshotCurrencyCode => $composableBuilder(
+    column: $table.snapshotCurrencyCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get snapshotUnpricedCount => $composableBuilder(
+    column: $table.snapshotUnpricedCount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8358,6 +8952,26 @@ class $$AgingBatchesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get snapshotTotalCost => $composableBuilder(
+    column: $table.snapshotTotalCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get snapshotCurrencyCode => $composableBuilder(
+    column: $table.snapshotCurrencyCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get snapshotUnpricedCount => $composableBuilder(
+    column: $table.snapshotUnpricedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8425,6 +9039,26 @@ class $$AgingBatchesTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<double> get snapshotTotalCost => $composableBuilder(
+    column: $table.snapshotTotalCost,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get snapshotCostPerGram => $composableBuilder(
+    column: $table.snapshotCostPerGram,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get snapshotCurrencyCode => $composableBuilder(
+    column: $table.snapshotCurrencyCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get snapshotUnpricedCount => $composableBuilder(
+    column: $table.snapshotUnpricedCount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -8496,6 +9130,10 @@ class $$AgingBatchesTableTableManager
                 Value<DateTime> startDate = const Value.absent(),
                 Value<int> targetAgingDays = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<double?> snapshotTotalCost = const Value.absent(),
+                Value<double?> snapshotCostPerGram = const Value.absent(),
+                Value<String?> snapshotCurrencyCode = const Value.absent(),
+                Value<int?> snapshotUnpricedCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AgingBatchesCompanion(
@@ -8512,6 +9150,10 @@ class $$AgingBatchesTableTableManager
                 startDate: startDate,
                 targetAgingDays: targetAgingDays,
                 status: status,
+                snapshotTotalCost: snapshotTotalCost,
+                snapshotCostPerGram: snapshotCostPerGram,
+                snapshotCurrencyCode: snapshotCurrencyCode,
+                snapshotUnpricedCount: snapshotUnpricedCount,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -8530,6 +9172,10 @@ class $$AgingBatchesTableTableManager
                 required DateTime startDate,
                 Value<int> targetAgingDays = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<double?> snapshotTotalCost = const Value.absent(),
+                Value<double?> snapshotCostPerGram = const Value.absent(),
+                Value<String?> snapshotCurrencyCode = const Value.absent(),
+                Value<int?> snapshotUnpricedCount = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AgingBatchesCompanion.insert(
@@ -8546,6 +9192,10 @@ class $$AgingBatchesTableTableManager
                 startDate: startDate,
                 targetAgingDays: targetAgingDays,
                 status: status,
+                snapshotTotalCost: snapshotTotalCost,
+                snapshotCostPerGram: snapshotCostPerGram,
+                snapshotCurrencyCode: snapshotCurrencyCode,
+                snapshotUnpricedCount: snapshotUnpricedCount,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

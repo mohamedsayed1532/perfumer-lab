@@ -12,6 +12,7 @@ class ReadyOils extends Table {
   RealColumn get ifraMaxPercent => real().nullable()();
   RealColumn get flashPoint => real().nullable()();
   TextColumn get notes => text().nullable()();
+  TextColumn get pricingOverridesJson => text().nullable()();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();

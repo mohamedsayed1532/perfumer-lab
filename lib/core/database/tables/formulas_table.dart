@@ -9,6 +9,9 @@ class Formulas extends Table {
   TextColumn get description => text().nullable()();
   RealColumn get targetConcentrationPercent =>
       real().withDefault(const Constant(20.0))(); // Default 20% EdP
+  TextColumn get pricingOverridesJson => text().nullable()();
+  RealColumn get snapshotCostPerGram => real().nullable()();
+  DateTimeColumn get snapshotSavedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

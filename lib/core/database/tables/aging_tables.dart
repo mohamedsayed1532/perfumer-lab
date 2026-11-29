@@ -23,6 +23,10 @@ class AgingBatches extends Table {
 
   // 'active', 'completed', 'filtered', 'discarded'
   TextColumn get status => text().withDefault(const Constant('active'))();
+  RealColumn get snapshotTotalCost => real().nullable()();
+  RealColumn get snapshotCostPerGram => real().nullable()();
+  TextColumn get snapshotCurrencyCode => text().nullable()();
+  IntColumn get snapshotUnpricedCount => integer().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
   @override

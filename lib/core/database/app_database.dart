@@ -21,17 +21,48 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
-          if (from == 1) {
+          if (from < 2) {
             await m.createTable(inventoryLogs);
+          }
+          if (from < 3) {
+            await _addColumnIfMissing(
+                m, formulas, formulas.pricingOverridesJson);
+            await _addColumnIfMissing(
+                m, formulas, formulas.snapshotCostPerGram);
+            await _addColumnIfMissing(m, formulas, formulas.snapshotSavedAt);
+            await _addColumnIfMissing(
+                m, readyOils, readyOils.pricingOverridesJson);
+            await _addColumnIfMissing(
+                m, agingBatches, agingBatches.snapshotTotalCost);
+            await _addColumnIfMissing(
+                m, agingBatches, agingBatches.snapshotCostPerGram);
+            await _addColumnIfMissing(
+                m, agingBatches, agingBatches.snapshotCurrencyCode);
+            await _addColumnIfMissing(
+                m, agingBatches, agingBatches.snapshotUnpricedCount);
           }
         },
       );
+
+  Future<void> _addColumnIfMissing(
+    Migrator m,
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final cols = await customSelect(
+      'PRAGMA table_info("${table.actualTableName}")',
+    ).get();
+    final exists = cols.any((row) => row.read<String>('name') == column.name);
+    if (!exists) {
+      await m.addColumn(table, column);
+    }
+  }
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
