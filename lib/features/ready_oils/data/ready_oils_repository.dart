@@ -73,9 +73,11 @@ class ReadyOilsRepository {
           (rawAlcCostPerLiter.isFinite && rawAlcCostPerLiter > 0)
               ? rawAlcCostPerLiter
               : 0.0;
-      final effectiveAlcoholDensity = (overrides?.customAlcoholDensity != null &&
-              overrides!.customAlcoholDensity! > 0)
-          ? overrides.customAlcoholDensity!
+      final customDensity = overrides?.customAlcoholDensity;
+      final effectiveAlcoholDensity = (customDensity != null &&
+              customDensity.isFinite &&
+              customDensity > 0)
+          ? customDensity
           : (alcoholDensity.isFinite && alcoholDensity > 0
               ? alcoholDensity
               : 0.81);
@@ -99,10 +101,10 @@ class ReadyOilsRepository {
           ? oilGrams * oil.costPerGram
           : 0.0;
       final totalCost = oilCost + (alcoholGrams * alcoholCostPerGram);
-      final unpricedCount =
-          (oil != null && (!oil.costPerGram.isFinite || oil.costPerGram <= 0))
-              ? 1
-              : 0;
+      final unpricedCount = (oilGrams > 0 &&
+              (oil == null || !oil.costPerGram.isFinite || oil.costPerGram <= 0))
+          ? 1
+          : 0;
 
       final batchToInsert = (totalCost > 0 && totalBatchGrams > 0)
           ? batch.copyWith(

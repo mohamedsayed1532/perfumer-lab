@@ -407,4 +407,107 @@ void main() {
     expect(mac4.snapshotCurrencyCode, isNull);
     expect(mac4.snapshotUnpricedCount, isNull);
   });
+
+  test(
+      'unlinked FO maceration with priced alcohol flags snapshotUnpricedCount = 1 and handles non-finite density',
+      () async {
+    final readyRepo = ReadyOilsRepository(db);
+
+    // 100g batch, 20% custom/unlinked FO (readyOilId == null), 0% water -> 80g alcohol @ 40.5/L, 0.81 density = 4.0
+    await readyRepo.startMacerationAndDeductStock(
+      batch: AgingBatchesCompanion.insert(
+        id: 'mac-custom-fo',
+        batchNumber: 'MAC-CUSTOM-1',
+        name: 'Custom FO 20%',
+        sourceType: 'ready_oil',
+        sourceId: 'custom-fo',
+        stage: 'maceration',
+        totalWeightGrams: 100.0,
+        concentrationPercent: 20.0,
+        waterPercent: const Value(0.0),
+        startDate: DateTime(2026, 11, 29),
+      ),
+      readyOilId: null,
+      oilGramsToDeduct: 20.0,
+      alcoholCostPerLiter: 40.5,
+      alcoholDensity: 0.81,
+      currencyCode: 'USD',
+    );
+
+    final customMac = await (db.select(db.agingBatches)
+          ..where((t) => t.id.equals('mac-custom-fo')))
+        .getSingle();
+    expect(customMac.snapshotTotalCost, closeTo(4.0, 0.0001));
+    expect(customMac.snapshotCostPerGram, closeTo(0.04, 0.0001));
+    expect(customMac.snapshotCurrencyCode, 'USD');
+    expect(customMac.snapshotUnpricedCount, 1);
+
+    // Non-finite alcoholDensity falls back safely to 0.81
+    await readyRepo.startMacerationAndDeductStock(
+      batch: AgingBatchesCompanion.insert(
+        id: 'mac-nan-density',
+        batchNumber: 'MAC-CUSTOM-2',
+        name: 'Custom FO NaN Density',
+        sourceType: 'ready_oil',
+        sourceId: 'custom-fo',
+        stage: 'maceration',
+        totalWeightGrams: 100.0,
+        concentrationPercent: 20.0,
+        waterPercent: const Value(0.0),
+        startDate: DateTime(2026, 11, 29),
+      ),
+      readyOilId: null,
+      oilGramsToDeduct: 20.0,
+      alcoholCostPerLiter: 40.5,
+      alcoholDensity: double.nan,
+      currencyCode: 'USD',
+    );
+
+    final nanDensityMac = await (db.select(db.agingBatches)
+          ..where((t) => t.id.equals('mac-nan-density')))
+        .getSingle();
+    expect(nanDensityMac.snapshotTotalCost, closeTo(4.0, 0.0001));
+    expect(nanDensityMac.snapshotUnpricedCount, 1);
+  });
+
+  test(
+      'compoundBatchAndDeductStock increments snapshotUnpricedCount when a weighed materialId is missing',
+      () async {
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(
+            id: 'mat-known',
+            name: 'Bergamot',
+            stockGrams: const Value(50.0),
+            costPerGram: const Value(2.0),
+          ),
+        );
+
+    const formulaId = 'formula-missing-mat';
+    await repo.createFormula(
+      FormulasCompanion.insert(
+        id: formulaId,
+        name: 'Missing Mat Accord',
+      ),
+    );
+
+    final result = await repo.compoundBatchAndDeductStock(
+      formulaId: formulaId,
+      formulaName: 'Missing Mat Accord',
+      batchNumber: 'MAT-2026-MISS',
+      targetBatchGrams: 25.0,
+      weighedGramsByMaterialId: {
+        'mat-known': 20.0,
+        'mat-deleted': 5.0,
+      },
+      currencyCode: 'USD',
+    );
+
+    final batch = await (db.select(db.agingBatches)
+          ..where((t) => t.id.equals(result.batchId)))
+        .getSingle();
+    expect(batch.snapshotTotalCost, closeTo(40.0, 0.0001));
+    expect(batch.snapshotCostPerGram, closeTo(1.6, 0.0001));
+    expect(batch.snapshotCurrencyCode, 'USD');
+    expect(batch.snapshotUnpricedCount, 1);
+  });
 }

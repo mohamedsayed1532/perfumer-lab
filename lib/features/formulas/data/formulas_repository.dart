@@ -338,6 +338,8 @@ class FormulasRepository {
               remainingStockGrams: remainingStock,
             ),
           );
+        } else {
+          unpricedCount += 1;
         }
       }
 
