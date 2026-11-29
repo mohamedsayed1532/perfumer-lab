@@ -1,11 +1,31 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 enum AppThemeMode { system, light, dark }
+
+enum PricingMode { multiplier, marginPercent }
+
+const List<String> kSupportedCurrencies = [
+  'USD',
+  'EGP',
+  'SAR',
+  'AED',
+  'EUR',
+];
+
+const List<int> kStandardBottleSizesMl = [10, 30, 50, 100];
+
+const Map<int, double> kDefaultBottlePackagingCosts = {
+  10: 0.0,
+  30: 0.0,
+  50: 0.0,
+  100: 0.0,
+};
 
 const List<(String code, String nativeLabel)> kSupportedAppLanguages = [
   ('en', 'English'),
@@ -20,15 +40,209 @@ const List<String> kSupportedOdorTaxonomies = [
   'scentree',
 ];
 
+class PricingDefaults {
+  final String currencyCode;
+  final double alcoholCostPerLiter;
+  final double defaultAlcoholDensity;
+  final double defaultOilDensityFallback;
+  final double solventCostPerGram;
+  final Map<int, double> bottlePackagingCosts;
+  final PricingMode defaultPricingMode;
+  final double defaultMultiplier;
+  final double defaultMarginPercent;
+
+  const PricingDefaults({
+    this.currencyCode = 'USD',
+    this.alcoholCostPerLiter = 0.0,
+    this.defaultAlcoholDensity = 0.81,
+    this.defaultOilDensityFallback = 0.95,
+    this.solventCostPerGram = 0.0,
+    this.bottlePackagingCosts = kDefaultBottlePackagingCosts,
+    this.defaultPricingMode = PricingMode.multiplier,
+    this.defaultMultiplier = 2.5,
+    this.defaultMarginPercent = 60.0,
+  });
+
+  double get alcoholCostPerGram =>
+      (alcoholCostPerLiter.isFinite &&
+              alcoholCostPerLiter > 0 &&
+              defaultAlcoholDensity.isFinite &&
+              defaultAlcoholDensity > 0)
+          ? alcoholCostPerLiter / (1000.0 * defaultAlcoholDensity)
+          : 0.0;
+
+  PricingDefaults sanitized() {
+    final validCurrency =
+        kSupportedCurrencies.contains(currencyCode) ? currencyCode : 'USD';
+    final safeAlcoholCost =
+        (alcoholCostPerLiter.isFinite && alcoholCostPerLiter >= 0)
+            ? alcoholCostPerLiter
+            : 0.0;
+    final safeAlcoholDensity =
+        (defaultAlcoholDensity.isFinite && defaultAlcoholDensity > 0)
+            ? defaultAlcoholDensity
+            : 0.81;
+    final safeOilDensity =
+        (defaultOilDensityFallback.isFinite && defaultOilDensityFallback > 0)
+            ? defaultOilDensityFallback
+            : 0.95;
+    final safeSolventCost =
+        (solventCostPerGram.isFinite && solventCostPerGram >= 0)
+            ? solventCostPerGram
+            : 0.0;
+    final safeMultiplier = defaultMultiplier.isFinite
+        ? (defaultMultiplier < 1.0 ? 1.0 : defaultMultiplier)
+        : 2.5;
+    final safeMargin = defaultMarginPercent.isFinite
+        ? defaultMarginPercent.clamp(0.0, 95.0).toDouble()
+        : 60.0;
+
+    final cleanedPackaging = <int, double>{
+      for (final size in kStandardBottleSizesMl) size: 0.0,
+    };
+    for (final entry in bottlePackagingCosts.entries) {
+      if (entry.key > 0) {
+        cleanedPackaging[entry.key] =
+            (entry.value.isFinite && entry.value >= 0) ? entry.value : 0.0;
+      }
+    }
+
+    return PricingDefaults(
+      currencyCode: validCurrency,
+      alcoholCostPerLiter: safeAlcoholCost,
+      defaultAlcoholDensity: safeAlcoholDensity,
+      defaultOilDensityFallback: safeOilDensity,
+      solventCostPerGram: safeSolventCost,
+      bottlePackagingCosts: Map<int, double>.unmodifiable(cleanedPackaging),
+      defaultPricingMode: defaultPricingMode,
+      defaultMultiplier: safeMultiplier,
+      defaultMarginPercent: safeMargin,
+    );
+  }
+
+  PricingDefaults copyWith({
+    String? currencyCode,
+    double? alcoholCostPerLiter,
+    double? defaultAlcoholDensity,
+    double? defaultOilDensityFallback,
+    double? solventCostPerGram,
+    Map<int, double>? bottlePackagingCosts,
+    PricingMode? defaultPricingMode,
+    double? defaultMultiplier,
+    double? defaultMarginPercent,
+  }) {
+    return PricingDefaults(
+      currencyCode: currencyCode ?? this.currencyCode,
+      alcoholCostPerLiter: alcoholCostPerLiter ?? this.alcoholCostPerLiter,
+      defaultAlcoholDensity:
+          defaultAlcoholDensity ?? this.defaultAlcoholDensity,
+      defaultOilDensityFallback:
+          defaultOilDensityFallback ?? this.defaultOilDensityFallback,
+      solventCostPerGram: solventCostPerGram ?? this.solventCostPerGram,
+      bottlePackagingCosts: bottlePackagingCosts ?? this.bottlePackagingCosts,
+      defaultPricingMode: defaultPricingMode ?? this.defaultPricingMode,
+      defaultMultiplier: defaultMultiplier ?? this.defaultMultiplier,
+      defaultMarginPercent: defaultMarginPercent ?? this.defaultMarginPercent,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'currencyCode': currencyCode,
+        'alcoholCostPerLiter': alcoholCostPerLiter,
+        'defaultAlcoholDensity': defaultAlcoholDensity,
+        'defaultOilDensityFallback': defaultOilDensityFallback,
+        'solventCostPerGram': solventCostPerGram,
+        'bottlePackagingCosts': {
+          for (final entry in bottlePackagingCosts.entries)
+            entry.key.toString(): entry.value,
+        },
+        'defaultPricingMode': defaultPricingMode.name,
+        'defaultMultiplier': defaultMultiplier,
+        'defaultMarginPercent': defaultMarginPercent,
+      };
+
+  factory PricingDefaults.fromJson(Map<String, dynamic> json) {
+    final rawCurrency = json['currencyCode'] as String?;
+    final rawMode = json['defaultPricingMode'] as String?;
+    final mode = PricingMode.values.firstWhere(
+      (e) => e.name == rawMode,
+      orElse: () => PricingMode.multiplier,
+    );
+
+    final packaging = <int, double>{
+      for (final size in kStandardBottleSizesMl) size: 0.0,
+    };
+    final rawPkg = json['bottlePackagingCosts'];
+    if (rawPkg is Map) {
+      for (final entry in rawPkg.entries) {
+        final size = int.tryParse(entry.key.toString());
+        final val = entry.value;
+        if (size != null && size > 0 && val is num) {
+          packaging[size] = val.toDouble();
+        }
+      }
+    }
+
+    double readDouble(String key, double fallback) {
+      final raw = json[key];
+      return raw is num ? raw.toDouble() : fallback;
+    }
+
+    return PricingDefaults(
+      currencyCode: rawCurrency ?? 'USD',
+      alcoholCostPerLiter: readDouble('alcoholCostPerLiter', 0.0),
+      defaultAlcoholDensity: readDouble('defaultAlcoholDensity', 0.81),
+      defaultOilDensityFallback: readDouble('defaultOilDensityFallback', 0.95),
+      solventCostPerGram: readDouble('solventCostPerGram', 0.0),
+      bottlePackagingCosts: packaging,
+      defaultPricingMode: mode,
+      defaultMultiplier: readDouble('defaultMultiplier', 2.5),
+      defaultMarginPercent: readDouble('defaultMarginPercent', 60.0),
+    ).sanitized();
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is PricingDefaults &&
+        other.currencyCode == currencyCode &&
+        other.alcoholCostPerLiter == alcoholCostPerLiter &&
+        other.defaultAlcoholDensity == defaultAlcoholDensity &&
+        other.defaultOilDensityFallback == defaultOilDensityFallback &&
+        other.solventCostPerGram == solventCostPerGram &&
+        mapEquals(other.bottlePackagingCosts, bottlePackagingCosts) &&
+        other.defaultPricingMode == defaultPricingMode &&
+        other.defaultMultiplier == defaultMultiplier &&
+        other.defaultMarginPercent == defaultMarginPercent;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        currencyCode,
+        alcoholCostPerLiter,
+        defaultAlcoholDensity,
+        defaultOilDensityFallback,
+        solventCostPerGram,
+        Object.hashAllUnordered(
+          bottlePackagingCosts.entries.map((e) => Object.hash(e.key, e.value)),
+        ),
+        defaultPricingMode,
+        defaultMultiplier,
+        defaultMarginPercent,
+      );
+}
+
 class AppPreferences {
   final AppThemeMode themeMode;
   final String localeCode;
   final String odorTaxonomy;
+  final PricingDefaults pricingDefaults;
 
   const AppPreferences({
     this.themeMode = AppThemeMode.dark,
     this.localeCode = 'en',
     this.odorTaxonomy = 'givudan',
+    this.pricingDefaults = const PricingDefaults(),
   });
 
   Locale get locale => Locale(localeCode);
@@ -37,11 +251,13 @@ class AppPreferences {
     AppThemeMode? themeMode,
     String? localeCode,
     String? odorTaxonomy,
+    PricingDefaults? pricingDefaults,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
       localeCode: localeCode ?? this.localeCode,
       odorTaxonomy: odorTaxonomy ?? this.odorTaxonomy,
+      pricingDefaults: pricingDefaults ?? this.pricingDefaults,
     );
   }
 
@@ -49,6 +265,7 @@ class AppPreferences {
         'themeMode': themeMode.name,
         'localeCode': localeCode,
         'odorTaxonomy': odorTaxonomy,
+        'pricingDefaults': pricingDefaults.toJson(),
       };
 
   factory AppPreferences.fromJson(Map<String, dynamic> json) {
@@ -63,10 +280,19 @@ class AppPreferences {
     final tax = json['odorTaxonomy'] as String? ?? 'givudan';
     final validTax =
         kSupportedOdorTaxonomies.contains(tax) ? tax : 'givudan';
+
+    final rawPricing = json['pricingDefaults'];
+    final pricing = rawPricing is Map<String, dynamic>
+        ? PricingDefaults.fromJson(rawPricing)
+        : (rawPricing is Map
+            ? PricingDefaults.fromJson(Map<String, dynamic>.from(rawPricing))
+            : const PricingDefaults());
+
     return AppPreferences(
       themeMode: mode,
       localeCode: validCode,
       odorTaxonomy: validTax,
+      pricingDefaults: pricing,
     );
   }
 }
@@ -122,6 +348,13 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
     final next = state.copyWith(odorTaxonomy: valid);
     state = next;
     await _persist(next);
+  }
+
+  Future<void> setPricingDefaults(PricingDefaults next) async {
+    final sanitized = next.sanitized();
+    final updated = state.copyWith(pricingDefaults: sanitized);
+    state = updated;
+    await _persist(updated);
   }
 }
 
