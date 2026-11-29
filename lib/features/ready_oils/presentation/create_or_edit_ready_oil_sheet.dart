@@ -99,6 +99,8 @@ class _CreateOrEditReadyOilSheetState
         notes: drift.Value(_notesController.text.trim().isEmpty
             ? null
             : _notesController.text.trim()),
+        pricingOverridesJson:
+            drift.Value(widget.existing?.pricingOverridesJson),
         updatedAt: drift.Value(DateTime.now()),
       ),
     );

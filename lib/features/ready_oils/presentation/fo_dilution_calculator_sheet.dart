@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -54,6 +55,7 @@ class _FoDilutionCalculatorSheetState
     final oilGrams = totalGrams * (concPercent / 100.0);
 
     final repo = ref.read(readyOilsRepositoryProvider);
+    final pricingDefaults = ref.read(appPreferencesProvider).pricingDefaults;
     final batchId = const Uuid().v4();
     final batchNumber =
         'MAC-${DateTime.now().year}-${DateTime.now().millisecondsSinceEpoch % 10000}';
@@ -75,6 +77,9 @@ class _FoDilutionCalculatorSheetState
       ),
       readyOilId: widget.selectedOil?.id,
       oilGramsToDeduct: oilGrams,
+      alcoholCostPerLiter: pricingDefaults.alcoholCostPerLiter,
+      alcoholDensity: pricingDefaults.defaultAlcoholDensity,
+      currencyCode: pricingDefaults.currencyCode,
     );
 
     await LabHaptics.stepCompleted();

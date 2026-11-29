@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -643,12 +644,15 @@ class _BenchCompoundingScreenState
       }
     }
 
+    final pricingDefaults = ref.read(appPreferencesProvider).pricingDefaults;
+
     final result = await repo.compoundBatchAndDeductStock(
       formulaId: widget.formulaWithMaterials.formula.id,
       formulaName: widget.formulaWithMaterials.formula.name,
       batchNumber: batchNumber,
       targetBatchGrams: _targetBatchGrams,
       weighedGramsByMaterialId: weighedByMaterial,
+      currencyCode: pricingDefaults.currencyCode,
     );
 
     await LabHaptics.batchSuccess();

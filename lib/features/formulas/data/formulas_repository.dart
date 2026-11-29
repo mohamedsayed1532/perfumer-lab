@@ -155,6 +155,29 @@ class FormulasRepository {
         .write(formula);
   }
 
+  Future<void> updateFormulaPricingOverrides(
+    String formulaId,
+    String? overridesJson,
+  ) {
+    return (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
+        .write(
+      FormulasCompanion(
+        pricingOverridesJson: Value(overridesJson),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> saveFormulaCostSnapshot(String formulaId, double costPerGram) {
+    return (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
+        .write(
+      FormulasCompanion(
+        snapshotCostPerGram: Value(costPerGram),
+        snapshotSavedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   Future<int> deleteFormula(String formulaId) {
     return (_db.delete(_db.formulas)..where((t) => t.id.equals(formulaId))).go();
   }
@@ -209,6 +232,7 @@ class FormulasRepository {
               description: Value(sourceFormula.description),
               targetConcentrationPercent:
                   Value(sourceFormula.targetConcentrationPercent),
+              pricingOverridesJson: Value(sourceFormula.pricingOverridesJson),
             ),
           );
 
@@ -239,10 +263,13 @@ class FormulasRepository {
     required double targetBatchGrams,
     required Map<String, double> weighedGramsByMaterialId,
     int targetAgingDays = 14,
+    String currencyCode = 'USD',
   }) async {
     final batchId = const Uuid().v4();
     final itemResults = <CompoundedBatchItemResult>[];
     double totalWeighed = 0.0;
+    double totalCost = 0.0;
+    int unpricedCount = 0;
 
     await _db.transaction(() async {
       // 1. Create Aging Batches record
@@ -274,6 +301,12 @@ class FormulasRepository {
             .getSingleOrNull();
 
         if (material != null) {
+          if (!material.costPerGram.isFinite || material.costPerGram <= 0) {
+            unpricedCount += 1;
+          } else {
+            totalCost += weighedGrams * material.costPerGram;
+          }
+
           final prevStock = material.stockGrams;
           final remainingStock = prevStock - weighedGrams;
 
@@ -306,6 +339,19 @@ class FormulasRepository {
             ),
           );
         }
+      }
+
+      if (totalCost > 0 && totalWeighed > 0) {
+        await (_db.update(_db.agingBatches)
+              ..where((t) => t.id.equals(batchId)))
+            .write(
+          AgingBatchesCompanion(
+            snapshotTotalCost: Value(totalCost),
+            snapshotCostPerGram: Value(totalCost / totalWeighed),
+            snapshotCurrencyCode: Value(currencyCode),
+            snapshotUnpricedCount: Value(unpricedCount),
+          ),
+        );
       }
     });
 
