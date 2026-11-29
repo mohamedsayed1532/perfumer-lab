@@ -6,6 +6,7 @@ import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/formulas/presentation/formulas_list_screen.dart';
 import 'package:perfumery_lab/features/materials/presentation/materials_list_screen.dart';
 import 'package:perfumery_lab/features/ready_oils/presentation/ready_oils_screen.dart';
+import 'package:perfumery_lab/features/costing/presentation/costing_dashboard_screen.dart';
 import 'package:perfumery_lab/features/aging/presentation/aging_dashboard_screen.dart';
 import 'package:perfumery_lab/features/utilities/presentation/lab_utilities_screen.dart';
 
@@ -23,6 +24,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
     FormulasListScreen(),
     MaterialsListScreen(),
     ReadyOilsScreen(),
+    CostingDashboardScreen(),
     AgingDashboardScreen(),
     LabUtilitiesScreen(),
   ];
@@ -44,6 +46,11 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
       activeIcon: CupertinoIcons.drop_fill,
     ),
     _TabItemData(
+      keyName: 'Costing',
+      icon: CupertinoIcons.tag,
+      activeIcon: CupertinoIcons.tag_fill,
+    ),
+    _TabItemData(
       keyName: 'Aging',
       icon: CupertinoIcons.hourglass,
       activeIcon: CupertinoIcons.hourglass_bottomhalf_fill,
@@ -61,7 +68,8 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
       0 => l10n.tabFormulas,
       1 => l10n.tabMaterials,
       2 => l10n.tabReadyOils,
-      3 => l10n.tabAging,
+      3 => l10n.tabCosting,
+      4 => l10n.tabAging,
       _ => l10n.tabUtilities,
     };
   }
@@ -105,10 +113,10 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           padding: EdgeInsets.only(
-            left: 8,
-            right: 8,
-            top: 8,
-            bottom: bottomPadding > 0 ? bottomPadding : 10,
+            left: 4,
+            right: 4,
+            top: 6,
+            bottom: bottomPadding > 0 ? bottomPadding : 8,
           ),
           decoration: BoxDecoration(
             color: isDark
@@ -130,8 +138,8 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
               return Expanded(
                 child: CupertinoButton(
                   key: ValueKey('tab_${tab.keyName}'),
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  minimumSize: const Size(44, 44),
                   onPressed: () {
                     if (_currentIndex != index) {
                       LabHaptics.selection();
@@ -166,18 +174,21 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
         children: [
           Icon(
             isSelected ? tab.activeIcon : tab.icon,
-            size: 21,
+            size: 20,
             color: isSelected ? activeColor : inactiveColor,
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              color: isSelected ? activeColor : inactiveColor,
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected ? activeColor : inactiveColor,
+              ),
             ),
           ),
         ],

@@ -24,6 +24,7 @@ void main() {
     expect(find.text('Formulas'), findsWidgets);
     expect(find.text('Materials'), findsWidgets);
     expect(find.text('Ready Oils'), findsWidgets);
+    expect(find.text('Costing'), findsWidgets);
     expect(find.text('Aging'), findsWidgets);
     expect(find.text('Utilities'), findsWidgets);
 
@@ -52,6 +53,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Ready Fragrance Oils'), findsWidgets);
+
+    // Tap Costing tab
+    await tester.tap(find.byKey(const ValueKey('tab_Costing')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Costing & Pricing'), findsWidgets);
 
     // Tap Aging tab
     await tester.tap(find.byKey(const ValueKey('tab_Aging')));
