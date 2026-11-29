@@ -1,0 +1,755 @@
+[
+  {
+    "name": "Solvent",
+    "nameAr": null,
+    "description": "Family of raw materials including all solvents used in perfumery.",
+    "orderValue": 1,
+    "color": "#e1dfdf",
+    "odorProfiles": [
+      {
+        "name": "Etheric Solvent",
+        "nameAr": "",
+        "description": "Said of a very strong smell, reminiscent of the high volatility of some organic solvents.",
+        "value": null
+      },
+      {
+        "name": "Solvent",
+        "nameAr": "",
+        "description": "Family of raw materials including all solvents used in perfumery.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Marine",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes evoking water, the sea, its minerals, and shellfish.",
+    "orderValue": 2,
+    "color": "#c2d8ed",
+    "odorProfiles": [
+      {
+        "name": "Aquatic",
+        "nameAr": "",
+        "description": "Refers to a smell evoking water.",
+        "value": null
+      },
+      {
+        "name": "Icy",
+        "nameAr": "",
+        "description": "Refers to a smell that causes a cooling sensation in the nose during olfaction.",
+        "value": null
+      },
+      {
+        "name": "Marine",
+        "nameAr": "",
+        "description": "Refers to a smell evoking water, the sea, its minerals, and shellfish.",
+        "value": null
+      },
+      {
+        "name": "Oceanic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of sea air and crustaceans such as oysters.",
+        "value": null
+      },
+      {
+        "name": "Ozonic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of an ocean breeze, sea spray, and an airy atmosphere.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Sulfuric",
+    "nameAr": null,
+    "description": "Family of raw materials containing all the characteristic notes of sulfuric compounds, often with the smell of rotten eggs or blackcurrants.",
+    "orderValue": 3,
+    "color": "#e467bc",
+    "odorProfiles": [
+      {
+        "name": "Sulfuric",
+        "nameAr": "",
+        "description": "Said of a strong smell, characteristic of sulfuric compounds, often with the smell of rotten eggs or blackcurrants.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Butyric Buttery",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes reminiscent of butter, cheese, and moldy food.",
+    "orderValue": 3,
+    "color": "#fbfbc1",
+    "odorProfiles": [
+      {
+        "name": "Buttery",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of butter.",
+        "value": null
+      },
+      {
+        "name": "Butyric",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of butter, cheese, and mold, specific to acids and esters with four carbon atoms before their carboxyl functional group.",
+        "value": null
+      },
+      {
+        "name": "Coconut",
+        "nameAr": "",
+        "description": "Refers to a lactonic smell of coconut or coconut milk.",
+        "value": null
+      },
+      {
+        "name": "Lactonic",
+        "nameAr": "",
+        "description": "Refers to a smell associated with lactones, which are cyclic esters often having a peach or coconut scent.",
+        "value": null
+      },
+      {
+        "name": "Milky",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of milk.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Fruity",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes reminiscent of fruits: berries, cherries, green fruits, tropical fruits, orchard fruits, etc.",
+    "orderValue": 5,
+    "color": "#fb6767",
+    "odorProfiles": [
+      {
+        "name": "Almondy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of bitter almond.",
+        "value": null
+      },
+      {
+        "name": "Berries",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of berries such as strawberry, raspberry, blackberry, or blueberry.",
+        "value": null
+      },
+      {
+        "name": "Boozy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of hard liquors, often with fruity notes.",
+        "value": null
+      },
+      {
+        "name": "Fruity",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of  all the notes reminiscent of fruits",
+        "value": null
+      },
+      {
+        "name": "Gourmand",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of sweet food, candy, chocolate, or cooked sugar.",
+        "value": null
+      },
+      {
+        "name": "Green Fruits",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of crisp, unripe fruits such as apple, pear, or rhubarb.",
+        "value": null
+      },
+      {
+        "name": "Juicy Fruits",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of juicy fruits such as pear, cantaloupe, or watermelon.",
+        "value": null
+      },
+      {
+        "name": "Tropical Fruits",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of tropical fruits such as pineapple, mango or passion fruit.",
+        "value": null
+      },
+      {
+        "name": "Yellow Fruits",
+        "nameAr": "",
+        "description": "Refers to a scent reminiscent of fruits with yellow-orange flesh such as peach, apricot, and banana.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Aldehydes",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes reminiscent of a metallic and dusty smell, sometimes zesty, specific to the class of compounds called aldehydes.",
+    "orderValue": 6,
+    "color": "#c8c9ca",
+    "odorProfiles": [
+      {
+        "name": "Aldehydes",
+        "nameAr": "",
+        "description": "Refers to a metallic and dusty smell, sometimes zesty, specific to the class of compounds called aldehydes.",
+        "value": null
+      },
+      {
+        "name": "Fatty",
+        "nameAr": "",
+        "description": "Refers to a smell evoking an oily, thick, and greasy texture, often associated with butter.",
+        "value": null
+      },
+      {
+        "name": "Waxy",
+        "nameAr": "",
+        "description": "Refers to a smell evoking the texture of candle wax or a floral concrete.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Citrus",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes reminiscent of citrus fruits, with fresh, fruity, and zesty notes.",
+    "orderValue": 7,
+    "color": "#defbde",
+    "odorProfiles": [
+      {
+        "name": "Bergamot",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of bergamot, with zesty and tangy notes.",
+        "value": null
+      },
+      {
+        "name": "Citric",
+        "nameAr": "",
+        "description": "Refers to a citral-like smell, reminiscent of sour lemon.",
+        "value": null
+      },
+      {
+        "name": "Citrus",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of citrus fruits, with fresh, fruity, and zesty notes.",
+        "value": null
+      },
+      {
+        "name": "Grapefruit",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the fruity, sulfurous facet of grapefruit.",
+        "value": null
+      },
+      {
+        "name": "Mandarin",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of mandarin orange, with zesty and medicinal notes.",
+        "value": null
+      },
+      {
+        "name": "Orange",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the fruity facet of oranges.",
+        "value": null
+      },
+      {
+        "name": "Zesty",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of citrus peel, with a note that leans more toward tangy than fruity.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Green",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of grass, fresh leaves, flower stems, and so on.",
+    "orderValue": 8,
+    "color": "#a2fba2",
+    "odorProfiles": [
+      {
+        "name": "Crisp Green",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of raw vegetables, flower stems or fresh tree leaves.",
+        "value": null
+      },
+      {
+        "name": "Cut Grass",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of a freshly mown lawn.",
+        "value": null
+      },
+      {
+        "name": "Grassy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of dry grass, or evoking the appearance and texture of grass.",
+        "value": null
+      },
+      {
+        "name": "Green",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of grass, fresh leaves, flower stems, and so on.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Herbal",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of herbs used to season food. Some classifications refer to this as the 'aromatic' family.",
+    "orderValue": 9,
+    "color": "#67dec1",
+    "odorProfiles": [
+      {
+        "name": "Agrestic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of herbs or a plants from the countryside.",
+        "value": null
+      },
+      {
+        "name": "Anisic",
+        "nameAr": "",
+        "description": "Refers to a characteristic smell of green or star anise, with herbal accents.",
+        "value": null
+      },
+      {
+        "name": "Camphoric",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of camphor, causing a sensation of coolness, and with a terpenic note.",
+        "value": null
+      },
+      {
+        "name": "Herbal",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of herbs used to season food. Some classifications refer to this as the 'aromatic' family.",
+        "value": null
+      },
+      {
+        "name": "Lavender",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of lavender, with herbal, floral, and camphoric notes.",
+        "value": null
+      },
+      {
+        "name": "Minty",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of spearmint, with green and cool notes.",
+        "value": null
+      },
+      {
+        "name": "Tea",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of certain types of tea (green tea in particular).",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Floral",
+    "nameAr": null,
+    "description": "Family of raw materials including all the notes reminiscent of flowers: white, rosy, solar, powdery, etc.",
+    "orderValue": 10,
+    "color": "#fcc1de",
+    "odorProfiles": [
+      {
+        "name": "Anthranilic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of methyl anthranilate, with fruity and artificial notes.",
+        "value": null
+      },
+      {
+        "name": "Floral",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of flowers: white, rosy, solar, powdery, etc.",
+        "value": null
+      },
+      {
+        "name": "Fresh Flowers",
+        "nameAr": "",
+        "description": "Refers to a smell that combines a floral note, often rosy, with a more lemony and fresh one.",
+        "value": null
+      },
+      {
+        "name": "Geranium",
+        "nameAr": "",
+        "description": "Is said for a rosy, fruity (generally close to lychee), and citric smell reminiscent of geranium.",
+        "value": null
+      },
+      {
+        "name": "Jasmine",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent to jasmine fresh flowers",
+        "value": null
+      },
+      {
+        "name": "Light Flowers",
+        "nameAr": "",
+        "description": "Refers to a faint fragrance reminiscent of certain flowers and evoking a creamy white color.",
+        "value": null
+      },
+      {
+        "name": "Orange Blossom",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of orange blossom.",
+        "value": null
+      },
+      {
+        "name": "Orris Root (Iris root)",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of that of an orris rhizome (iris root), with powdery, fatty, flour-like notes.",
+        "value": null
+      },
+      {
+        "name": "Powdery Flowers",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of violet flower or orris rhizome: ionones and irones among others.",
+        "value": null
+      },
+      {
+        "name": "Rosy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of rose.",
+        "value": null
+      },
+      {
+        "name": "Salicylic",
+        "nameAr": "",
+        "description": " (Often associated with solar florals)",
+        "value": null
+      },
+      {
+        "name": "Solar",
+        "nameAr": "",
+        "description": "Refers to a smell evoking a sunny scene, often associated with floral notes of ylang-yllang.",
+        "value": null
+      },
+      {
+        "name": "Violet Flower",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the scent of violet flowers.",
+        "value": null
+      },
+      {
+        "name": "White Flowers",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of jasmine or tuberose, with benzylic, salicylic, and solar notes.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Balsamic Ambery",
+    "nameAr": null,
+    "description": "Family of raw materials including all the characteristic notes of the ambery and balsamic family: vanilla, gourmand, balsamic, ambergris, and cistus notes.",
+    "orderValue": 11,
+    "color": "#fca089",
+    "odorProfiles": [
+      {
+        "name": "Ambery Cistus",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the so-called \"amber\" scent of cistus resin: labdanum.",
+        "value": null
+      },
+      {
+        "name": "Ambery Woods",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent to ambery woods",
+        "value": null
+      },
+      {
+        "name": "Balsamic",
+        "nameAr": "",
+        "description": "Refers to a vanillic and woody aroma, reminiscent of some tree resins.",
+        "value": null
+      },
+      {
+        "name": "Balsamic Ambery",
+        "nameAr": "",
+        "description": "Family of raw materials including all the characteristic notes of the ambery and balsamic family: vanilla, gourmand, balsamic, ambergris, and cistus notes.",
+        "value": null
+      },
+      {
+        "name": "Benzyl",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of benzyl group. Either solar and white flowers.",
+        "value": null
+      },
+      {
+        "name": "Cinnamic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of cinnamon.",
+        "value": null
+      },
+      {
+        "name": "Coumarinic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of coumarin, with vanillic, milky, and almondy notes.",
+        "value": null
+      },
+      {
+        "name": "Honeyed",
+        "nameAr": "",
+        "description": "Refers to a honey-like smell.",
+        "value": null
+      },
+      {
+        "name": "Incense",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent to nag champa incense and fumigation.",
+        "value": null
+      },
+      {
+        "name": "Medicinal",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of some medicinal or therapeutic preparations.",
+        "value": null
+      },
+      {
+        "name": "Plastic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of new plastic or rubber.",
+        "value": null
+      },
+      {
+        "name": "Vanillic",
+        "nameAr": "",
+        "description": "Refers to a vanillin-like smell, with a sweet note reminiscent of sugary foods.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Spicy",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of warm or cool spices used to season food.",
+    "orderValue": 12,
+    "color": "#fcc189",
+    "odorProfiles": [
+      {
+        "name": "Cool Spices",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of spices with fresh and terpenic notes: nutmeg, ginger, cardamom, different types of pepper, etc.",
+        "value": null
+      },
+      {
+        "name": "Eugenol (Clove-like)",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of eugenol, the main component of clove buds.",
+        "value": null
+      },
+      {
+        "name": "Spicy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of warm or cool spices used to season food.",
+        "value": null
+      },
+      {
+        "name": "Warm Spices",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of spices with balsamic, vanillic, and woody notes, such as cumin, cinnamon, and cloves.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Woody",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of any type of wood: warm, smoked, dry, or burnt.",
+    "orderValue": 13,
+    "color": "#c1a689",
+    "odorProfiles": [
+      {
+        "name": "Cedar",
+        "nameAr": "",
+        "description": "Refers to a cedar-like smell with dry pencil notes.",
+        "value": null
+      },
+      {
+        "name": "Coniferous",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the terpenic and woody essential oils of pine and other conifers.",
+        "value": null
+      },
+      {
+        "name": "Dry Woods",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of so-called \"dry\" woods, such as cedarwood, with a characteristic smell.",
+        "value": null
+      },
+      {
+        "name": "Fresh Woods",
+        "nameAr": "",
+        "description": "Is said for a smell reminiscent of pine and other conifers.",
+        "value": null
+      },
+      {
+        "name": "Nutty",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of toasted nuts, such as walnuts, hazelnuts, and peanuts.",
+        "value": null
+      },
+      {
+        "name": "Roasted",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of roasted foods, such as coffee or hazelnuts.",
+        "value": null
+      },
+      {
+        "name": "Sandalwood",
+        "nameAr": "",
+        "description": "Said of a smell reminiscent of sandalwood, with woody, warm, and milky notes.",
+        "value": null
+      },
+      {
+        "name": "Smoky Woods",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of vetiver, charcoal, and burnt wood.",
+        "value": null
+      },
+      {
+        "name": "Terpenic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the characteristic note of compounds called \"terpenes,\" often with the metallic and spicy notes of pine and other conifers.",
+        "value": null
+      },
+      {
+        "name": "Vetiver",
+        "nameAr": "",
+        "description": "Refers to a vetiver-like smell, with smoky, dry, and slightly fatty notes.",
+        "value": null
+      },
+      {
+        "name": "Warm Woods",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of so-called “blond” woods, with a milky and balsamic scent.",
+        "value": null
+      },
+      {
+        "name": "Woody",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of any type of wood: warm, smoked, dry, or burnt.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Undergrowth",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of forest plants: mosses, dry leaves, soil, mushrooms, and so on.",
+    "orderValue": 14,
+    "color": "#9bb589",
+    "odorProfiles": [
+      {
+        "name": "Earthy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of soil and dry leaves, with woody, musty, wet or dry notes.",
+        "value": null
+      },
+      {
+        "name": "Metallic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of iron, rust, blood, or other metals.",
+        "value": null
+      },
+      {
+        "name": "Mineral",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of rocks, sometimes metallic, cristals or aldehydic.",
+        "value": null
+      },
+      {
+        "name": "Mossy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of tree moss, with earthy and moldy notes.",
+        "value": null
+      },
+      {
+        "name": "Mushroom",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of cultivated mushrooms.",
+        "value": null
+      },
+      {
+        "name": "Undergrowth",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of forest plants: mosses, dry leaves, soil, mushrooms, and so on.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Burnt Leather",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of leather or wood and burnt and grilled foods.",
+    "orderValue": 15,
+    "color": "#db9e75",
+    "odorProfiles": [
+      {
+        "name": "Burnt",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of wood, toasted peanuts, or other burnt or grilled foods.",
+        "value": null
+      },
+      {
+        "name": "Leather",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of leather.",
+        "value": null
+      },
+      {
+        "name": "Saffron",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent to saffron.",
+        "value": null
+      },
+      {
+        "name": "Tobacco",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of cold tobacco, with warm and woody notes.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Musky",
+    "nameAr": null,
+    "description": "Family of raw materials including all notes reminiscent of white musks, with notes of skin and berries.",
+    "orderValue": 16,
+    "color": "#fcfcfc",
+    "odorProfiles": [
+      {
+        "name": "Musky",
+        "nameAr": "",
+        "description": "Refers to a faint smell reminiscent of white musks, with notes of skin and berries.",
+        "value": null
+      },
+      {
+        "name": "Powdery",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of the texture of powder, often associated with rice powder or the scent of violet flower.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Animalic",
+    "nameAr": null,
+    "description": "Family of raw materials including all fecal notes, similar to animal secretions and excreta, or skin and Tonkin musk.",
+    "orderValue": 17,
+    "color": "#e4d3b2",
+    "odorProfiles": [
+      {
+        "name": "Ambergris",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of ambergris, with slightly animalic and woody facets.",
+        "value": null
+      },
+      {
+        "name": "Animalic",
+        "nameAr": "",
+        "description": "Family of raw materials including all fecal notes, similar to animal secretions and excreta, or skin and Tonkin musk.",
+        "value": null
+      },
+      {
+        "name": "Feacal",
+        "nameAr": "",
+        "description": "Refers to a scent reminiscent of animal excreta.\n",
+        "value": null
+      }
+    ]
+  }
+]

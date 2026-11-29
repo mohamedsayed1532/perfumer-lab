@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/lab_backup_service.dart';
+import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
+import 'package:perfumery_lab/features/materials/presentation/widgets/odor_categories_manager_sheet.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -130,6 +132,32 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         prefs.localeCode,
                         prefsNotifier,
                       ),
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final families = ref.watch(activeOdorFamiliesProvider);
+                        final subCount = families.fold<int>(
+                          0,
+                          (sum, f) => sum + f.odorProfiles.length,
+                        );
+                        return _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.sparkles,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.odorManagerTitle,
+                          subtitle: families.isEmpty
+                              ? l10n.emptyOdorWorkspaceTitle
+                              : l10n.odorCategoriesSummary(
+                                  families.length,
+                                  subCount,
+                                ),
+                          onTap: () => showCupertinoModalPopup<void>(
+                            context: context,
+                            builder: (_) => const OdorCategoriesManagerSheet(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

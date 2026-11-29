@@ -1,0 +1,698 @@
+[
+  {
+    "name": "ALI-FAT-IC",
+    "nameAr": null,
+    "description": "A group of raw materials including aliphatic aldehydes and alcohols, evoking clean, fatty, soapy, and waxy impressions.",
+    "orderValue": 1,
+    "color": "#3B82F6",
+    "odorProfiles": [
+      {
+        "name": "Clean",
+        "nameAr": "",
+        "description": "Refers to a smell evoking purity, freshness, and absence of dirt or impurities.",
+        "value": null
+      },
+      {
+        "name": "Fatty",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of fats, or greasy substances.",
+        "value": null
+      },
+      {
+        "name": "Soapy",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of bar soap, detergent, or saponified cleansers.",
+        "value": null
+      },
+      {
+        "name": "Waxy",
+        "nameAr": "",
+        "description": "Refers to a smell evoking candles, or paraffin-like textures.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "B-iceBERG (Cooling)",
+    "nameAr": null,
+    "description": "A group of raw materials including menthol, camphor, and eucalyptol, evoking cooling sensations and medicinal freshness.",
+    "orderValue": 2,
+    "color": "#b6e3f6",
+    "odorProfiles": [
+      {
+        "name": "Borneol",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of camphoraceous, woody, and slightly balsamic cooling notes.",
+        "value": null
+      },
+      {
+        "name": "Camphor",
+        "nameAr": "",
+        "description": "Refers to a smell evoking medicinal ointments, and penetrating terpenic freshness.",
+        "value": null
+      },
+      {
+        "name": "Cooling",
+        "nameAr": "",
+        "description": "Refers to a smell that causes a cooling sensation in the nose during olfaction, often minty or eucalyptic.",
+        "value": null
+      },
+      {
+        "name": "Mint",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of peppermint, spearmint, or crushed mint leaves.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "CITRUS",
+    "nameAr": null,
+    "description": "A group of raw materials including citral, orange, lemon, and lime, evoking bright, fresh, and zesty fruit notes.",
+    "orderValue": 3,
+    "color": "#f1f541",
+    "odorProfiles": [
+      {
+        "name": "Citrus peel",
+        "nameAr": "",
+        "description": "Refers to a smell evoking the outer rind of oranges, lemons, or grapefruits.",
+        "value": null
+      },
+      {
+        "name": "Sharp",
+        "nameAr": "",
+        "description": "Refers to a bright, piercing, and highly diffusive citrus smell.",
+        "value": null
+      },
+      {
+        "name": "Sour",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of tart or acidic fruits like lemon or unripe citrus.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "DAIRY",
+    "nameAr": null,
+    "description": "A group of raw materials including diacetyl, butyrate, lactone, and valerate, evoking milk, cream, butter, and cheese notes.",
+    "orderValue": 4,
+    "color": "#e1e4af",
+    "odorProfiles": [
+      {
+        "name": "Butter",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of melted butter, creamy and rich with a slight fatty undertone.",
+        "value": null
+      },
+      {
+        "name": "Cheese",
+        "nameAr": "",
+        "description": "Refers to a smell evoking aged or fresh cheese, sometimes tangy, creamy, or slightly fermented.",
+        "value": null
+      },
+      {
+        "name": "Cream",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of fresh dairy cream, smooth, rich, and slightly sweet.",
+        "value": null
+      },
+      {
+        "name": "Milky",
+        "nameAr": "",
+        "description": "Refers to a smell evoking fresh milk, soft, slightly sweet, and clean.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "EDIBLE",
+    "nameAr": null,
+    "description": "A group of raw materials including thiazoles, pyrazines, and sulphides, evoking cooked, savory, or nutty food notes.",
+    "orderValue": 5,
+    "color": "#b98e20",
+    "odorProfiles": [
+      {
+        "name": "Fish",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of fresh or cooked fish.",
+        "value": null
+      },
+      {
+        "name": "Meat",
+        "nameAr": "",
+        "description": "Refers to a smell evoking cooked or roasted meat, savory and rich.",
+        "value": null
+      },
+      {
+        "name": "Nut",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of almonds, hazelnuts, or walnuts, sometimes roasted or toasted.",
+        "value": null
+      },
+      {
+        "name": "Vegetable",
+        "nameAr": "",
+        "description": "Refers to a smell evoking cooked or raw vegetables, such as tomato, mushroom, or bell pepper.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "FRUIT",
+    "nameAr": null,
+    "description": "A group of raw materials including allyl caproate and verdox, evoking sweet, sour, and berry-like fruit notes.",
+    "orderValue": 6,
+    "color": "#de47ba",
+    "odorProfiles": [
+      {
+        "name": "Sour",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of tart or acidic fruits like green apple or unripe berries.",
+        "value": null
+      },
+      {
+        "name": "Strawberry",
+        "nameAr": "",
+        "description": "Refers to a smell evoking fresh, sweet, and slightly green strawberry notes.",
+        "value": null
+      },
+      {
+        "name": "Sweet fruits",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of ripe, sugary fruits like peach, pear, or melon.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "GREEN",
+    "nameAr": null,
+    "description": "A group of raw materials including cis-3-hexenol and triplal, evoking freshly cut grass and leaves.",
+    "orderValue": 7,
+    "color": "#2ede27",
+    "odorProfiles": [
+      {
+        "name": "Cut-grass",
+        "nameAr": "",
+        "description": "Refers to a smell evoking freshly mown lawn, crisp and slightly bitter green.",
+        "value": null
+      },
+      {
+        "name": "Leaves",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of crushed green leaves, fig leaf, or violet leaf.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "HERB (Balancing)",
+    "nameAr": null,
+    "description": "A group of raw materials including lavender and sage, evoking aromatic, terpenic, and balancing herbaceous notes.",
+    "orderValue": 8,
+    "color": "#2a6d18",
+    "odorProfiles": [
+      {
+        "name": "Camomel",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of chamomile tea, sweet, herbal, and slightly fruity .",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "IRIS",
+    "nameAr": null,
+    "description": "A group of raw materials including ionones, damascones, and methyl-ionones, evoking powdery, violet-like, and orris root notes.",
+    "orderValue": 9,
+    "color": "#d49ad6",
+    "odorProfiles": [
+      {
+        "name": "Orris",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of iris root, powdery, woody, and slightly floral.",
+        "value": null
+      },
+      {
+        "name": "Violet",
+        "nameAr": "",
+        "description": "Refers to a smell evoking violet flowers, powdery, delicate, and slightly sweet.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "JASMINE",
+    "nameAr": null,
+    "description": "A group of raw materials including jasmones, hedione, benzyl acetate, and HCA, evoking rich, narcotic, and floral jasmine notes.",
+    "orderValue": 10,
+    "color": "#e9f172",
+    "odorProfiles": [
+      {
+        "name": "Jasmin",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of jasmine flowers, sweet, floral, and slightly indolic.",
+        "value": null
+      },
+      {
+        "name": "Narcotic",
+        "nameAr": "",
+        "description": "Refers to a smell that is intoxicating, heady, and deeply floral, often associated with white flowers like jasmine or tuberose.",
+        "value": null
+      },
+      {
+        "name": "Oily",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of fatty or greasy substances, sometimes appearing in heavy floral extracts.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "KONIFER",
+    "nameAr": null,
+    "description": "A group of raw materials including terpineol, bornyl acetate, and coniferan, evoking pine, cypress, and juniper forest notes.",
+    "orderValue": 11,
+    "color": "#e0e4a7",
+    "odorProfiles": [
+      {
+        "name": "Cypress",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of cypress trees, dry, woody, and slightly smoky.",
+        "value": null
+      },
+      {
+        "name": "Juniper",
+        "nameAr": "",
+        "description": "Refers to a smell evoking juniper berries, fresh, piney, and slightly fruity.",
+        "value": null
+      },
+      {
+        "name": "Pine",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of pine resin and wood, fresh, terpenic, and forest-like.",
+        "value": null
+      },
+      {
+        "name": "Pineneedle",
+        "nameAr": "",
+        "description": "Refers to a smell evoking crushed pine needles, fresh, resinous, and woody.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "LINALOOL",
+    "nameAr": null,
+    "description": "A group of raw materials including linalool, vertenex, and DMBC, evoking fresh, light floral, and slightly chemical notes.",
+    "orderValue": 12,
+    "color": "#c5c0c0",
+    "odorProfiles": [
+      {
+        "name": "chemical",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of synthetic or industrial compounds, clean but artificial.",
+        "value": null
+      },
+      {
+        "name": "Fresh",
+        "nameAr": "",
+        "description": "Refers to a smell that is light, airy, and clean, often with floral or citrus nuances.",
+        "value": null
+      },
+      {
+        "name": "light floral",
+        "nameAr": "",
+        "description": "Refers to a delicate, airy floral smell, reminiscent of lily of the valley or lavender.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "MUGUET",
+    "nameAr": null,
+    "description": "A group of raw materials including hydroxy, lilial, lyral, and nympheal, evoking fresh, green, and watery lily of the valley notes.",
+    "orderValue": 13,
+    "color": "#39aa79",
+    "odorProfiles": [
+      {
+        "name": "Fresh flower",
+        "nameAr": "",
+        "description": "Refers to a smell evoking just-picked blooms, crisp, clean, and slightly dewy.",
+        "value": null
+      },
+      {
+        "name": "Green Flower",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of floral stems and leaves, combining floralcy with green freshness.",
+        "value": null
+      },
+      {
+        "name": "Lily of the Valley",
+        "nameAr": "",
+        "description": "Refers to a smell evoking muguet flowers, fresh, watery, and delicately sweet.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "NARCOTIC",
+    "nameAr": null,
+    "description": "A group of raw materials including narcissus, white florals, and benzoates, evoking heavy, intoxicating, and sweet floral notes.",
+    "orderValue": 14,
+    "color": "#a8c50f",
+    "odorProfiles": [
+      {
+        "name": "Absolutes",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of highly concentrated floral extracts, rich, deep, and complex.",
+        "value": null
+      },
+      {
+        "name": "Heavy",
+        "nameAr": "",
+        "description": "Refers to a dense, lingering smell that feels weighty and opulent.",
+        "value": null
+      },
+      {
+        "name": "Sweet Florals",
+        "nameAr": "",
+        "description": "Refers to a smell evoking sugary, honeyed flower notes like gardenia or tuberose.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "ORCHID",
+    "nameAr": null,
+    "description": "Refers to a group of raw materials belonging to the salicylate and benzoate families, or featuring them as primary components in their natural state—such as orchid, frangipani, and wintergreen—evoking aromatic, deep floral, sweet balsamic, and slightly medicinal notes.",
+    "orderValue": 15,
+    "color": "#b22ebd",
+    "odorProfiles": [
+      {
+        "name": "Aromatic",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of herbs, spices, or balsamic resins, often with a warm character.",
+        "value": null
+      },
+      {
+        "name": "Deep floral",
+        "nameAr": "",
+        "description": "Refers to a rich, lush floral smell, often with waxy or creamy undertones.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "PHENOL",
+    "nameAr": null,
+    "description": "A group of raw materials including para-cresol and ethyl phenyl acetate, evoking honey, medicinal, and tarry phenolic notes.",
+    "orderValue": 16,
+    "color": "#385a4e",
+    "odorProfiles": [
+      {
+        "name": "Honey",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of sweet, warm, and slightly waxy honey.",
+        "value": null
+      },
+      {
+        "name": "Medicinal",
+        "nameAr": "",
+        "description": "Refers to a smell evoking antiseptic, bandage, or clinical pharmaceutical notes.",
+        "value": null
+      },
+      {
+        "name": "Phenol",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of carbolic acid, tar, or smoky disinfectants.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Queen of the ORIENT",
+    "nameAr": null,
+    "description": "A group of raw materials including benzoin, tolu, Peru, styrax, and terpenes, evoking warm, balsamic, and resinous notes.",
+    "orderValue": 17,
+    "color": "#a8192f",
+    "odorProfiles": [
+      {
+        "name": "Balsams",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of resinous balsams, sweet, warm, and slightly vanillic.",
+        "value": null
+      },
+      {
+        "name": "Resins (Polymerised Terpenes)",
+        "nameAr": "",
+        "description": "Refers to a smell evoking amber, pine resin, or mastic, thick and terpenic.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "ROSE",
+    "nameAr": null,
+    "description": "A group of raw materials including citronellol, PEA, geraniol, and rhodinol, evoking classic, sweet, and rose notes.",
+    "orderValue": 18,
+    "color": "#f1b1d2",
+    "odorProfiles": [
+      {
+        "name": "Geranium",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of geranium leaves and flowers, green, rosy, and slightly minty.",
+        "value": null
+      },
+      {
+        "name": "Rose Absolute",
+        "nameAr": "",
+        "description": "Refers to a smell evoking solvent-extracted rose, deep, honeyed, and richly floral.",
+        "value": null
+      },
+      {
+        "name": "Rose Otto",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of steam-distilled rose oil, fresh, crisp, and slightly spicy.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "SPICE (Warming)",
+    "nameAr": null,
+    "description": "A group of raw materials including clove, cinnamon, and thyme, evoking hot and culinary spice notes characterized by their cyclic chemical structure.",
+    "orderValue": 19,
+    "color": "#fb1212",
+    "odorProfiles": [
+      {
+        "name": "Hot Culinary",
+        "nameAr": "",
+        "description": "Refers to a smell evoking cooking spices like cinnamon, clove, or nutmeg, warm and pungent.",
+        "value": null
+      },
+      {
+        "name": "Spice",
+        "nameAr": "",
+        "description": "Refers to a general spicy smell, aromatic, warm, and often sharp or peppery.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "TAR & SMOKE",
+    "nameAr": null,
+    "description": "A group of raw materials including cade and birch tar, evoking burnt, smoky, and tarry notes reminiscent of campfires or industrial scents.",
+    "orderValue": 20,
+    "color": "#100f0f",
+    "odorProfiles": [
+      {
+        "name": "Burnt",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of charred wood, overcooked food, or singed materials.",
+        "value": null
+      },
+      {
+        "name": "Smoke",
+        "nameAr": "",
+        "description": "Refers to a smell evoking wood smoke, incense, or cigarette smoke.",
+        "value": null
+      },
+      {
+        "name": "Tar",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of asphalt, coal tar, or creosote, heavy and pungent.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Urine Faecal ANIMAL",
+    "nameAr": null,
+    "description": "A group of raw materials including civet, castoreum, and ambergris, evoking animalic, faecal, leathery, and suede notes.",
+    "orderValue": 21,
+    "color": "#25de4b",
+    "odorProfiles": [
+      {
+        "name": "Animal",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of fur, stable, or warm animal hides.",
+        "value": null
+      },
+      {
+        "name": "Faecal",
+        "nameAr": "",
+        "description": "Refers to a smell evoking excrement, indolic, and highly pungent animalic notes.",
+        "value": null
+      },
+      {
+        "name": "Leather",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of tanned hides, smoky, rich, and slightly phenolic.",
+        "value": null
+      },
+      {
+        "name": "Suede",
+        "nameAr": "",
+        "description": "Refers to a smell evoking soft, brushed leather, powdery, and slightly sweet.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "VANILLA",
+    "nameAr": null,
+    "description": "A group of raw materials including vanillin, coumarin, and heliotropin, evoking sweet, edible, and creamy vanilla notes.",
+    "orderValue": 22,
+    "color": "#773dd6",
+    "odorProfiles": [
+      {
+        "name": "Sweet Edible",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of dessert-like sweetness, baked goods, or confectionery.",
+        "value": null
+      },
+      {
+        "name": "Vanilla",
+        "nameAr": "",
+        "description": "Refers to a smell evoking vanilla pods, sweet, creamy, and slightly balsamic.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "WOOD",
+    "nameAr": null,
+    "description": "A group of raw materials including cedar, sandal, vetivert, and patchouli, evoking dry, oily, and rich wood notes.",
+    "orderValue": 23,
+    "color": "#777325",
+    "odorProfiles": [
+      {
+        "name": "Oily woods",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of sandalwood or cedar, smooth, rich, and slightly fatty.",
+        "value": null
+      },
+      {
+        "name": "Wood",
+        "nameAr": "",
+        "description": "Refers to a general woody smell, dry, resinous, and natural.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "X-rated MUSK",
+    "nameAr": null,
+    "description": "A group of raw materials including musk ketone and galaxolide, evoking sweet, sensual, and clean musky notes.",
+    "orderValue": 24,
+    "color": "#d8b6b6",
+    "odorProfiles": [
+      {
+        "name": "Musk",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of animal musk, now often synthetic, soft, and powdery.",
+        "value": null
+      },
+      {
+        "name": "Sensual",
+        "nameAr": "",
+        "description": "Refers to a warm, skin-like, and intimate smell.",
+        "value": null
+      },
+      {
+        "name": "Sexy",
+        "nameAr": "",
+        "description": "Refers to an alluring, animalic, and magnetic olfactory quality.",
+        "value": null
+      },
+      {
+        "name": "Sweet",
+        "nameAr": "",
+        "description": "Refers to a sugary, round, and comforting sweetness.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Y- EARTHY MOSSY",
+    "nameAr": null,
+    "description": "A group of raw materials including oakmoss, calone, geosmin, and floralozone, evoking fungal, marine, mossy, and yeasty notes.",
+    "orderValue": 25,
+    "color": "#1d480a",
+    "odorProfiles": [
+      {
+        "name": "Fungal",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of mushrooms, damp earth, or truffles.",
+        "value": null
+      },
+      {
+        "name": "Marine",
+        "nameAr": "",
+        "description": "Refers to a smell evoking the sea, salt, and fresh oceanic breeze.",
+        "value": null
+      },
+      {
+        "name": "Moss",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of forest moss, damp, earthy, and slightly sweet.",
+        "value": null
+      },
+      {
+        "name": "Yeast",
+        "nameAr": "",
+        "description": "Refers to a smell evoking bread dough, fermented grains, or beer.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "ZOLVENTS",
+    "nameAr": null,
+    "description": "A group of raw materials including TEC, DPG, IPM, ethanol, PG, BA, BB, and DEP, These are typically low-odor solvents, and additives such as preservatives can also be included here.",
+    "orderValue": 26,
+    "color": "#cecece",
+    "odorProfiles": [
+      {
+        "name": "Additives",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of formulation auxiliaries, often neutral or slightly chemical.",
+        "value": null
+      },
+      {
+        "name": "Low Odour Solvents",
+        "nameAr": "",
+        "description": "Refers to a smell that is barely perceptible, used as a carrier without impacting fragrance character.",
+        "value": null
+      },
+      {
+        "name": "Solubilisers",
+        "nameAr": "",
+        "description": "Refers to a smell reminiscent of agents that help dissolve oils in water, often neutral or slightly alcoholic.",
+        "value": null
+      }
+    ]
+  }
+]

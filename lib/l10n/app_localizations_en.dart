@@ -1096,4 +1096,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String daysShortUnit(int days) {
     return '${days}d';
   }
+
+  @override
+  String get odorProfilesSection => 'ODOR PROFILES';
+
+  @override
+  String get selectOdorProfilesBtn => 'Select or Add Odor Profiles';
+
+  @override
+  String get odorSchoolLabel => 'Odor Classification';
+
+  @override
+  String get addCustomOdorBtn => 'Add Custom';
+
+  @override
+  String get addCustomOdorTitle => 'New Custom Odor Profile';
+
+  @override
+  String get odorProfileNameLabel => 'Profile Name *';
+
+  @override
+  String get odorProfileDescLabel => 'Description (optional)';
+
+  @override
+  String get chooseColorLabel => 'Color';
+
+  @override
+  String get odorTypeLabel => 'Profile Type';
+
+  @override
+  String get primaryOdorFamily => 'Primary Family';
+
+  @override
+  String get secondarySubProfile => 'Sub-Profile of Existing';
+
+  @override
+  String get parentFamilyLabel => 'Parent Primary Family';
+
+  @override
+  String get searchOdorProfilesHint => 'Search primary families & sub-profiles';
+
+  @override
+  String get noOdorProfilesSelected => 'No odor profiles assigned yet.';
+
+  @override
+  String get formulaOdorProfileTitle => 'Formula odor profile';
+
+  @override
+  String get subProfilesHint =>
+      'Tap a family to select or customize sub-profiles';
+
+  @override
+  String get odorManagerTitle => 'Odor Categories';
+
+  @override
+  String get manageOdorsBtn => 'Manage / Import';
+
+  @override
+  String get uploadOdorDataTitle => 'Upload Odor Classification Data';
+
+  @override
+  String get uploadOdorDataSub =>
+      'Upload your own JSON odor profiles file, or choose a preset list.';
+
+  @override
+  String get tapPickJsonFile => 'Tap to pick a JSON file from device';
+
+  @override
+  String get orChoosePresetReplace =>
+      'Or choose from preset lists (replaces current data)';
+
+  @override
+  String get loadPresetBtn => 'Load List';
+
+  @override
+  String get disclaimerTitle => 'Disclaimer';
+
+  @override
+  String get disclaimerBody =>
+      'These preset lists were compiled manually for reference and workflow convenience and may contain unintentional errors or custom interpretations. Company names belong to their respective owners and are used for identification only.';
+
+  @override
+  String get totalCategoriesStat => 'Total Categories';
+
+  @override
+  String get totalProfilesStat => 'Total Odor Profiles';
+
+  @override
+  String get linkedMaterialsStat => 'Linked Materials';
+
+  @override
+  String get latestCategoryStat => 'Latest Category';
+
+  @override
+  String get orderLabel => 'Order';
+
+  @override
+  String get usageLabel => 'Usage';
+
+  @override
+  String get profilesCountLabel => 'Profiles';
+
+  @override
+  String get emptyOdorWorkspaceTitle => 'No Odor Categories Yet';
+
+  @override
+  String get emptyOdorWorkspaceSub =>
+      'Add your own custom primary/secondary profiles, upload a JSON file, or load a preset list.';
+
+  @override
+  String get addCategoryBtn => 'Add Category';
+
+  @override
+  String get importJsonOrPresetBtn => 'Upload JSON / Presets';
+
+  @override
+  String get editOdorProfileTitle => 'Edit Odor Profile';
+
+  @override
+  String confirmDeleteOdorTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get confirmDeleteOdorMsg =>
+      'This will remove it from your active odor categories list.';
+
+  @override
+  String importSuccessMsg(int categories, int profiles) {
+    return 'Loaded $categories categories and $profiles odor profiles.';
+  }
+
+  @override
+  String get importInvalidJsonMsg =>
+      'Could not read odor categories JSON file. Please check the format.';
+
+  @override
+  String odorCategoriesSummary(int categories, int profiles) {
+    return '$categories categories • $profiles profiles';
+  }
+
+  @override
+  String get searchOdorsShort => 'Search odors...';
 }

@@ -2087,6 +2087,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days}d'**
   String daysShortUnit(int days);
+
+  /// No description provided for @odorProfilesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ODOR PROFILES'**
+  String get odorProfilesSection;
+
+  /// No description provided for @selectOdorProfilesBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Select or Add Odor Profiles'**
+  String get selectOdorProfilesBtn;
+
+  /// No description provided for @odorSchoolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Odor Classification'**
+  String get odorSchoolLabel;
+
+  /// No description provided for @addCustomOdorBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Custom'**
+  String get addCustomOdorBtn;
+
+  /// No description provided for @addCustomOdorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Custom Odor Profile'**
+  String get addCustomOdorTitle;
+
+  /// No description provided for @odorProfileNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Name *'**
+  String get odorProfileNameLabel;
+
+  /// No description provided for @odorProfileDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get odorProfileDescLabel;
+
+  /// No description provided for @chooseColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get chooseColorLabel;
+
+  /// No description provided for @odorTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Type'**
+  String get odorTypeLabel;
+
+  /// No description provided for @primaryOdorFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Family'**
+  String get primaryOdorFamily;
+
+  /// No description provided for @secondarySubProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-Profile of Existing'**
+  String get secondarySubProfile;
+
+  /// No description provided for @parentFamilyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent Primary Family'**
+  String get parentFamilyLabel;
+
+  /// No description provided for @searchOdorProfilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search primary families & sub-profiles'**
+  String get searchOdorProfilesHint;
+
+  /// No description provided for @noOdorProfilesSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No odor profiles assigned yet.'**
+  String get noOdorProfilesSelected;
+
+  /// No description provided for @formulaOdorProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula odor profile'**
+  String get formulaOdorProfileTitle;
+
+  /// No description provided for @subProfilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a family to select or customize sub-profiles'**
+  String get subProfilesHint;
+
+  /// No description provided for @odorManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Odor Categories'**
+  String get odorManagerTitle;
+
+  /// No description provided for @manageOdorsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage / Import'**
+  String get manageOdorsBtn;
+
+  /// No description provided for @uploadOdorDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Odor Classification Data'**
+  String get uploadOdorDataTitle;
+
+  /// No description provided for @uploadOdorDataSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your own JSON odor profiles file, or choose a preset list.'**
+  String get uploadOdorDataSub;
+
+  /// No description provided for @tapPickJsonFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to pick a JSON file from device'**
+  String get tapPickJsonFile;
+
+  /// No description provided for @orChoosePresetReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Or choose from preset lists (replaces current data)'**
+  String get orChoosePresetReplace;
+
+  /// No description provided for @loadPresetBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Load List'**
+  String get loadPresetBtn;
+
+  /// No description provided for @disclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get disclaimerTitle;
+
+  /// No description provided for @disclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These preset lists were compiled manually for reference and workflow convenience and may contain unintentional errors or custom interpretations. Company names belong to their respective owners and are used for identification only.'**
+  String get disclaimerBody;
+
+  /// No description provided for @totalCategoriesStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Categories'**
+  String get totalCategoriesStat;
+
+  /// No description provided for @totalProfilesStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Odor Profiles'**
+  String get totalProfilesStat;
+
+  /// No description provided for @linkedMaterialsStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked Materials'**
+  String get linkedMaterialsStat;
+
+  /// No description provided for @latestCategoryStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Category'**
+  String get latestCategoryStat;
+
+  /// No description provided for @orderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderLabel;
+
+  /// No description provided for @usageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get usageLabel;
+
+  /// No description provided for @profilesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles'**
+  String get profilesCountLabel;
+
+  /// No description provided for @emptyOdorWorkspaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Odor Categories Yet'**
+  String get emptyOdorWorkspaceTitle;
+
+  /// No description provided for @emptyOdorWorkspaceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own custom primary/secondary profiles, upload a JSON file, or load a preset list.'**
+  String get emptyOdorWorkspaceSub;
+
+  /// No description provided for @addCategoryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Category'**
+  String get addCategoryBtn;
+
+  /// No description provided for @importJsonOrPresetBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload JSON / Presets'**
+  String get importJsonOrPresetBtn;
+
+  /// No description provided for @editOdorProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Odor Profile'**
+  String get editOdorProfileTitle;
+
+  /// No description provided for @confirmDeleteOdorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String confirmDeleteOdorTitle(String name);
+
+  /// No description provided for @confirmDeleteOdorMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove it from your active odor categories list.'**
+  String get confirmDeleteOdorMsg;
+
+  /// No description provided for @importSuccessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded {categories} categories and {profiles} odor profiles.'**
+  String importSuccessMsg(int categories, int profiles);
+
+  /// No description provided for @importInvalidJsonMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read odor categories JSON file. Please check the format.'**
+  String get importInvalidJsonMsg;
+
+  /// No description provided for @odorCategoriesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{categories} categories • {profiles} profiles'**
+  String odorCategoriesSummary(int categories, int profiles);
+
+  /// No description provided for @searchOdorsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Search odors...'**
+  String get searchOdorsShort;
 }
 
 class _AppLocalizationsDelegate

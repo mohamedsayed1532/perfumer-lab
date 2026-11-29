@@ -14,13 +14,21 @@ const List<(String code, String nativeLabel)> kSupportedAppLanguages = [
   ('it', 'Italiano'),
 ];
 
+const List<String> kSupportedOdorTaxonomies = [
+  'givudan',
+  'perfumersworld',
+  'scentree',
+];
+
 class AppPreferences {
   final AppThemeMode themeMode;
   final String localeCode;
+  final String odorTaxonomy;
 
   const AppPreferences({
     this.themeMode = AppThemeMode.dark,
     this.localeCode = 'en',
+    this.odorTaxonomy = 'givudan',
   });
 
   Locale get locale => Locale(localeCode);
@@ -28,16 +36,19 @@ class AppPreferences {
   AppPreferences copyWith({
     AppThemeMode? themeMode,
     String? localeCode,
+    String? odorTaxonomy,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
       localeCode: localeCode ?? this.localeCode,
+      odorTaxonomy: odorTaxonomy ?? this.odorTaxonomy,
     );
   }
 
   Map<String, dynamic> toJson() => {
         'themeMode': themeMode.name,
         'localeCode': localeCode,
+        'odorTaxonomy': odorTaxonomy,
       };
 
   factory AppPreferences.fromJson(Map<String, dynamic> json) {
@@ -49,7 +60,14 @@ class AppPreferences {
     final code = json['localeCode'] as String? ?? 'en';
     final validCode =
         kSupportedAppLanguages.any((l) => l.$1 == code) ? code : 'en';
-    return AppPreferences(themeMode: mode, localeCode: validCode);
+    final tax = json['odorTaxonomy'] as String? ?? 'givudan';
+    final validTax =
+        kSupportedOdorTaxonomies.contains(tax) ? tax : 'givudan';
+    return AppPreferences(
+      themeMode: mode,
+      localeCode: validCode,
+      odorTaxonomy: validTax,
+    );
   }
 }
 
@@ -94,6 +112,14 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
   Future<void> setLocaleCode(String code) async {
     final valid = kSupportedAppLanguages.any((l) => l.$1 == code) ? code : 'en';
     final next = state.copyWith(localeCode: valid);
+    state = next;
+    await _persist(next);
+  }
+
+  Future<void> setOdorTaxonomy(String taxonomy) async {
+    final valid =
+        kSupportedOdorTaxonomies.contains(taxonomy) ? taxonomy : 'givudan';
+    final next = state.copyWith(odorTaxonomy: valid);
     state = next;
     await _persist(next);
   }

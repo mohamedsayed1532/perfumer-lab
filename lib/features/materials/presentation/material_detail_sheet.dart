@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
+import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -47,6 +48,9 @@ class MaterialDetailSheet extends ConsumerWidget {
             jsonDecode(material.hazardPictogramsJson) as List);
       } catch (_) {}
     }
+
+    final odorSelections =
+        MaterialOdorSelection.decodeList(material.odorProfilesJson);
 
     return CupertinoPageScaffold(
       backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
@@ -223,6 +227,64 @@ class MaterialDetailSheet extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Botanical / Chemical Nomenclature
+            if (odorSelections.isNotEmpty) ...[
+              _buildSectionHeader(context, l10n.odorProfilesSection),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.secondarySystemGroupedBackground
+                      .resolveFrom(context),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: odorSelections.map((sel) {
+                    final c = parseOdorColor(sel.colorHex);
+                    final label = sel.profiles.isEmpty
+                        ? sel.family
+                        : '${sel.family}: ${sel.profiles.join(', ')}';
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: c.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                            color: c.withValues(alpha: 0.55), width: 0.8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: c,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.label.resolveFrom(context),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+
             if (material.botanicalName != null ||
                 material.iupacName != null) ...[
               _buildSectionHeader(context, l10n.nomenclature),

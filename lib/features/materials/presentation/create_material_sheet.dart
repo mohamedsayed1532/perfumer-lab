@@ -7,11 +7,13 @@ import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/materials_catalog_service.dart';
+import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/materials_repository.dart';
 import 'widgets/ghs_picker.dart';
+import 'widgets/odor_profile_picker_sheet.dart';
 import 'widgets/pyramid_note_selector.dart';
 
 class CreateMaterialSheet extends ConsumerStatefulWidget {
@@ -51,6 +53,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   int _intensity = 3;
   List<String> _categories = ['Synthetic'];
   List<String> _ghsPictograms = [];
+  List<MaterialOdorSelection> _odorSelections = [];
 
   static const List<String> solventOptions = [
     'Neat (100%)',
@@ -100,6 +103,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       try {
         _categories = List<String>.from(jsonDecode(mat.categoriesJson));
         _ghsPictograms = List<String>.from(jsonDecode(mat.hazardPictogramsJson));
+        _odorSelections =
+            MaterialOdorSelection.decodeList(mat.odorProfilesJson);
       } catch (_) {}
       _userEditedIdentity = true;
       _userEditedIdealMax = mat.idealMaxPercent != null;
@@ -324,6 +329,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
           : _iupacController.text.trim()),
       pyramidNote: drift.Value(_pyramidNote),
       categoriesJson: drift.Value(jsonEncode(_categories)),
+      odorProfilesJson:
+          drift.Value(MaterialOdorSelection.encodeList(_odorSelections)),
       hazardPictogramsJson: drift.Value(jsonEncode(_ghsPictograms)),
       dilutionPercent:
           drift.Value(double.tryParse(_dilutionController.text) ?? 100.0),
@@ -433,6 +440,9 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
               const SizedBox(height: 24),
               _buildSectionHeader(context.l10n.categoriesSection),
               _buildCategoriesWrap(),
+              const SizedBox(height: 24),
+              _buildSectionHeader(context.l10n.odorProfilesSection),
+              _buildOdorProfilesSection(),
               const SizedBox(height: 24),
               _buildSectionHeader(context.l10n.dilutionBenchStock),
               _buildCard([
@@ -727,6 +737,107 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         );
       }).toList(),
     );
+  }
+
+  Widget _buildOdorProfilesSection() {
+    final l10n = context.l10n;
+    return _buildCard([
+      if (_odorSelections.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _odorSelections.map((sel) {
+              final c = parseOdorColor(sel.colorHex);
+              final label = sel.profiles.isEmpty
+                  ? sel.family
+                  : '${sel.family}: ${sel.profiles.join(', ')}';
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: c.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: c.withValues(alpha: 0.55), width: 0.8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.label.resolveFrom(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        _buildDivider(),
+      ],
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          final picked = await showCupertinoModalPopup<List<MaterialOdorSelection>>(
+            context: context,
+            builder: (_) =>
+                OdorProfilePickerSheet(initialSelections: _odorSelections),
+          );
+          if (picked != null && mounted) {
+            _markDirty();
+            setState(() => _odorSelections = picked);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    CupertinoIcons.sparkles,
+                    size: 16,
+                    color: AppColors.accent.resolveFrom(context),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.selectOdorProfilesBtn,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.accent.resolveFrom(context),
+                    ),
+                  ),
+                ],
+              ),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 16,
+                color: AppColors.tertiaryLabel.resolveFrom(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ]);
   }
 
   static String _formatHazardLabel(BuildContext context, String id) {

@@ -1088,4 +1088,146 @@ class AppLocalizationsAr extends AppLocalizations {
   String daysShortUnit(int days) {
     return '$days يوم';
   }
+
+  @override
+  String get odorProfilesSection => 'بروفايلات الرائحة';
+
+  @override
+  String get selectOdorProfilesBtn => 'اختيار أو إضافة بروفايلات الرائحة';
+
+  @override
+  String get odorSchoolLabel => 'تصنيف البروفايلات';
+
+  @override
+  String get addCustomOdorBtn => 'إضافة يدوية';
+
+  @override
+  String get addCustomOdorTitle => 'إضافة بروفايل عطري جديد';
+
+  @override
+  String get odorProfileNameLabel => 'اسم البروفايل العطري *';
+
+  @override
+  String get odorProfileDescLabel => 'الوصف (اختياري)';
+
+  @override
+  String get chooseColorLabel => 'اختيار اللون';
+
+  @override
+  String get odorTypeLabel => 'نوع البروفايل';
+
+  @override
+  String get primaryOdorFamily => 'عائلة أساسية';
+
+  @override
+  String get secondarySubProfile => 'ثانوي لعائلة موجودة';
+
+  @override
+  String get parentFamilyLabel => 'العائلة الأساسية الأم';
+
+  @override
+  String get searchOdorProfilesHint => 'ابحث في العائلات والبروفايلات الثانوية';
+
+  @override
+  String get noOdorProfilesSelected => 'لم يتم تحديد بروفايلات رائحة بعد.';
+
+  @override
+  String get formulaOdorProfileTitle => 'البروفايل العطري للتركيبة';
+
+  @override
+  String get subProfilesHint =>
+      'اضغط على أي عائلة لاختيار البروفايلات الثانوية التابعة لها';
+
+  @override
+  String get odorManagerTitle => 'تصنيفات الروائح';
+
+  @override
+  String get manageOdorsBtn => 'إدارة / استيراد';
+
+  @override
+  String get uploadOdorDataTitle => 'رفع بيانات تصنيفات الروائح';
+
+  @override
+  String get uploadOdorDataSub =>
+      'قم برفع ملفات تصنيفات الروائح بصيغة JSON، أو اختر من القوائم الجاهزة.';
+
+  @override
+  String get tapPickJsonFile => 'انقر لاختيار ملف JSON من جهازك';
+
+  @override
+  String get orChoosePresetReplace =>
+      'أو اختر من القوائم الجاهزة (سيتم استبدال البيانات القديمة)';
+
+  @override
+  String get loadPresetBtn => 'تحميل القائمة';
+
+  @override
+  String get disclaimerTitle => 'إخلاء مسؤولية';
+
+  @override
+  String get disclaimerBody =>
+      'تم جمع هذه البيانات الجاهزة يدوياً لأغراض مرجعية وتسهيل العمل، وقد تحتوي على أخطاء غير مقصودة أو تفسيرات مخصصة. أسماء الشركات هي علامات تجارية لأصحابها وتُستخدم للتوضيح فقط.';
+
+  @override
+  String get totalCategoriesStat => 'إجمالي التصنيفات';
+
+  @override
+  String get totalProfilesStat => 'إجمالي بروفايلات الرائحة';
+
+  @override
+  String get linkedMaterialsStat => 'المواد المرتبطة';
+
+  @override
+  String get latestCategoryStat => 'التصنيف الأحدث';
+
+  @override
+  String get orderLabel => 'الترتيب';
+
+  @override
+  String get usageLabel => 'الاستخدام';
+
+  @override
+  String get profilesCountLabel => 'بروفايلات الرائحة';
+
+  @override
+  String get emptyOdorWorkspaceTitle => 'لا توجد تصنيفات روائح بعد';
+
+  @override
+  String get emptyOdorWorkspaceSub =>
+      'أضف تصنيفاتك وبروفايلاتك يدوياً، أو ارفع ملف JSON خاصاً بك، أو حمّل إحدى القوائم الجاهزة.';
+
+  @override
+  String get addCategoryBtn => 'إضافة تصنيف';
+
+  @override
+  String get importJsonOrPresetBtn => 'رفع JSON / قوائم جاهزة';
+
+  @override
+  String get editOdorProfileTitle => 'تعديل البروفايل العطري';
+
+  @override
+  String confirmDeleteOdorTitle(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String get confirmDeleteOdorMsg =>
+      'سيتم حذف هذا التصنيف من قائمة تصنيفاتك النشطة.';
+
+  @override
+  String importSuccessMsg(int categories, int profiles) {
+    return 'تم تحميل $categories تصنيفاً و$profiles بروفايل رائحة.';
+  }
+
+  @override
+  String get importInvalidJsonMsg =>
+      'تعذر قراءة ملف JSON لتصنيفات الروائح. يرجى التأكد من صحة التنسيق.';
+
+  @override
+  String odorCategoriesSummary(int categories, int profiles) {
+    return '$categories تصنيفاً • $profiles بروفايل';
+  }
+
+  @override
+  String get searchOdorsShort => 'ابحث في الروائح...';
 }

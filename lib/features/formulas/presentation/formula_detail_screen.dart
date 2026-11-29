@@ -4,6 +4,7 @@ import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
+import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -271,6 +272,90 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: OlfactoryPyramidBar(formulaData: data),
+                  ),
+
+                  // Aggregated Formula Odor Profile Breakdown
+                  Builder(
+                    builder: (context) {
+                      final odorSlices = computeFormulaOdorBreakdown(
+                        items.map((e) => (
+                              partsPerThousand: e.item.partsPerThousand,
+                              odorProfilesJson: e.material.odorProfilesJson,
+                            )),
+                      );
+                      if (odorSlices.isEmpty) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                        child: LiquidGlass(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.formulaOdorProfileTitle,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.tertiaryLabel
+                                      .resolveFrom(context),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: SizedBox(
+                                  height: 6,
+                                  child: Row(
+                                    children: odorSlices.map((s) {
+                                      final flex = (s.weightPercent * 10)
+                                          .round()
+                                          .clamp(1, 1000);
+                                      return Expanded(
+                                        flex: flex,
+                                        child: Container(
+                                          color: parseOdorColor(s.colorHex),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 5,
+                                children: odorSlices.take(5).map((s) {
+                                  final c = parseOdorColor(s.colorHex);
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: c.withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: c.withValues(alpha: 0.45),
+                                        width: 0.6,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${s.family} ${s.weightPercent.toStringAsFixed(0)}%',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.label
+                                            .resolveFrom(context),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
 
                   if (items.isNotEmpty)

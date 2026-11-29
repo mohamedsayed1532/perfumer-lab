@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -135,7 +136,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                     m.name.toLowerCase().contains(_searchQuery) ||
                     (m.casNumber?.toLowerCase().contains(_searchQuery) ?? false) ||
                     (m.botanicalName?.toLowerCase().contains(_searchQuery) ??
-                        false);
+                        false) ||
+                    m.odorProfilesJson.toLowerCase().contains(_searchQuery);
                 final matchesFilter = _selectedFilter == 'all' ||
                     m.pyramidNote.toLowerCase() == _selectedFilter;
                 return matchesQuery && matchesFilter;
@@ -327,6 +329,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
     }
 
     final solventName = item.defaultSolvent?.split(' ')[0] ?? 'Neat';
+    final odorSelections =
+        MaterialOdorSelection.decodeList(item.odorProfilesJson);
 
     return GestureDetector(
       onTap: () {
@@ -377,6 +381,48 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                       color: AppColors.secondaryLabel.resolveFrom(context),
                     ),
                   ),
+                  if (odorSelections.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 4,
+                      children: odorSelections.take(3).map((sel) {
+                        final c = parseOdorColor(sel.colorHex);
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: c.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: c.withValues(alpha: 0.45), width: 0.6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: c,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                sel.family,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.label.resolveFrom(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ],
               ),
             ),

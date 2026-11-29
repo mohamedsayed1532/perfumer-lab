@@ -1,0 +1,905 @@
+[
+  {
+    "name": "Ambery",
+    "nameAr": null,
+    "description": "Warm, sensual, and smooth with sweet resinous, balsamic notes that create depth and comfort; on the other side, the term \"ambery\" refers to the true ambergris note, differing from the sweeter, labdanum‑heavy \"amber\" base.",
+    "orderValue": 14,
+    "color": "#ab6a18",
+    "odorProfiles": [
+      {
+        "name": "Ambergris",
+        "nameAr": "",
+        "description": "Marine and animalic; a legendary, high-end note blending salty sea-mist, clean skin, and an incomparable, radiating warmth.",
+        "value": null
+      },
+      {
+        "name": "Ambery",
+        "nameAr": "",
+        "description": "Warm, sensual, and smooth with sweet resinous, balsamic notes that create depth and comfort; on the other side, the term \"ambery\" refers to the true ambergris note, differing from the sweeter, labdanum‑heavy \"amber\" base.",
+        "value": null
+      },
+      {
+        "name": "Balsamic",
+        "nameAr": "",
+        "description": "Enveloping and smooth; a soft, vinegar-sweet, and highly comforting warmth typical of natural gums and precious elixirs.",
+        "value": null
+      },
+      {
+        "name": "Dry",
+        "nameAr": "",
+        "description": "Brittle and moistureless; a clean, structured facet that prevents the sweet elements from becoming too heavy or sticky.",
+        "value": null
+      },
+      {
+        "name": "Mineral",
+        "nameAr": "",
+        "description": "Crisp and cold; evoking a salt-crusted stone or marine-fossil edge that cuts through deep, resinous sweetness.",
+        "value": null
+      },
+      {
+        "name": "Resinous",
+        "nameAr": "",
+        "description": "Sticky and golden; mimicking the warm, slow-oozing sap of ancient trees with a thick, deeply aromatic presence.",
+        "value": null
+      },
+      {
+        "name": "Rich",
+        "nameAr": "",
+        "description": "Dense and opulent; a high-volume, multi-dimensional texture that adds body and luxury to a formula.",
+        "value": null
+      },
+      {
+        "name": "Smoky",
+        "nameAr": "",
+        "description": "Hazy and dark; a subtle, incensed background texture reminiscent of burning resins or slow-drifting ash.",
+        "value": null
+      },
+      {
+        "name": "Sweet",
+        "nameAr": "",
+        "description": "Sugary and cozy; an inviting, high-volume warmth that amplifies the comforting nature of resins.",
+        "value": null
+      },
+      {
+        "name": "Tobacco",
+        "nameAr": "",
+        "description": "Rich and narcotic; a deep, sweet-herbaceous profile reminiscent of unlit cigar leaves, dried fruit, and soft hay.",
+        "value": null
+      },
+      {
+        "name": "Vanilla-like",
+        "nameAr": "",
+        "description": "Creamy and sweet; introducing a pod-like, powdery comfort that softens and rounds out heavy bases.",
+        "value": null
+      },
+      {
+        "name": "Warm",
+        "nameAr": "",
+        "description": "Enveloping, cozy, and radiating; a deeply comforting facet that mimics natural body heat or sun-baked energy, adding immediate volume, depth, and a soft glow to a blend.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Citrus",
+    "nameAr": null,
+    "description": "Bright, juicy, and refreshing. Packed with zesty facets of lemon, bergamot, orange, and grapefruit that inject instant energy, crisp luminosity, and vibrant freshness into a blend.",
+    "orderValue": 1,
+    "color": "#e3bf23",
+    "odorProfiles": [
+      {
+        "name": "Bergamot",
+        "nameAr": "",
+        "description": "Earl Grey elegance; a complex, highly sophisticated floral-citrus note.",
+        "value": null
+      },
+      {
+        "name": "Bitter",
+        "nameAr": "",
+        "description": "Sharp and bracing; a dry, sophisticated edge that cuts through heavy sweetness.",
+        "value": null
+      },
+      {
+        "name": "Citrus",
+        "nameAr": "",
+        "description": "bright, juicy, and generally refreshing.",
+        "value": null
+      },
+      {
+        "name": "Grapefruit",
+        "nameAr": "",
+        "description": "Tart, sulfurous, and tangy; a vibrant, sharp, and slightly bitter freshness.",
+        "value": null
+      },
+      {
+        "name": "Grapefruit peel",
+        "nameAr": "",
+        "description": "Dominated by essential oils; intensely bitter, aromatic, and realistically rind-like.",
+        "value": null
+      },
+      {
+        "name": "Lemongrass",
+        "nameAr": "",
+        "description": "Herbaceous and sharp; a intense, green-lemon punch with a distinct gingery facet.",
+        "value": null
+      },
+      {
+        "name": "Lime",
+        "nameAr": "",
+        "description": "Electric and sour; a bracing, intensely green, and sharp.",
+        "value": null
+      },
+      {
+        "name": "Mandarin ",
+        "nameAr": "",
+        "description": "Sweet and celebratory; a rich, honeyed, and deeply juicy orange profile.",
+        "value": null
+      },
+      {
+        "name": "Neroli",
+        "nameAr": "",
+        "description": "Floral-citrus; steam-distilled orange blossoms yielding a clean, green, and slightly metallic freshness.",
+        "value": null
+      },
+      {
+        "name": "Orange ",
+        "nameAr": "",
+        "description": "Familiar and uplifting; a bright, sunny balance of succulent sweetness and casual freshness.",
+        "value": null
+      },
+      {
+        "name": "Orange-like",
+        "nameAr": "",
+        "description": "A broad facet descriptor; recalling the warm, sunny, and sweet character of sweet orange.",
+        "value": null
+      },
+      {
+        "name": "Peely",
+        "nameAr": "",
+        "description": "Tactile and oily; mimicking the rich, pungent essential oils released when squeezing a fresh rind.",
+        "value": null
+      },
+      {
+        "name": "Tangerine",
+        "nameAr": "",
+        "description": "Zippy and bright; a more intense, tangy, and slightly sharper cousin to the mandarin.",
+        "value": null
+      },
+      {
+        "name": "Zesty",
+        "nameAr": "",
+        "description": "Sparkling and effervescent; the high-energy, tingling sensation of freshly grated citrus skin.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Aldehydic",
+    "nameAr": null,
+    "description": "Clean, sparkling, and airy with a soapy, waxy, or metallic freshness that gives perfumes lift and diffusion .",
+    "orderValue": 2,
+    "color": "#608894",
+    "odorProfiles": [
+      {
+        "name": "Aldehydic",
+        "nameAr": "",
+        "description": "Fizzy, soapy, sparkling lift effect.",
+        "value": null
+      },
+      {
+        "name": "Clean",
+        "nameAr": "",
+        "description": "Detergent-like clarity and purity",
+        "value": null
+      },
+      {
+        "name": "Fresh",
+        "nameAr": "",
+        "description": "General clean brightness and airiness",
+        "value": null
+      },
+      {
+        "name": "Metallic",
+        "nameAr": "",
+        "description": "Cool, sharp, slightly synthetic-clean edge",
+        "value": null
+      },
+      {
+        "name": "Powerful",
+        "nameAr": "",
+        "description": "Strong projection and diffusion impact",
+        "value": null
+      },
+      {
+        "name": "Soapy ",
+        "nameAr": "",
+        "description": "Washed, clean fabric-like impression",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Fruity",
+    "nameAr": null,
+    "description": "All the notes reminiscent of fruits: berries, cherries, green fruits, tropical fruits, orchard fruits, etc.",
+    "orderValue": 7,
+    "color": "#bb085a",
+    "odorProfiles": [
+      {
+        "name": "Apple",
+        "nameAr": "",
+        "description": "Crisp and refreshing; a balanced, sweet-tart orchard profile that feels clean and uplifting.",
+        "value": null
+      },
+      {
+        "name": "Apricot",
+        "nameAr": "",
+        "description": "Velvety and sun-warmed; a soft, fleshy fruit note with a distinct, fuzzy skin texture and subtle almond facet.",
+        "value": null
+      },
+      {
+        "name": "Blackcurrant",
+        "nameAr": "",
+        "description": "Deep and complex; a rich, dark berry note balancing sweet juiciness with a sharp, tangy bite.",
+        "value": null
+      },
+      {
+        "name": "Cassis",
+        "nameAr": "",
+        "description": "Intense and sophisticated; a concentrated, sulfurous-green blackcurrant bud profile with a distinct, upscale edge.",
+        "value": null
+      },
+      {
+        "name": "Coconut milk",
+        "nameAr": "",
+        "description": "Creamy and smooth; a comforting, lactonic, and fluid tropical texture that softens sharp edges.",
+        "value": null
+      },
+      {
+        "name": "Fruity",
+        "nameAr": "",
+        "description": "All the notes reminiscent of fruits: berries, cherries, green fruits, tropical fruits, orchard fruits, etc.",
+        "value": null
+      },
+      {
+        "name": "Green apple",
+        "nameAr": "",
+        "description": "Sharp and sour; an electric, mouthwatering bite with a vibrant, skin-like crunch.",
+        "value": null
+      },
+      {
+        "name": "Guava",
+        "nameAr": "",
+        "description": "Exuberant and musk-like; a dense, highly unique tropical profile that balances sweet flesh with an earthy, green funk.",
+        "value": null
+      },
+      {
+        "name": "Juicy",
+        "nameAr": "",
+        "description": "Mouthwatering and wet; the immediate sensation of biting into ripe, bursting fruit flesh overflowing with sweet sap.",
+        "value": null
+      },
+      {
+        "name": "Peach",
+        "nameAr": "",
+        "description": "Sweet and lactonic; a rich, juicy, and nectar-like aroma with a smooth, comforting roundness.",
+        "value": null
+      },
+      {
+        "name": "Pear",
+        "nameAr": "",
+        "description": "Dewy and delicate; a clean, watery, and granular orchard sweetness that adds a transparent freshness.",
+        "value": null
+      },
+      {
+        "name": "Pineapple",
+        "nameAr": "",
+        "description": "Vibrant and exotic; a punchy, highly diffusive sweet-sour explosion of golden tropical nectar.",
+        "value": null
+      },
+      {
+        "name": "Pineapple skin",
+        "nameAr": "",
+        "description": "Edgy and fibrous; a dry, woody-fruity note with a slightly rough, green, and realistic rind character.",
+        "value": null
+      },
+      {
+        "name": "Raspberry",
+        "nameAr": "",
+        "description": "Bright and jammy; a sweet red-berry facet with a signature tart, powdery, and slightly woody undertone.",
+        "value": null
+      },
+      {
+        "name": "Rhubarb",
+        "nameAr": "",
+        "description": "Crisp and electric; a violently sour, green-pink stalk aroma that introduces a modern, vegetable-fresh tension.",
+        "value": null
+      },
+      {
+        "name": "Tropical",
+        "nameAr": "",
+        "description": "Warm, sunny, and lush; evoking exotic, sun-drenched islands filled with fleshy, colorful, and hyper-sweet fruits.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Gourmand",
+    "nameAr": null,
+    "description": "Delectable, cozy, and indulgent. Built around edible notes that evoke warmth, nostalgic sweetness, and culinary artistry.",
+    "orderValue": 10,
+    "color": "#f58232",
+    "odorProfiles": [
+      {
+        "name": "Caramel",
+        "nameAr": "",
+        "description": "Deeply toasted and buttery; a rich, burnt-sugar note that adds a golden, gooey indulgence.",
+        "value": null
+      },
+      {
+        "name": "Cocoa",
+        "nameAr": "",
+        "description": "Dusty and rich; a dry, bittersweet powder profile that brings a sophisticated, dark chocolate depth.",
+        "value": null
+      },
+      {
+        "name": "Creamy",
+        "nameAr": "",
+        "description": "Smooth and velvety; a heavy, enveloping texture that smooths out sharp top notes and adds luxurious body.",
+        "value": null
+      },
+      {
+        "name": "Dessert-like",
+        "nameAr": "",
+        "description": "Pastry-shop evocative; mimicking the complex, oven-baked richness of high-end confections and sweet treats.",
+        "value": null
+      },
+      {
+        "name": "Gourmand",
+        "nameAr": "",
+        "description": "Delectable, cozy, and indulgent. Built around edible notes that evoke warmth, nostalgic sweetness, and culinary artistry.",
+        "value": null
+      },
+      {
+        "name": "Honey",
+        "nameAr": "",
+        "description": "Indulgent and waxy; a golden, syrupy sweetness with a rich, animalic warmth and realistic pollen undertones.",
+        "value": null
+      },
+      {
+        "name": "Lactonic",
+        "nameAr": "",
+        "description": "Milky and peach-skin soft; a specific chemical facet that introduces a smooth, dairy-like roundness.",
+        "value": null
+      },
+      {
+        "name": "Liquorice",
+        "nameAr": "",
+        "description": "Sweet and bittersweet; a distinct, dark herbal-spice profile with an anise-like woody depth.",
+        "value": null
+      },
+      {
+        "name": "Milky",
+        "nameAr": "",
+        "description": "Fluid and comforting; capturing the soft, pure, and neutral warmth of steamed milk or fresh cream.",
+        "value": null
+      },
+      {
+        "name": "Sweet",
+        "nameAr": "",
+        "description": "Rich and sugary; an overarching, high-volume warmth that amplifies comfort and edible appeal.",
+        "value": null
+      },
+      {
+        "name": "Vanilla",
+        "nameAr": "",
+        "description": "Creamy and comforting; a rich, balsamic, and universally loved pod aroma that provides deep, substantive warmth.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Floral",
+    "nameAr": null,
+    "description": "Elegant, diverse, and blooming. The largest family on the map, it encompasses everything from delicate petals to heavy, narcotic blossoms. It branches into major sub-lines like Muguet (Lily of the Valley) and Rose Geranium.",
+    "orderValue": 8,
+    "color": "#d76aae",
+    "odorProfiles": [
+      {
+        "name": "Carnation",
+        "nameAr": "",
+        "description": "Spicy and retro; a deep, rich floral defined by a distinct, fiery clove-like warmth.",
+        "value": null
+      },
+      {
+        "name": "Floral",
+        "nameAr": "",
+        "description": "It encompasses everything from delicate petals to heavy, narcotic blossoms. It branches into major sub-lines like Muguet (Lily of the Valley) and Rose Geranium.",
+        "value": null
+      },
+      {
+        "name": "Geranium",
+        "nameAr": "",
+        "description": "Fresh and minty-green; an aromatic floral note that acts as a bridge between leafy green and rich rose.",
+        "value": null
+      },
+      {
+        "name": "Honey-like",
+        "nameAr": "",
+        "description": "Indulgent and waxy; a golden, animalic sweetness that adds deep, syrupy warmth.",
+        "value": null
+      },
+      {
+        "name": "Hyacinth",
+        "nameAr": "",
+        "description": "Fiercely green and powerful; a sharp, intoxicating, and spring-like floral that opens with a bitter crunch.",
+        "value": null
+      },
+      {
+        "name": "Jasmine",
+        "nameAr": "",
+        "description": "Narcotic and opulent; a rich, sultry, and deeply seductive white floral with warm, indolic depth.",
+        "value": null
+      },
+      {
+        "name": "Lavender floral facets",
+        "nameAr": "",
+        "description": "Clean and soothing; the smooth, softer, and more delicate flower-petal characteristics of lavender stripped of its sharp camphor.",
+        "value": null
+      },
+      {
+        "name": "Lilac",
+        "nameAr": "",
+        "description": "Soft; a delicate, spring blossom profile with a unique watery-green and slightly almond facet.",
+        "value": null
+      },
+      {
+        "name": "Linden blossom",
+        "nameAr": "",
+        "description": "Honeyed and summery; a warm, sweet, and comforting tree-blossom scent with soft green tea undertones.",
+        "value": null
+      },
+      {
+        "name": "Muguet",
+        "nameAr": "",
+        "description": "Dewy and crisp; a clean, green, and weightless Lily of the Valley aroma that brings a transparent spring airiness.",
+        "value": null
+      },
+      {
+        "name": "Orange blossom",
+        "nameAr": "",
+        "description": "Sunny and clean; a bright, honeyed, and fresh white floral with a uplifting citrus trail.",
+        "value": null
+      },
+      {
+        "name": "Orris",
+        "nameAr": "",
+        "description": "Ultra-luxurious and earthy; the aged root of the iris plant, yielding a dense, smooth, and highly sophisticated texture.",
+        "value": null
+      },
+      {
+        "name": "Powdery",
+        "nameAr": "",
+        "description": "Soft and cosmetic; evoking the refined, comforting texture of fine face powder, often associated with rice powder or the scent of violet flower.",
+        "value": null
+      },
+      {
+        "name": "Rosy",
+        "nameAr": "",
+        "description": "Dewy, fresh, and classical; embodying the timeless, petal-soft essence of fresh roses.",
+        "value": null
+      },
+      {
+        "name": "Sweet",
+        "nameAr": "",
+        "description": "Rich and nectar-like; a smooth, enveloping sugary warmth that enhances floral volume.",
+        "value": null
+      },
+      {
+        "name": "Tuberose",
+        "nameAr": "",
+        "description": "Intense and hypnotic; a heavy, creamy, and buttery white blossom with a carnal, exotic presence.",
+        "value": null
+      },
+      {
+        "name": "Violet",
+        "nameAr": "",
+        "description": "Nostalgic and romantic; a modest, sweet, and ionone-rich floral profile with a classic, velvety touch.",
+        "value": null
+      },
+      {
+        "name": "Violet leaves",
+        "nameAr": "",
+        "description": "Sharp and metallic; an intensely green, cucumber-like leaf note that lacks any floral sweetness.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Green",
+    "nameAr": null,
+    "description": "Crisp, natural, and vibrant with leafy, grassy, herbal, and freshly cut plant-like characteristics.",
+    "orderValue": 4,
+    "color": "#16a972",
+    "odorProfiles": [
+      {
+        "name": "Carrot",
+        "nameAr": "",
+        "description": "Earthy and root-like; a dry, woody-green facet with a soft, powdery, iris-like undertone.",
+        "value": null
+      },
+      {
+        "name": "Fresh cut grass",
+        "nameAr": "",
+        "description": "Sharp and nostalgic; a vibrant, hyper-realistic burst of sun-warmed lawn and raw, bleeding plant sap.",
+        "value": null
+      },
+      {
+        "name": "Galbanum",
+        "nameAr": "",
+        "description": "Intense and dramatic; a bitter, resinous, and fiercely raw green crunch that anchors complex top notes.",
+        "value": null
+      },
+      {
+        "name": "Green",
+        "nameAr": "",
+        "description": "Crisp, natural, and vibrant with leafy, grassy, herbal, and freshly cut plant-like characteristics.",
+        "value": null
+      },
+      {
+        "name": "Ivy leaves",
+        "nameAr": "",
+        "description": "Dark and aristocratic; a bitter-fresh, cool, and somewhat glossy leaf profile with a damp, shady forest edge.",
+        "value": null
+      },
+      {
+        "name": "Leafy",
+        "nameAr": "",
+        "description": "Full and textured; mimicking the crushing of a fleshy, living leaf between your fingers—dewy, green, and alive.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Musky",
+    "nameAr": null,
+    "description": "Sensual, enveloping, and substantive; a foundational family that mimics skin-like warmth, providing incredible longevity, fixation, and a soft-focus blur to a fragrance .",
+    "orderValue": 11,
+    "color": "#a38eb7",
+    "odorProfiles": [
+      {
+        "name": "Ambrette seed",
+        "nameAr": "",
+        "description": "Botanical and luxurious; a rare, natural plant musk featuring smooth pear-like fruitiness and a nutty, amber-tinged undertone.",
+        "value": null
+      },
+      {
+        "name": "Animalic musk",
+        "nameAr": "",
+        "description": "Raw and carnal; a deep, warm, and slightly untamed facet that mimics vintage macrocyclic musks to add primal intimacy and texture.",
+        "value": null
+      },
+      {
+        "name": "Clean musk",
+        "nameAr": "",
+        "description": "Pristine and laundry-fresh; a modern, white-musk facet evoking freshly pressed linens, high-end steam, and ironed cotton.",
+        "value": null
+      },
+      {
+        "name": "Musky",
+        "nameAr": "",
+        "description": "Sensual, enveloping, and substantive; a foundational family that mimics skin-like warmth, providing incredible longevity, fixation, and a soft-focus blur to a fragrance.",
+        "value": null
+      },
+      {
+        "name": "Powdery",
+        "nameAr": "",
+        "description": "Soft and cosmetic; a fine-grained, velvety texture reminiscent of luxury body dusts, suede, or face powder.",
+        "value": null
+      },
+      {
+        "name": "Skin-like",
+        "nameAr": "",
+        "description": "Intimate and human; a subtle, \"your-skin-but-better\" quality that bridges the gap between synthetic molecules and natural body heat.",
+        "value": null
+      },
+      {
+        "name": "Soft",
+        "nameAr": "",
+        "description": "Gentle and pillowy; a delicate, rounded facet used to take the sharp edges off aggressive top notes and base elements.",
+        "value": null
+      },
+      {
+        "name": "Warm musk",
+        "nameAr": "",
+        "description": "Cozy and radiating; a comforting, sun-warmed blanket effect that amplifies the radiant volume of a blend.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Spicy",
+    "nameAr": null,
+    "description": "Bold, warm, and texturing; an energetic family of seeds, barks, and roots that injects heat, contrast, and vibrant personality into a fragrance.",
+    "orderValue": 9,
+    "color": "#e18e30",
+    "odorProfiles": [
+      {
+        "name": "Clove-like",
+        "nameAr": "",
+        "description": "Fiery and medicinal; a powerful, highly aromatic facet rich in eugenol that brings an intense, numbing heat.",
+        "value": null
+      },
+      {
+        "name": "Cumin",
+        "nameAr": "",
+        "description": "Warm and intensely human; a sharp, savory, and sweat-like spice note that adds an intimate, animalic depth.",
+        "value": null
+      },
+      {
+        "name": "Dry spices",
+        "nameAr": "",
+        "description": "Brittle and sharp; mimicking the textured, dusty, and unheated aroma of freshly ground spice seeds.",
+        "value": null
+      },
+      {
+        "name": "Peppery",
+        "nameAr": "",
+        "description": "Sharp and stinging; a crisp, biting, and highly diffusive top-note crackle that wakes up the senses.",
+        "value": null
+      },
+      {
+        "name": "Saffron",
+        "nameAr": "",
+        "description": "Luxurious and leathery; a sophisticated, bittersweet spice with a distinct metallic shine and a rich, golden warmth.",
+        "value": null
+      },
+      {
+        "name": "Spicy",
+        "nameAr": "",
+        "description": "Bold, warm, and texturing; an energetic family of seeds, barks, and roots that injects heat, contrast, and vibrant personality into a fragrance.",
+        "value": null
+      },
+      {
+        "name": "Warm spices",
+        "nameAr": "",
+        "description": "Enveloping and cozy; a rich, comforting group of notes like cinnamon, nutmeg, and cardamom that bring depth and sweet heat.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Woody",
+    "nameAr": null,
+    "description": "Grounded, warm, and structured. Rich notes that provide depth, sophistication, and a steady backbone to a fragrance.",
+    "orderValue": 12,
+    "color": "#8e7f71",
+    "odorProfiles": [
+      {
+        "name": "Cedarwood",
+        "nameAr": "",
+        "description": "Pencil-shaving clean; a dry, linear, and structured wood aroma with a familiar, balsamic warmth.",
+        "value": null
+      },
+      {
+        "name": "Dry woods",
+        "nameAr": "",
+        "description": "Brittle and mineral-like; a sharp, highly structured facet that strips away any sappy or sweet moisture, leaving a crisp, amber-like or sawdust texture.",
+        "value": null
+      },
+      {
+        "name": "Sandalwood",
+        "nameAr": "",
+        "description": "Creamy and meditative; a smooth, milky, and exotic wood profile that offers velvet-soft depth and exceptional fixation.",
+        "value": null
+      },
+      {
+        "name": "Woody",
+        "nameAr": "",
+        "description": "Grounded, warm, and structured. Rich notes that provide depth, sophistication, and a steady backbone to a fragrance.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Leather - Moss",
+    "nameAr": null,
+    "description": "Dry, dark, and deep; a robust and textured family ranging from smoky, animalic hides to damp, forest-floor greenery that adds raw power, vintage character, and excellent fixation.",
+    "orderValue": 13,
+    "color": "#31372a",
+    "odorProfiles": [
+      {
+        "name": "Animalic",
+        "nameAr": "",
+        "description": "Primal and warm; a feral, skin-like purr that introduces carnal texture, warmth, and intense human intimacy to a blend.",
+        "value": null
+      },
+      {
+        "name": "Earthy",
+        "nameAr": "",
+        "description": "Grounded and raw; mimicking the rich scent of fertile, rain-soaked soil and freshly turned loam.",
+        "value": null
+      },
+      {
+        "name": "Leathery",
+        "nameAr": "",
+        "description": "Rich and velvety; replicating the dry, luxury texture of fine suede, treated hides, or rugged tanneries.",
+        "value": null
+      },
+      {
+        "name": "Mossy",
+        "nameAr": "",
+        "description": "Velvety and damp; evoking the cool, green-gray cushion of living moss growing on ancient tree bark.",
+        "value": null
+      },
+      {
+        "name": "Mushroom-like",
+        "nameAr": "",
+        "description": "Fungal and savory; a distinct, moist, and damp-vegetable facet that captures the cool shade of a forest floor.",
+        "value": null
+      },
+      {
+        "name": "Musty",
+        "nameAr": "",
+        "description": "Antiquated and atmospheric; a dry, cellar-like or old-book texture that adds a unique, aged vintage patina.",
+        "value": null
+      },
+      {
+        "name": "Oakmoss",
+        "nameAr": "",
+        "description": "Inky and majestic; a classic, bittersweet lichen profile blending marine saltiness, damp earth, and a dark forest-canopy depth.",
+        "value": null
+      },
+      {
+        "name": "Phenolic",
+        "nameAr": "",
+        "description": "Tar-like and medicinal; a sharp, chemical-ink facet reminiscent of asphalt, smoked peat, or medicinal leather prep.",
+        "value": null
+      },
+      {
+        "name": "Smoky",
+        "nameAr": "",
+        "description": "Ashy and intense; evoking tar-pit depth, birch tar, or crackling wood fire that wraps a formula in dark shadow.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Marine",
+    "nameAr": null,
+    "description": "Fresh, watery, and ozonic with salty sea-breeze and aquatic mineral impressions.",
+    "orderValue": 3,
+    "color": "#01bdda",
+    "odorProfiles": [
+      {
+        "name": "Fresh sea-breeze",
+        "nameAr": "",
+        "description": "Airy and invigorating; mimicking the bracing, salty spray of open ocean water colliding with clean wind.",
+        "value": null
+      },
+      {
+        "name": "Marine",
+        "nameAr": "",
+        "description": "Fresh, watery, and ozonic with salty sea-breeze and aquatic mineral impressions.",
+        "value": null
+      },
+      {
+        "name": "Mineral",
+        "nameAr": "",
+        "description": "Cold and elemental; evoking wet stones, crushed seashells, and a crisp, salt-crusted rocky coastline.",
+        "value": null
+      },
+      {
+        "name": "Ozonic",
+        "nameAr": "",
+        "description": "Capturing the atmospheric, highly diffusive scent of crisp air right after a thunderstorm.",
+        "value": null
+      },
+      {
+        "name": "Watery",
+        "nameAr": "",
+        "description": "Fluid and transparent; capturing the pure, weightless, and hydrating essence of morning dew or a clear mountain stream.",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "Aromatic & Herbal Agrestic",
+    "nameAr": null,
+    "description": "Fresh, herbaceous, and invigorating with lavender, rosemary, basil, eucalyptus, and other aromatic herb facets that bring cleanliness and natural vitality.\nWe add ..  Herbal Agrestic : Aromatic, earthy, and rustic with lavender, hay, sage, and wild herb nuances inspired by countryside landscapes.",
+    "orderValue": 5,
+    "color": "#8680c5",
+    "odorProfiles": [
+      {
+        "name": "Agrestic",
+        "nameAr": "",
+        "description": "Rustic and wild; capturing the untamed, sun-baked scent of open countrysides, wild fields, and dry brush.",
+        "value": null
+      },
+      {
+        "name": "Anis",
+        "nameAr": "",
+        "description": "Sweet and licorice-like; a warm, spiced-herbal note with a unique, glassy-smooth clarity.",
+        "value": null
+      },
+      {
+        "name": "Aromatic",
+        "nameAr": "",
+        "description": "Fresh, herbaceous, and invigorating with lavender, rosemary, basil, eucalyptus, and other aromatic herb facets that bring cleanliness and natural vitality.",
+        "value": null
+      },
+      {
+        "name": "Camphor",
+        "nameAr": "",
+        "description": "Intense and cooling; a powerful, sinus-clearing, and slightly medicinal rush of cool air.",
+        "value": null
+      },
+      {
+        "name": "Camphorated",
+        "nameAr": "",
+        "description": "Intense and cooling; a powerful, sinus-clearing, and slightly medicinal rush of cool air.",
+        "value": null
+      },
+      {
+        "name": "Celery",
+        "nameAr": "",
+        "description": "Savory and green; a distinct, slightly salty, and dry vegetable facet that adds realistic crispness.",
+        "value": null
+      },
+      {
+        "name": "Dry herbs",
+        "nameAr": "",
+        "description": "Warm and textured; mimicking the brittle, concentrated aroma of crushed oregano, thyme, or rosemary leaves.",
+        "value": null
+      },
+      {
+        "name": "Hay-like",
+        "nameAr": "",
+        "description": "Sweet and sun-baked; a rich, coumarinic facet reminiscent of warm straw, sweet alfalfa, and dried summer meadows.",
+        "value": null
+      },
+      {
+        "name": "Herbal",
+        "nameAr": "",
+        "description": "Green and medicinal; the restorative, leaf-snapped essence of living culinary and therapeutic herbs.",
+        "value": null
+      },
+      {
+        "name": "Herbal Agrestic",
+        "nameAr": "",
+        "description": "Aromatic, earthy, and rustic with lavender, hay, sage, and wild herb nuances inspired by countryside landscapes.",
+        "value": null
+      },
+      {
+        "name": "Lavender",
+        "nameAr": "",
+        "description": "Classic and calming; a deeply comforting, floral-herbaceous profile with soft wood.",
+        "value": null
+      },
+      {
+        "name": "Mint",
+        "nameAr": "",
+        "description": "Cooling and sharp; an instant burst of icy freshness with a green, mouthwatering leaf texture.",
+        "value": null
+      },
+      {
+        "name": "Pine",
+        "nameAr": "",
+        "description": "Resinous and majestic; a crisp, balsamic needle aroma that evokes deep, sun-warmed evergreen forests.",
+        "value": null
+      },
+      {
+        "name": "Terpenic",
+        "nameAr": "",
+        "description": "Sharp and solvent-like; a fresh, piney, and resinous top-note punch that gives immediate lift and raw energy.",
+        "value": null
+      },
+      {
+        "name": "Verbena",
+        "nameAr": "",
+        "description": "Citrusy and herbal; a bright, tart, lemon-like green note that brings a sunny, sparkling vitality.",
+        "value": null
+      }
+    ]
+  }
+]

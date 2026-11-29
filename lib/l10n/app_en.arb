@@ -616,5 +616,75 @@
         "type": "int"
       }
     }
-  }
+  },
+  "odorProfilesSection": "ODOR PROFILES",
+  "selectOdorProfilesBtn": "Select or Add Odor Profiles",
+  "odorSchoolLabel": "Odor Classification",
+  "addCustomOdorBtn": "Add Custom",
+  "addCustomOdorTitle": "New Custom Odor Profile",
+  "odorProfileNameLabel": "Profile Name *",
+  "odorProfileDescLabel": "Description (optional)",
+  "chooseColorLabel": "Color",
+  "odorTypeLabel": "Profile Type",
+  "primaryOdorFamily": "Primary Family",
+  "secondarySubProfile": "Sub-Profile of Existing",
+  "parentFamilyLabel": "Parent Primary Family",
+  "searchOdorProfilesHint": "Search primary families & sub-profiles",
+  "noOdorProfilesSelected": "No odor profiles assigned yet.",
+  "formulaOdorProfileTitle": "Formula odor profile",
+  "subProfilesHint": "Tap a family to select or customize sub-profiles",
+  "odorManagerTitle": "Odor Categories",
+  "manageOdorsBtn": "Manage / Import",
+  "uploadOdorDataTitle": "Upload Odor Classification Data",
+  "uploadOdorDataSub": "Upload your own JSON odor profiles file, or choose a preset list.",
+  "tapPickJsonFile": "Tap to pick a JSON file from device",
+  "orChoosePresetReplace": "Or choose from preset lists (replaces current data)",
+  "loadPresetBtn": "Load List",
+  "disclaimerTitle": "Disclaimer",
+  "disclaimerBody": "These preset lists were compiled manually for reference and workflow convenience and may contain unintentional errors or custom interpretations. Company names belong to their respective owners and are used for identification only.",
+  "totalCategoriesStat": "Total Categories",
+  "totalProfilesStat": "Total Odor Profiles",
+  "linkedMaterialsStat": "Linked Materials",
+  "latestCategoryStat": "Latest Category",
+  "orderLabel": "Order",
+  "usageLabel": "Usage",
+  "profilesCountLabel": "Profiles",
+  "emptyOdorWorkspaceTitle": "No Odor Categories Yet",
+  "emptyOdorWorkspaceSub": "Add your own custom primary/secondary profiles, upload a JSON file, or load a preset list.",
+  "addCategoryBtn": "Add Category",
+  "importJsonOrPresetBtn": "Upload JSON / Presets",
+  "editOdorProfileTitle": "Edit Odor Profile",
+  "confirmDeleteOdorTitle": "Delete \"{name}\"?",
+  "@confirmDeleteOdorTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeleteOdorMsg": "This will remove it from your active odor categories list.",
+  "importSuccessMsg": "Loaded {categories} categories and {profiles} odor profiles.",
+  "@importSuccessMsg": {
+    "placeholders": {
+      "categories": {
+        "type": "int"
+      },
+      "profiles": {
+        "type": "int"
+      }
+    }
+  },
+  "importInvalidJsonMsg": "Could not read odor categories JSON file. Please check the format.",
+  "odorCategoriesSummary": "{categories} categories • {profiles} profiles",
+  "@odorCategoriesSummary": {
+    "placeholders": {
+      "categories": {
+        "type": "int"
+      },
+      "profiles": {
+        "type": "int"
+      }
+    }
+  },
+  "searchOdorsShort": "Search odors..."
 }
