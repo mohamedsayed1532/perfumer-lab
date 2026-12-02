@@ -73,6 +73,10 @@ Calculate final dilution ratios, concentrate weights, alcohol/carrier volumes, a
 ### 5. Costing & Bottle Pricing
 Track total lab inventory value (Raw Materials vs. Ready Oils), configure default solvent costs and currencies (`USD`, `EUR`, `GBP`, `EGP`, etc.), and calculate per-bottle retail pricing with multiplier or margin targets.
 
+<p align="center">
+  <img src="docs/images/costing_dashboard.png" width="260" alt="Costing &amp; Bottle Pricing" />
+</p>
+
 ---
 
 ### 6. Aging & Maceration Tracker
