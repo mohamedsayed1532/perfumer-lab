@@ -1172,7 +1172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalCategoriesStat => 'إجمالي التصنيفات';
 
   @override
-  String get totalProfilesStat => 'إجمالي بروفايلات الرائحة';
+  String get totalProfilesStat => 'بروفايلات الرائحة';
 
   @override
   String get linkedMaterialsStat => 'المواد المرتبطة';
@@ -1404,4 +1404,79 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return '‎$oilGrams جم زيت • ‎$alcoholGrams جم كحول • ‎$waterGrams جم ماء';
   }
+
+  @override
+  String hiddenCasReference(String count) {
+    return 'مرجع CAS المخفي ($count)';
+  }
+
+  @override
+  String get typeCasAutoFillHint =>
+      'أدخل رقم CAS لملء الحد الأقصى والسلامة تلقائياً';
+
+  @override
+  String noEntryFoundForCas(String cas) {
+    return 'لم يُعثر على سجل لـ $cas';
+  }
+
+  @override
+  String get ifraGuideMaxMatchTitle => 'مطابقة IFRA الـ 51 والحد الاسترشادي';
+
+  @override
+  String get typeNameOrCasHint =>
+      'أدخل الاسم أو CAS للمطابقة مع قاعدة IFRA والمواد';
+
+  @override
+  String get applyLabel => 'تطبيق';
+
+  @override
+  String get catNatural => 'طبيعي';
+
+  @override
+  String get catSynthetic => 'تخليقي';
+
+  @override
+  String get catEssentialOil => 'زيت عطري';
+
+  @override
+  String get catAbsolute => 'أبسولوت';
+
+  @override
+  String get catIsolate => 'معزول (Isolate)';
+
+  @override
+  String get catMix => 'خليط';
+
+  @override
+  String get catSolvent => 'مذيب';
+
+  @override
+  String get ghsFlammable => 'قابل للاشتعال';
+
+  @override
+  String get ghsIrritant => 'مهيّج';
+
+  @override
+  String get ghsToxic => 'سام';
+
+  @override
+  String get ghsCorrosive => 'آكل';
+
+  @override
+  String get ghsEnvironmental => 'خطر بيئي';
+
+  @override
+  String get ghsHealthHazard => 'خطر صحي';
+
+  @override
+  String get ghsOxidizer => 'مؤكسد';
+
+  @override
+  String get ghsExplosive => 'متفجر';
+
+  @override
+  String get ghsCompressedGas => 'غاز مضغوط';
+
+  @override
+  String get gramUnitShort => 'جم';
 }

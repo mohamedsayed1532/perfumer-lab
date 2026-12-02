@@ -12,6 +12,7 @@ import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/materials_repository.dart';
 import 'widgets/ghs_picker.dart';
@@ -388,11 +389,12 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         final shouldPop = await _onWillPop();
         if (shouldPop && context.mounted) Navigator.pop(context);
       },
-      child: CupertinoPageScaffold(
-        backgroundColor:
-            AppColors.systemGroupedBackground.resolveFrom(context),
-        navigationBar: CupertinoNavigationBar(
-          middle: Text(
+      child: LiquidGlassBackground(
+        child: CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.transparent,
+          navigationBar: CupertinoNavigationBar(
+            backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+            middle: Text(
             widget.existing == null
                 ? context.l10n.newMaterial
                 : context.l10n.editMaterial,
@@ -515,6 +517,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -535,15 +538,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   }
 
   Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.separator.resolveFrom(context),
-          width: 0.5,
-        ),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(children: children),
     );
   }
@@ -701,11 +697,22 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   }
 
   Widget _buildCategoriesWrap() {
+    final l10n = context.l10n;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: categoryOptions.map((cat) {
         final isSelected = _categories.contains(cat);
+        final displayLabel = switch (cat) {
+          'Natural' => l10n.catNatural,
+          'Synthetic' => l10n.catSynthetic,
+          'Essential Oil' => l10n.catEssentialOil,
+          'Absolute' => l10n.catAbsolute,
+          'Isolate' => l10n.catIsolate,
+          'Mix' => l10n.catMix,
+          'Solvent' => l10n.catSolvent,
+          _ => cat,
+        };
         return GestureDetector(
           onTap: () {
             _markDirty();
@@ -733,7 +740,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
               ),
             ),
             child: Text(
-              cat,
+              displayLabel,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -907,7 +914,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 Text(
                   hasMatch
                       ? 'DB Match · ${catMatch?.name ?? ifraMatch!.name}'
-                      : 'Hidden CAS Reference ($countText)',
+                      : context.l10n.hiddenCasReference(countText),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -923,8 +930,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                   hasMatch
                       ? '$maxText · $safetyText'
                       : (cleanCas.isEmpty
-                          ? 'Type CAS number to auto-fill Ideal Max & Safety'
-                          : 'No entry found for $cleanCas'),
+                          ? context.l10n.typeCasAutoFillHint
+                          : context.l10n.noEntryFoundForCas(cleanCas)),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -950,7 +957,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 forceOverwrite: true,
               ),
               child: Text(
-                'Apply',
+                context.l10n.applyLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -978,7 +985,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         ? '${match.name} · Cat 4: ${match.displayLimitFor('Cat 4')}'
         : (catMatch != null
             ? '${catMatch.name} · ${limit != null ? 'TGSC Guide: $limit%' : 'No IFRA restriction'}'
-            : 'Type name or CAS to auto-match IFRA & Materials DB');
+            : context.l10n.typeNameOrCasHint);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -990,7 +997,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'IFRA 51st & Guide Max Match',
+                  context.l10n.ifraGuideMaxMatchTitle,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -1029,7 +1036,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 });
               },
               child: Text(
-                'Apply',
+                context.l10n.applyLabel,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

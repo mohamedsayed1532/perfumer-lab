@@ -175,28 +175,21 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: CupertinoSlidingSegmentedControl<String>(
-                            groupValue: _filter,
-                            thumbColor: AppColors.accent.resolveFrom(context),
-                            backgroundColor: AppColors
-                                .secondarySystemGroupedBackground
-                                .resolveFrom(context),
-                            children: {
-                              'all': _buildFilterTab(
-                                  context, l10n.allCount(allFormulas.length), _filter == 'all'),
-                              'conc': _buildFilterTab(
-                                  context, l10n.concentrate, _filter == 'conc'),
-                              'edp': _buildFilterTab(
-                                  context, l10n.edp, _filter == 'edp'),
-                              'edt': _buildFilterTab(
-                                  context, l10n.edt, _filter == 'edt'),
-                            },
-                            onValueChanged: (v) {
-                              if (v != null) setState(() => _filter = v);
-                            },
-                          ),
+                        child: LiquidGlassSegmentedControl<String>(
+                          groupValue: _filter,
+                          children: {
+                            'all': _buildFilterTab(
+                                context, l10n.allCount(allFormulas.length), _filter == 'all'),
+                            'conc': _buildFilterTab(
+                                context, l10n.concentrate, _filter == 'conc'),
+                            'edp': _buildFilterTab(
+                                context, l10n.edp, _filter == 'edp'),
+                            'edt': _buildFilterTab(
+                                context, l10n.edt, _filter == 'edt'),
+                          },
+                          onValueChanged: (v) {
+                            if (v != null) setState(() => _filter = v);
+                          },
                         ),
                       ),
                     ),
@@ -386,6 +379,10 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               formula.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              textDirection: RegExp(r'[\u0600-\u06FF]')
+                                      .hasMatch(formula.name)
+                                  ? TextDirection.rtl
+                                  : TextDirection.ltr,
                               style: AppTypography.atelierCardTitle(context,
                                   fontSize: 19),
                             ),
@@ -542,23 +539,25 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                 Icon(CupertinoIcons.lab_flask,
                     size: 13, color: AppColors.tertiaryLabel.resolveFrom(context)),
                 const SizedBox(width: 5),
-                Text(
-                  l10n.materialsCount(items.length),
-                  style: AppTypography.monoData(context, fontSize: 11.5),
+                Flexible(
+                  child: Text(
+                    l10n.materialsCount(items.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.monoData(context, fontSize: 11.5),
+                  ),
                 ),
                 const Spacer(),
-                CupertinoButton(
+                LiquidGlassButton(
+                  style: LiquidGlassButtonStyle.secondary,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  minimumSize: Size.zero,
-                  color: AppColors.tertiarySystemGroupedBackground
-                      .resolveFrom(context),
-                  borderRadius: BorderRadius.circular(8),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  borderRadius: BorderRadius.circular(12),
                   onPressed: () => _openDetail(context, formula.id),
                   child: Text(
                     l10n.inspector,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.label.resolveFrom(context),
                     ),
@@ -566,12 +565,11 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                 ),
                 if (items.isNotEmpty) ...[
                   const SizedBox(width: 8),
-                  CupertinoButton(
+                  LiquidGlassButton(
+                    style: LiquidGlassButtonStyle.primary,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    minimumSize: Size.zero,
-                    color: AppColors.accent.resolveFrom(context),
-                    borderRadius: BorderRadius.circular(8),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    borderRadius: BorderRadius.circular(12),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -584,7 +582,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     child: Text(
                       l10n.compound,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.onAccent(context),
                       ),

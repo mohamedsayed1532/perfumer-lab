@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
@@ -15,6 +16,14 @@ import 'bottle_pricing_detail_sheet.dart';
 import 'pricing_settings_sheet.dart';
 
 enum _CostingSegment { formulas, readyOils }
+
+class _ValuationSlice {
+  final String label;
+  final double value;
+  final Color color;
+
+  const _ValuationSlice(this.label, this.value, this.color);
+}
 
 class CostingDashboardScreen extends ConsumerStatefulWidget {
   const CostingDashboardScreen({super.key});
@@ -36,9 +45,6 @@ class _CostingDashboardScreenState
   void initState() {
     super.initState();
     _searchFocusNode = FocusNode();
-    _searchFocusNode.addListener(() {
-      if (mounted) setState(() {});
-    });
   }
 
   @override
@@ -135,33 +141,9 @@ class _CostingDashboardScreenState
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: CupertinoSearchTextField(
+                child: LiquidGlassSearchField(
                   focusNode: _searchFocusNode,
                   placeholder: l10n.searchCostingHint,
-                  placeholderStyle: TextStyle(
-                    color: AppColors.tertiaryLabel.resolveFrom(context),
-                    fontSize: 14.5,
-                  ),
-                  style: TextStyle(
-                    color: AppColors.label.resolveFrom(context),
-                    fontSize: 14.5,
-                  ),
-                  itemColor: AppColors.accent.resolveFrom(context),
-                  cursorColor: AppColors.accent.resolveFrom(context),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondarySystemGroupedBackground
-                        .resolveFrom(context),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: _searchFocusNode.hasFocus
-                          ? AppColors.accent.resolveFrom(context)
-                          : AppColors.cardBorder.resolveFrom(context),
-                      width: _searchFocusNode.hasFocus ? 1.25 : 0.75,
-                    ),
-                  ),
-                  padding: const EdgeInsetsDirectional.fromSTEB(6, 10, 6, 10),
-                  prefixInsets:
-                      const EdgeInsetsDirectional.fromSTEB(10, 10, 6, 10),
                   onChanged: (val) =>
                       setState(() => _searchQuery = val.trim().toLowerCase()),
                 ),
@@ -171,32 +153,26 @@ class _CostingDashboardScreenState
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: CupertinoSlidingSegmentedControl<_CostingSegment>(
-                    groupValue: _segment,
-                    thumbColor: AppColors.accent.resolveFrom(context),
-                    backgroundColor: AppColors.secondarySystemGroupedBackground
-                        .resolveFrom(context),
-                    children: {
-                      _CostingSegment.formulas: _segmentLabel(
-                        context,
-                        l10n.tabFormulas,
-                        _segment == _CostingSegment.formulas,
-                      ),
-                      _CostingSegment.readyOils: _segmentLabel(
-                        context,
-                        l10n.tabReadyOils,
-                        _segment == _CostingSegment.readyOils,
-                      ),
-                    },
-                    onValueChanged: (val) {
-                      if (val != null) {
-                        LabHaptics.selection();
-                        setState(() => _segment = val);
-                      }
-                    },
-                  ),
+                child: LiquidGlassSegmentedControl<_CostingSegment>(
+                  groupValue: _segment,
+                  children: {
+                    _CostingSegment.formulas: _segmentLabel(
+                      context,
+                      l10n.tabFormulas,
+                      _segment == _CostingSegment.formulas,
+                    ),
+                    _CostingSegment.readyOils: _segmentLabel(
+                      context,
+                      l10n.tabReadyOils,
+                      _segment == _CostingSegment.readyOils,
+                    ),
+                  },
+                  onValueChanged: (val) {
+                    if (val != null) {
+                      LabHaptics.selection();
+                      setState(() => _segment = val);
+                    }
+                  },
                 ),
               ),
             ),
@@ -283,15 +259,56 @@ class _CostingDashboardScreenState
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            l10n.totalLabStockValue,
-            style: AppTypography.caption1(context),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _pricing.formatMoney(valuation.totalValue, currencyCode),
-            style: AppTypography.precisionNumber(context, fontSize: 26)
-                .copyWith(color: AppColors.accentInk.resolveFrom(context)),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.totalLabStockValue,
+                      style: AppTypography.caption1(context),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _pricing.formatMoney(valuation.totalValue, currencyCode),
+                      style: AppTypography.precisionNumber(context, fontSize: 26)
+                          .copyWith(color: AppColors.accentInk.resolveFrom(context)),
+                    ),
+                  ],
+                ),
+              ),
+              if (valuation.totalValue > 0)
+                SizedBox(
+                  width: 78,
+                  height: 78,
+                  child: SfCircularChart(
+                    margin: EdgeInsets.zero,
+                    series: <CircularSeries<_ValuationSlice, String>>[
+                      DoughnutSeries<_ValuationSlice, String>(
+                        dataSource: [
+                          _ValuationSlice(
+                            l10n.materialsStockValue,
+                            valuation.materialsValue,
+                            AppColors.accent.resolveFrom(context),
+                          ),
+                          _ValuationSlice(
+                            l10n.readyOilsStockValue,
+                            valuation.readyOilsValue,
+                            AppColors.naturalGreen.resolveFrom(context),
+                          ),
+                        ],
+                        xValueMapper: (s, _) => s.label,
+                        yValueMapper: (s, _) => s.value,
+                        pointColorMapper: (s, _) => s.color,
+                        innerRadius: '64%',
+                        radius: '92%',
+                        animationDuration: 0,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 12),
           Row(

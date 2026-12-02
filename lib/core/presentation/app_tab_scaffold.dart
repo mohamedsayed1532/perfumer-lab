@@ -1,5 +1,5 @@
-import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -77,7 +77,6 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
   @override
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return CupertinoPageScaffold(
       resizeToAvoidBottomInset: false,
@@ -91,12 +90,15 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
             ),
           ),
 
-          // Anchored Analytical Lab Tab Bar
+          // Floating Liquid Glass Pill Tab Bar
           Positioned(
             left: 0,
             right: 0,
             bottom: 0,
-            child: _buildBottomBar(context, isDark, bottomPadding),
+            child: SafeArea(
+              top: false,
+              child: _buildBottomBar(context, isDark),
+            ),
           ),
         ],
       ),
@@ -106,93 +108,49 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
   Widget _buildBottomBar(
     BuildContext context,
     bool isDark,
-    double bottomPadding,
-  ) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.only(
-            left: 4,
-            right: 4,
-            top: 6,
-            bottom: bottomPadding > 0 ? bottomPadding : 8,
-          ),
-          decoration: BoxDecoration(
-            color: isDark
-                ? const Color(0xEB0F141A)
-                : const Color(0xEBFFFFFF),
-            border: Border(
-              top: BorderSide(
-                color: AppColors.separator.resolveFrom(context),
-                width: 0.75,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(_tabs.length, (index) {
-              final tab = _tabs[index];
-              final label = _labelForTab(context, index);
-              final isSelected = _currentIndex == index;
-              return Expanded(
-                child: CupertinoButton(
-                  key: ValueKey('tab_${tab.keyName}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  minimumSize: const Size(44, 44),
-                  onPressed: () {
-                    if (_currentIndex != index) {
-                      LabHaptics.selection();
-                      setState(() => _currentIndex = index);
-                    }
-                  },
-                  child: _buildTabButton(context, tab, label, isSelected, isDark),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTabButton(
-    BuildContext context,
-    _TabItemData tab,
-    String label,
-    bool isSelected,
-    bool isDark,
   ) {
     final activeColor = AppColors.accent.resolveFrom(context);
-    final inactiveColor = AppColors.tertiaryLabel.resolveFrom(context);
+    final inactiveColor = AppColors.secondaryLabel.resolveFrom(context);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isSelected ? tab.activeIcon : tab.icon,
-            size: 20,
-            color: isSelected ? activeColor : inactiveColor,
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? activeColor : inactiveColor,
-              ),
-            ),
-          ),
-        ],
+    return GlassTabBar.bottom(
+      selectedIndex: _currentIndex,
+      onTabSelected: (index) {
+        if (_currentIndex != index) {
+          LabHaptics.selection();
+          setState(() => _currentIndex = index);
+        }
+      },
+      horizontalPadding: 10,
+      verticalPadding: 8,
+      barHeight: 62,
+      spacing: 2,
+      tabPadding: const EdgeInsets.symmetric(horizontal: 2),
+      iconSize: 20,
+      labelFontSize: 10,
+      selectedIconColor: activeColor,
+      unselectedIconColor: inactiveColor,
+      selectedLabelColor: activeColor,
+      unselectedLabelColor: inactiveColor,
+      quality: GlassQuality.standard,
+      enableBlend: false,
+      settings: LiquidGlassSettings(
+        blur: 14,
+        glassColor:
+            isDark ? const Color(0x38121B2B) : const Color(0x55FFFFFF),
+        specularSharpness: GlassSpecularSharpness.medium,
       ),
+      tabs: List.generate(_tabs.length, (index) {
+        final tab = _tabs[index];
+        final label = _labelForTab(context, index);
+        return GlassTab(
+          icon: KeyedSubtree(
+            key: ValueKey('tab_${tab.keyName}'),
+            child: Icon(tab.icon),
+          ),
+          activeIcon: Icon(tab.activeIcon),
+          label: label,
+        );
+      }),
     );
   }
 }

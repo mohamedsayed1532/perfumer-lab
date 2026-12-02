@@ -2649,6 +2649,144 @@ abstract class AppLocalizations {
     String alcoholGrams,
     String waterGrams,
   );
+
+  /// No description provided for @hiddenCasReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden CAS Reference ({count})'**
+  String hiddenCasReference(String count);
+
+  /// No description provided for @typeCasAutoFillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type CAS number to auto-fill Ideal Max & Safety'**
+  String get typeCasAutoFillHint;
+
+  /// No description provided for @noEntryFoundForCas.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry found for {cas}'**
+  String noEntryFoundForCas(String cas);
+
+  /// No description provided for @ifraGuideMaxMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IFRA 51st & Guide Max Match'**
+  String get ifraGuideMaxMatchTitle;
+
+  /// No description provided for @typeNameOrCasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type name or CAS to auto-match IFRA & Materials DB'**
+  String get typeNameOrCasHint;
+
+  /// No description provided for @applyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyLabel;
+
+  /// No description provided for @catNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get catNatural;
+
+  /// No description provided for @catSynthetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic'**
+  String get catSynthetic;
+
+  /// No description provided for @catEssentialOil.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential Oil'**
+  String get catEssentialOil;
+
+  /// No description provided for @catAbsolute.
+  ///
+  /// In en, this message translates to:
+  /// **'Absolute'**
+  String get catAbsolute;
+
+  /// No description provided for @catIsolate.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate'**
+  String get catIsolate;
+
+  /// No description provided for @catMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix'**
+  String get catMix;
+
+  /// No description provided for @catSolvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Solvent'**
+  String get catSolvent;
+
+  /// No description provided for @ghsFlammable.
+  ///
+  /// In en, this message translates to:
+  /// **'FLAMMABLE'**
+  String get ghsFlammable;
+
+  /// No description provided for @ghsIrritant.
+  ///
+  /// In en, this message translates to:
+  /// **'IRRITANT'**
+  String get ghsIrritant;
+
+  /// No description provided for @ghsToxic.
+  ///
+  /// In en, this message translates to:
+  /// **'TOXIC'**
+  String get ghsToxic;
+
+  /// No description provided for @ghsCorrosive.
+  ///
+  /// In en, this message translates to:
+  /// **'CORROSIVE'**
+  String get ghsCorrosive;
+
+  /// No description provided for @ghsEnvironmental.
+  ///
+  /// In en, this message translates to:
+  /// **'ENVIRONMENTAL'**
+  String get ghsEnvironmental;
+
+  /// No description provided for @ghsHealthHazard.
+  ///
+  /// In en, this message translates to:
+  /// **'HEALTH HAZARD'**
+  String get ghsHealthHazard;
+
+  /// No description provided for @ghsOxidizer.
+  ///
+  /// In en, this message translates to:
+  /// **'OXIDIZER'**
+  String get ghsOxidizer;
+
+  /// No description provided for @ghsExplosive.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPLOSIVE'**
+  String get ghsExplosive;
+
+  /// No description provided for @ghsCompressedGas.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPRESSED GAS'**
+  String get ghsCompressedGas;
+
+  /// No description provided for @gramUnitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get gramUnitShort;
 }
 
 class _AppLocalizationsDelegate

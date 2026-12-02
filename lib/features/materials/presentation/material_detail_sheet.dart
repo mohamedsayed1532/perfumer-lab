@@ -3,12 +3,14 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/l10n/app_localizations.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/utilities/presentation/ifra_reference_sheet.dart';
 import '../data/materials_repository.dart';
@@ -59,10 +61,12 @@ class MaterialDetailSheet extends ConsumerWidget {
     final odorSelections =
         MaterialOdorSelection.decodeList(material.odorProfilesJson);
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(material.name, style: AppTypography.headline(context)),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(material.name, style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -221,7 +225,7 @@ class MaterialDetailSheet extends ConsumerWidget {
                 _buildDetailRow(
                   context,
                   l10n.costPerGramWithCurrency(currencySymbol),
-                  '${pricing.formatMoney(material.costPerGram, currencyCode)} / g',
+                  '${pricing.formatMoney(material.costPerGram, currencyCode)} / ${l10n.gramUnitShort}',
                 ),
                 _buildDivider(context),
                 _buildDetailRow(
@@ -346,7 +350,7 @@ class MaterialDetailSheet extends ConsumerWidget {
 
             // GHS Hazards
             if (pictograms.isNotEmpty) ...[
-              _buildSectionHeader(context, 'SAFETY CLASSIFICATION'),
+              _buildSectionHeader(context, l10n.safetyClassification),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -381,7 +385,7 @@ class MaterialDetailSheet extends ConsumerWidget {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                pic.replaceAll('_', ' ').toUpperCase(),
+                                _localizedGhsLabel(l10n, pic),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -402,10 +406,9 @@ class MaterialDetailSheet extends ConsumerWidget {
             ..._buildIfraProfileSection(context, ref),
 
             // Actions: Edit and Delete
-            CupertinoButton(
+            LiquidGlassButton(
+              style: LiquidGlassButtonStyle.secondary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              color: AppColors.secondarySystemGroupedBackground
-                  .resolveFrom(context),
               borderRadius: BorderRadius.circular(14),
               onPressed: () {
                 Navigator.pop(context);
@@ -430,23 +433,21 @@ class MaterialDetailSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            CupertinoButton(
+            LiquidGlassButton(
+              style: LiquidGlassButtonStyle.destructive,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              color: CupertinoColors.systemRed.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
               onPressed: () => _confirmDelete(context, ref),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(CupertinoIcons.trash,
-                      size: 18, color: CupertinoColors.systemRed),
+                  const Icon(CupertinoIcons.trash, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     l10n.deleteMaterial,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: CupertinoColors.systemRed,
                     ),
                   ),
                 ],
@@ -455,6 +456,7 @@ class MaterialDetailSheet extends ConsumerWidget {
             const SizedBox(height: 40),
           ],
         ),
+      ),
       ),
     );
   }
@@ -615,11 +617,8 @@ class MaterialDetailSheet extends ConsumerWidget {
   }
 
   Widget _buildGroupedCard(BuildContext context, List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,
@@ -634,23 +633,31 @@ class MaterialDetailSheet extends ConsumerWidget {
     Color? valueColor,
     bool isBold = false,
   }) {
+    final isLatin =
+        value.isNotEmpty && !RegExp(r'[\u0600-\u06FF]').hasMatch(value);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 15,
-              color: AppColors.secondaryLabel.resolveFrom(context),
+          Flexible(
+            flex: 2,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                color: AppColors.secondaryLabel.resolveFrom(context),
+              ),
             ),
           ),
           const SizedBox(width: 12),
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Text(
               value,
               textAlign: TextAlign.end,
+              textDirection: isLatin ? TextDirection.ltr : null,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isBold ? FontWeight.w600 : FontWeight.w500,
@@ -661,6 +668,21 @@ class MaterialDetailSheet extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _localizedGhsLabel(AppLocalizations l10n, String code) {
+    return switch (code.toLowerCase().trim()) {
+      'flammable' => l10n.ghsFlammable,
+      'irritant' => l10n.ghsIrritant,
+      'toxic' => l10n.ghsToxic,
+      'corrosive' => l10n.ghsCorrosive,
+      'environmental' || 'environment' => l10n.ghsEnvironmental,
+      'health_hazard' || 'health hazard' => l10n.ghsHealthHazard,
+      'oxidizer' => l10n.ghsOxidizer,
+      'explosive' => l10n.ghsExplosive,
+      'compressed_gas' || 'compressed gas' => l10n.ghsCompressedGas,
+      _ => code.replaceAll('_', ' ').toUpperCase(),
+    };
   }
 
   Widget _buildDivider(BuildContext context) {

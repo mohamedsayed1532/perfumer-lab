@@ -6,6 +6,7 @@ import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/formulas_repository.dart';
 import 'formula_detail_screen.dart';
@@ -160,28 +161,30 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isEdit = widget.existing != null;
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          isEdit ? l10n.editFormula : l10n.newFormula,
-          style: AppTypography.headline(context),
-        ),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: _save,
-          child: Text(
-            isEdit ? l10n.save : l10n.create,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            isEdit ? l10n.editFormula : l10n.newFormula,
+            style: AppTypography.headline(context),
+          ),
+          leading: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          trailing: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: _save,
+            child: Text(
+              isEdit ? l10n.save : l10n.create,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ),
-      ),
-      child: SafeArea(
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
@@ -201,27 +204,21 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
             _buildSectionHeader(l10n.concentrationTarget),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: _concentrationType,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  children: {
-                    'edt10': _buildSegmentLabel(
-                        '10% EdT', _concentrationType == 'edt10'),
-                    'edt15': _buildSegmentLabel(
-                        '15% EdT', _concentrationType == 'edt15'),
-                    'edp20': _buildSegmentLabel(
-                        '20% EdP', _concentrationType == 'edp20'),
-                    'extrait25': _buildSegmentLabel(
-                        '25% Ext.', _concentrationType == 'extrait25'),
-                    'custom': _buildSegmentLabel(
-                        l10n.customSegment, _concentrationType == 'custom'),
-                  },
-                  onValueChanged: _onConcentrationSegmentChanged,
-                ),
+              child: LiquidGlassSegmentedControl<String>(
+                groupValue: _concentrationType,
+                children: {
+                  'edt10': _buildSegmentLabel(
+                      '10% EdT', _concentrationType == 'edt10'),
+                  'edt15': _buildSegmentLabel(
+                      '15% EdT', _concentrationType == 'edt15'),
+                  'edp20': _buildSegmentLabel(
+                      '20% EdP', _concentrationType == 'edp20'),
+                  'extrait25': _buildSegmentLabel(
+                      '25% Ext.', _concentrationType == 'extrait25'),
+                  'custom': _buildSegmentLabel(
+                      l10n.customSegment, _concentrationType == 'custom'),
+                },
+                onValueChanged: _onConcentrationSegmentChanged,
               ),
             ),
             if (_concentrationType == 'custom') ...[
@@ -253,6 +250,7 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
             const SizedBox(height: 40),
           ],
         ),
+      ),
       ),
     );
   }
@@ -288,12 +286,8 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
   }
 
   Widget _buildCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color:
-            AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: children,

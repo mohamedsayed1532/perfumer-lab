@@ -24,7 +24,6 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
   void initState() {
     super.initState();
     _focusNode = FocusNode();
-    _focusNode.addListener(() => setState(() {}));
   }
 
   @override
@@ -37,13 +36,12 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
   Widget build(BuildContext context) {
     final catalogAsync = ref.watch(ifraCatalogProvider);
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.88,
-      decoration: BoxDecoration(
-        color: AppColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.88,
+        child: LiquidGlassBackground(
+          child: Column(
         children: [
           Center(
             child: Container(
@@ -86,64 +84,32 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: CupertinoSlidingSegmentedControl<String>(
-                        groupValue: _mode,
-                        thumbColor: AppColors.accent.resolveFrom(context),
-                        backgroundColor: AppColors
-                            .secondarySystemGroupedBackground
-                            .resolveFrom(context),
-                        children: {
-                          'standards': _buildModeTab(
-                            context,
-                            context.l10n.standardsCount(catalog.standards.length),
-                            _mode == 'standards',
-                          ),
-                          'ncs': _buildModeTab(
-                            context,
-                            context.l10n.naturalExtractsCount(catalog.ncsEntries.length),
-                            _mode == 'ncs',
-                          ),
-                        },
-                        onValueChanged: (v) {
-                          if (v != null) setState(() => _mode = v);
-                        },
-                      ),
+                    child: LiquidGlassSegmentedControl<String>(
+                      groupValue: _mode,
+                      children: {
+                        'standards': _buildModeTab(
+                          context,
+                          context.l10n.standardsCount(catalog.standards.length),
+                          _mode == 'standards',
+                        ),
+                        'ncs': _buildModeTab(
+                          context,
+                          context.l10n.naturalExtractsCount(catalog.ncsEntries.length),
+                          _mode == 'ncs',
+                        ),
+                      },
+                      onValueChanged: (v) {
+                        if (v != null) setState(() => _mode = v);
+                      },
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: CupertinoSearchTextField(
+                    child: LiquidGlassSearchField(
                       focusNode: _focusNode,
                       placeholder: _mode == 'standards'
                           ? context.l10n.searchStandardsHint(catalog.standards.length)
                           : context.l10n.searchNcsHint(catalog.ncsEntries.length),
-                      placeholderStyle: TextStyle(
-                        color: AppColors.tertiaryLabel.resolveFrom(context),
-                        fontSize: 14,
-                      ),
-                      style: TextStyle(
-                        color: AppColors.label.resolveFrom(context),
-                        fontSize: 14.5,
-                      ),
-                      itemColor: AppColors.accent.resolveFrom(context),
-                      cursorColor: AppColors.accent.resolveFrom(context),
-                      decoration: BoxDecoration(
-                        color: AppColors.secondarySystemGroupedBackground
-                            .resolveFrom(context),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: _focusNode.hasFocus
-                              ? AppColors.accent.resolveFrom(context)
-                              : AppColors.cardBorder.resolveFrom(context),
-                          width: _focusNode.hasFocus ? 1.25 : 0.75,
-                        ),
-                      ),
-                      padding:
-                          const EdgeInsetsDirectional.fromSTEB(6, 10, 6, 10),
-                      prefixInsets:
-                          const EdgeInsetsDirectional.fromSTEB(10, 10, 6, 10),
                       onChanged: (v) =>
                           setState(() => _query = v.trim().toLowerCase()),
                     ),
@@ -151,7 +117,8 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                   if (_mode == 'standards')
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 0, 20, 10),
                       child: Row(
                         children: [
                           _buildFilterChip('all', context.l10n.all),
@@ -176,6 +143,8 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
@@ -437,13 +406,12 @@ class IfraStandardDetailSheet extends StatelessWidget {
             ? AppColors.accent.resolveFrom(context)
             : AppColors.naturalGreen.resolveFrom(context));
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.86,
-      decoration: BoxDecoration(
-        color: AppColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.86,
+        child: LiquidGlassBackground(
+          child: Column(
         children: [
           Center(
             child: Container(
@@ -644,6 +612,8 @@ class IfraStandardDetailSheet extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
 
@@ -670,13 +640,12 @@ class IfraNcsDetailSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(ifraCatalogProvider).value;
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.78,
-      decoration: BoxDecoration(
-        color: AppColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.78,
+        child: LiquidGlassBackground(
+          child: Column(
         children: [
           Center(
             child: Container(
@@ -836,6 +805,8 @@ class IfraNcsDetailSheet extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

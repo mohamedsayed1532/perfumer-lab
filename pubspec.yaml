@@ -50,6 +50,13 @@ dependencies:
   cupertino_ui: any
   share_plus: ^13.3.1
   file_picker: ^13.4.0
+  liquiglass: ^1.0.0
+  syncfusion_flutter_charts: ^35.2.13
+  liquid_glass_widgets: ^1.23.0
+  liquid_glass_easy: ^5.2.0
+  cupertino_native_better: ^2.16.0
+  liquid_glass_renderer: ^1.0.0-dev.3
+  cross_file: ^0.3.5+5
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -8,6 +8,7 @@ import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/ready_oils_repository.dart';
 
@@ -150,28 +151,30 @@ class _CreateOrEditReadyOilSheetState
     final currencySymbol =
         const PricingService().currencySymbolFor(currencyCode).trim();
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          isEditing ? l10n.editReadyOil : l10n.addReadyOil,
-          style: AppTypography.headline(context),
-        ),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: _save,
-          child: Text(
-            isEditing ? l10n.done : l10n.save,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            isEditing ? l10n.editReadyOil : l10n.addReadyOil,
+            style: AppTypography.headline(context),
+          ),
+          leading: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          trailing: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: _save,
+            child: Text(
+              isEditing ? l10n.done : l10n.save,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ),
-      ),
-      child: SafeArea(
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           children: [
@@ -252,6 +255,7 @@ class _CreateOrEditReadyOilSheetState
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -271,11 +275,8 @@ class _CreateOrEditReadyOilSheetState
   }
 
   Widget _buildGroupedCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(children: children),
     );
   }

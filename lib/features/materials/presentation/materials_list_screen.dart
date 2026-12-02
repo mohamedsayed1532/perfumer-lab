@@ -27,7 +27,6 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
   void initState() {
     super.initState();
     _searchFocusNode = FocusNode();
-    _searchFocusNode.addListener(() => setState(() {}));
   }
 
   @override
@@ -68,33 +67,9 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: CupertinoSearchTextField(
+              child: LiquidGlassSearchField(
                 focusNode: _searchFocusNode,
                 placeholder: l10n.searchRawMaterials,
-                placeholderStyle: TextStyle(
-                  color: AppColors.tertiaryLabel.resolveFrom(context),
-                  fontSize: 14.5,
-                ),
-                style: TextStyle(
-                  color: AppColors.label.resolveFrom(context),
-                  fontSize: 14.5,
-                ),
-                itemColor: AppColors.accent.resolveFrom(context),
-                cursorColor: AppColors.accent.resolveFrom(context),
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: _searchFocusNode.hasFocus
-                        ? AppColors.accent.resolveFrom(context)
-                        : AppColors.cardBorder.resolveFrom(context),
-                    width: _searchFocusNode.hasFocus ? 1.25 : 0.75,
-                  ),
-                ),
-                padding: const EdgeInsetsDirectional.fromSTEB(6, 10, 6, 10),
-                prefixInsets:
-                    const EdgeInsetsDirectional.fromSTEB(10, 10, 6, 10),
                 onChanged: (val) =>
                     setState(() => _searchQuery = val.toLowerCase()),
               ),
@@ -104,25 +79,19 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: _selectedFilter,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  children: {
-                    'all': _buildSegmentLabel(l10n.all, _selectedFilter == 'all'),
-                    'top': _buildSegmentLabel(l10n.topShort, _selectedFilter == 'top'),
-                    'heart':
-                        _buildSegmentLabel(l10n.heartShort, _selectedFilter == 'heart'),
-                    'base':
-                        _buildSegmentLabel(l10n.baseShort, _selectedFilter == 'base'),
-                  },
-                  onValueChanged: (val) {
-                    if (val != null) setState(() => _selectedFilter = val);
-                  },
-                ),
+              child: LiquidGlassSegmentedControl<String>(
+                groupValue: _selectedFilter,
+                children: {
+                  'all': _buildSegmentLabel(l10n.all, _selectedFilter == 'all'),
+                  'top': _buildSegmentLabel(l10n.topShort, _selectedFilter == 'top'),
+                  'heart':
+                      _buildSegmentLabel(l10n.heartShort, _selectedFilter == 'heart'),
+                  'base':
+                      _buildSegmentLabel(l10n.baseShort, _selectedFilter == 'base'),
+                },
+                onValueChanged: (val) {
+                  if (val != null) setState(() => _selectedFilter = val);
+                },
               ),
             ),
           ),

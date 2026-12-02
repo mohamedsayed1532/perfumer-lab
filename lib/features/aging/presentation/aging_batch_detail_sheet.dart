@@ -83,10 +83,12 @@ class _AgingBatchDetailSheetState
 
     final evaluationsAsync = ref.watch(_batchEvaluationsProvider(currentBatch.id));
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
           l10n.agingBatchDetailsTitle,
           style: AppTypography.headline(context),
         ),
@@ -216,7 +218,10 @@ class _AgingBatchDetailSheetState
                 _buildInfoRow(
                   context,
                   l10n.alcoholUsedLabel,
-                  currentBatch.alcoholType!,
+                  currentBatch.alcoholType! == '96° Perfumer’s Alcohol' ||
+                          currentBatch.alcoholType! == "96° Perfumer's Alcohol"
+                      ? l10n.perfumersAlcohol96
+                      : currentBatch.alcoholType!,
                 ),
               ],
               _buildDivider(context),
@@ -325,7 +330,8 @@ class _AgingBatchDetailSheetState
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: CupertinoButton.filled(
+              child: LiquidGlassButton(
+                style: LiquidGlassButtonStyle.primary,
                 padding:
                     const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 borderRadius: BorderRadius.circular(14),
@@ -353,6 +359,7 @@ class _AgingBatchDetailSheetState
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -432,16 +439,8 @@ class _AgingBatchDetailSheetState
   }
 
   Widget _buildGroupedCard(BuildContext context, List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color:
-            AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.separator.resolveFrom(context),
-          width: 0.5,
-        ),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(children: children),
     );
   }
@@ -513,7 +512,7 @@ class _AgingBatchDetailSheetState
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '$totalFormatted ($perGramFormatted / g)',
+                  '$totalFormatted ($perGramFormatted / ${l10n.gramUnitShort})',
                   textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 15,

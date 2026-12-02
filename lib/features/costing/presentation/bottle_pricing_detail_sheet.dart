@@ -418,9 +418,11 @@ class _BottlePricingDetailSheetState
         _preservedCustomAlcCostPerLiter ?? defaults.alcoholCostPerLiter;
     final snapshotCost = liveFormula?.formula.snapshotCostPerGram;
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
         middle: Text(
           itemName,
           maxLines: 1,
@@ -535,6 +537,7 @@ class _BottlePricingDetailSheetState
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -788,51 +791,46 @@ class _BottlePricingDetailSheetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: CupertinoSlidingSegmentedControl<PricingMode>(
-              groupValue: _pricingMode,
-              thumbColor: AppColors.accent.resolveFrom(context),
-              backgroundColor: AppColors.recessedWell.resolveFrom(context),
-              children: {
-                PricingMode.multiplier: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Text(
-                    l10n.multiplierModeLabel,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: _pricingMode == PricingMode.multiplier
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      color: _pricingMode == PricingMode.multiplier
-                          ? AppColors.onAccent(context)
-                          : AppColors.label.resolveFrom(context),
-                    ),
+          LiquidGlassSegmentedControl<PricingMode>(
+            groupValue: _pricingMode,
+            children: {
+              PricingMode.multiplier: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Text(
+                  l10n.multiplierModeLabel,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: _pricingMode == PricingMode.multiplier
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: _pricingMode == PricingMode.multiplier
+                        ? AppColors.onAccent(context)
+                        : AppColors.label.resolveFrom(context),
                   ),
                 ),
-                PricingMode.marginPercent: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  child: Text(
-                    l10n.marginModeLabel,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: _pricingMode == PricingMode.marginPercent
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      color: _pricingMode == PricingMode.marginPercent
-                          ? AppColors.onAccent(context)
-                          : AppColors.label.resolveFrom(context),
-                    ),
+              ),
+              PricingMode.marginPercent: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Text(
+                  l10n.marginModeLabel,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: _pricingMode == PricingMode.marginPercent
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: _pricingMode == PricingMode.marginPercent
+                        ? AppColors.onAccent(context)
+                        : AppColors.label.resolveFrom(context),
                   ),
                 ),
-              },
-              onValueChanged: (mode) {
-                if (mode != null) {
-                  LabHaptics.selection();
-                  setState(() => _pricingMode = mode);
-                }
-              },
-            ),
+              ),
+            },
+            onValueChanged: (mode) {
+              if (mode != null) {
+                LabHaptics.selection();
+                setState(() => _pricingMode = mode);
+              }
+            },
           ),
           const SizedBox(height: 12),
           Row(

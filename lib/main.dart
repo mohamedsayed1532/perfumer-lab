@@ -1,15 +1,20 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/presentation/app_tab_scaffold.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
   runApp(
-    const ProviderScope(
-      child: PerfumeryLabApp(),
+    ProviderScope(
+      child: LiquidGlassWidgets.wrap(
+        brightnessResolver: (context) => CupertinoTheme.brightnessOf(context),
+        child: const PerfumeryLabApp(),
+      ),
     ),
   );
 }

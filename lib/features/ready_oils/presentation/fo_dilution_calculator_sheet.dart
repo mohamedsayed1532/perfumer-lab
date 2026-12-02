@@ -117,17 +117,19 @@ class _FoDilutionCalculatorSheetState
     final waterGrams = totalGrams * (waterPercent / 100.0);
     final alcoholGrams = (totalGrams - oilGrams - waterGrams).clamp(0.0, 999999.0);
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(l10n.foDilutionRecipe, style: AppTypography.headline(context)),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(l10n.foDilutionRecipe, style: AppTypography.headline(context)),
+          leading: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
         ),
-      ),
-      child: SafeArea(
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           children: [
@@ -303,6 +305,7 @@ class _FoDilutionCalculatorSheetState
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -323,9 +326,9 @@ class _FoDilutionCalculatorSheetState
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
         Expanded(
-          flex: 3,
+          flex: 4,
           child: CupertinoTextField(
               controller: controller,
               textAlign: TextAlign.end,

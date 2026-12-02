@@ -1408,4 +1408,79 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return '‎$oilGrams g huile • ‎$alcoholGrams g alc. • ‎$waterGrams g eau';
   }
+
+  @override
+  String hiddenCasReference(String count) {
+    return 'Référence CAS masquée ($count)';
+  }
+
+  @override
+  String get typeCasAutoFillHint =>
+      'Saisissez le n° CAS pour remplir limite IFRA et sécurité';
+
+  @override
+  String noEntryFoundForCas(String cas) {
+    return 'Aucune entrée trouvée pour $cas';
+  }
+
+  @override
+  String get ifraGuideMaxMatchTitle => 'Correspondance IFRA 51e et guide max';
+
+  @override
+  String get typeNameOrCasHint =>
+      'Saisissez nom ou CAS pour rechercher dans IFRA/Matériaux';
+
+  @override
+  String get applyLabel => 'Appliquer';
+
+  @override
+  String get catNatural => 'Naturel';
+
+  @override
+  String get catSynthetic => 'Synthétique';
+
+  @override
+  String get catEssentialOil => 'Huile essentielle';
+
+  @override
+  String get catAbsolute => 'Absolue';
+
+  @override
+  String get catIsolate => 'Isolat';
+
+  @override
+  String get catMix => 'Mélange';
+
+  @override
+  String get catSolvent => 'Solvant';
+
+  @override
+  String get ghsFlammable => 'INFLAMMABLE';
+
+  @override
+  String get ghsIrritant => 'IRRITANT';
+
+  @override
+  String get ghsToxic => 'TOXIQUE';
+
+  @override
+  String get ghsCorrosive => 'CORROSIF';
+
+  @override
+  String get ghsEnvironmental => 'ENVIRONNEMENT';
+
+  @override
+  String get ghsHealthHazard => 'DANGER SANTÉ';
+
+  @override
+  String get ghsOxidizer => 'COMBURANT';
+
+  @override
+  String get ghsExplosive => 'EXPLOSIF';
+
+  @override
+  String get ghsCompressedGas => 'GAZ SOUS PRESSION';
+
+  @override
+  String get gramUnitShort => 'g';
 }

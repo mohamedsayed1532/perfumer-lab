@@ -7,6 +7,7 @@ import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import '../data/aging_repository.dart';
 
 class AddEvaluationSheet extends ConsumerStatefulWidget {
@@ -68,12 +69,15 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-            l10n.evaluationDayTitle(DateTime.now().difference(widget.batch.startDate).inDays),
-            style: AppTypography.headline(context)),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+              l10n.evaluationDayTitle(
+                  DateTime.now().difference(widget.batch.startDate).inDays),
+              style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -98,25 +102,19 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: CupertinoSlidingSegmentedControl<String>(
-                groupValue: _clarity,
-                thumbColor: AppColors.accent.resolveFrom(context),
-                backgroundColor: AppColors.secondarySystemGroupedBackground
-                    .resolveFrom(context),
-                children: {
-                  'crystal_clear': _buildClarityLabel(
-                      l10n.crystalClear, _clarity == 'crystal_clear'),
-                  'slightly_hazy': _buildClarityLabel(
-                      l10n.slightHaze, _clarity == 'slightly_hazy'),
-                  'sediment':
-                      _buildClarityLabel(l10n.sediment, _clarity == 'sediment'),
-                },
-                onValueChanged: (val) {
-                  if (val != null) setState(() => _clarity = val);
-                },
-              ),
+            LiquidGlassSegmentedControl<String>(
+              groupValue: _clarity,
+              children: {
+                'crystal_clear': _buildClarityLabel(
+                    l10n.crystalClear, _clarity == 'crystal_clear'),
+                'slightly_hazy': _buildClarityLabel(
+                    l10n.slightHaze, _clarity == 'slightly_hazy'),
+                'sediment':
+                    _buildClarityLabel(l10n.sediment, _clarity == 'sediment'),
+              },
+              onValueChanged: (val) {
+                if (val != null) setState(() => _clarity = val);
+              },
             ),
             const SizedBox(height: 20),
             Text(
@@ -143,17 +141,9 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Container(
+            LiquidGlass(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.secondarySystemGroupedBackground
-                    .resolveFrom(context),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: AppColors.separator.resolveFrom(context),
-                  width: 0.5,
-                ),
-              ),
+              borderRadius: BorderRadius.circular(14),
               child: Column(
                 children: [
                   _buildRatingRow(
@@ -210,6 +200,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 

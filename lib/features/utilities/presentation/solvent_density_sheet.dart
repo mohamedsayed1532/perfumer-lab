@@ -51,13 +51,12 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
   Widget build(BuildContext context) {
     final density = _solvents[_selectedSolvent] ?? 1.0;
 
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.75,
-      decoration: BoxDecoration(
-        color: AppColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.75,
+        child: LiquidGlassBackground(
+          child: Column(
         children: [
           // Drag handle
           Center(
@@ -149,53 +148,46 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: CupertinoSlidingSegmentedControl<bool>(
-                          groupValue: _isConvertingFromVolume,
-                          thumbColor: AppColors.accent.resolveFrom(context),
-                          backgroundColor: AppColors
-                              .tertiarySystemGroupedBackground
-                              .resolveFrom(context),
-                          children: {
-                            true: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 7),
-                              child: Text(
-                                context.l10n.mlToGrams,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: _isConvertingFromVolume
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: _isConvertingFromVolume
-                                      ? AppColors.onAccent(context)
-                                      : AppColors.label.resolveFrom(context),
-                                ),
+                      LiquidGlassSegmentedControl<bool>(
+                        groupValue: _isConvertingFromVolume,
+                        children: {
+                          true: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: Text(
+                              context.l10n.mlToGrams,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: _isConvertingFromVolume
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: _isConvertingFromVolume
+                                    ? AppColors.onAccent(context)
+                                    : AppColors.label.resolveFrom(context),
                               ),
                             ),
-                            false: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 7),
-                              child: Text(
-                                context.l10n.gramsToMl,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: !_isConvertingFromVolume
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: !_isConvertingFromVolume
-                                      ? AppColors.onAccent(context)
-                                      : AppColors.label.resolveFrom(context),
-                                ),
+                          ),
+                          false: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: Text(
+                              context.l10n.gramsToMl,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: !_isConvertingFromVolume
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: !_isConvertingFromVolume
+                                    ? AppColors.onAccent(context)
+                                    : AppColors.label.resolveFrom(context),
                               ),
                             ),
-                          },
-                          onValueChanged: (val) {
-                            if (val != null) {
-                              setState(() => _isConvertingFromVolume = val);
-                              _recalculate();
-                            }
-                          },
-                        ),
+                          ),
+                        },
+                        onValueChanged: (val) {
+                          if (val != null) {
+                            setState(() => _isConvertingFromVolume = val);
+                            _recalculate();
+                          }
+                        },
                       ),
                       const SizedBox(height: 14),
                       Text(
@@ -262,10 +254,13 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 36),
               ],
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

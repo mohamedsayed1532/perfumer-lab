@@ -361,23 +361,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   if (items.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: CupertinoSlidingSegmentedControl<String>(
-                          groupValue: _viewMode,
-                          thumbColor: AppColors.accent.resolveFrom(context),
-                          backgroundColor: AppColors
-                              .secondarySystemGroupedBackground
-                              .resolveFrom(context),
-                          children: {
-                            'ppt': _buildModeTab(l10n.partsPer1000, _viewMode == 'ppt'),
-                            'grams': _buildModeTab(l10n.weight100g, _viewMode == 'grams'),
-                            'active': _buildModeTab(l10n.pureActive, _viewMode == 'active'),
-                          },
-                          onValueChanged: (v) {
-                            if (v != null) setState(() => _viewMode = v);
-                          },
-                        ),
+                      child: LiquidGlassSegmentedControl<String>(
+                        groupValue: _viewMode,
+                        children: {
+                          'ppt': _buildModeTab(l10n.partsPer1000, _viewMode == 'ppt'),
+                          'grams': _buildModeTab(l10n.weight100g, _viewMode == 'grams'),
+                          'active': _buildModeTab(l10n.pureActive, _viewMode == 'active'),
+                        },
+                        onValueChanged: (v) {
+                          if (v != null) setState(() => _viewMode = v);
+                        },
                       ),
                     ),
 
@@ -454,12 +447,11 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                       ),
                       child: Row(
                         children: [
-                          CupertinoButton(
+                          LiquidGlassButton(
+                            style: LiquidGlassButtonStyle.secondary,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 12),
-                            color: AppColors.tertiarySystemGroupedBackground
-                                .resolveFrom(context),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                             onPressed: () =>
                                 _showAddIngredientSheet(context, formula.id),
                             child: Row(
@@ -482,9 +474,10 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: CupertinoButton.filled(
+                            child: LiquidGlassButton(
+                              style: LiquidGlassButtonStyle.primary,
                               padding: const EdgeInsets.symmetric(vertical: 12),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               onPressed: () {
                                 Navigator.push(
                                   context,
@@ -504,12 +497,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                     color: AppColors.onAccent(context),
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    l10n.scaleAndCompound,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.onAccent(context),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.scaleAndCompound,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.onAccent(context),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -790,7 +787,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${context.l10n.dilutionShort(item.specifiedDilutionPercent.toStringAsFixed(0))}${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • ${mat.casNumber}' : ''}',
+                    '${context.l10n.dilutionShort(item.specifiedDilutionPercent.toStringAsFixed(0))}${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • \u200E${mat.casNumber}\u200E' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -826,7 +823,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                         skinExposure.toStringAsFixed(2),
                                         effectiveMaxPercent!.toStringAsFixed(2),
                                       )),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,

@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/aging_repository.dart';
 
@@ -131,10 +132,12 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(l10n.editAgingBatch, style: AppTypography.headline(context)),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(l10n.editAgingBatch, style: AppTypography.headline(context)),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -165,23 +168,17 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
             _buildSectionHeader(l10n.agingStageSection),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: _stage,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  children: {
-                    'maturation': _buildSegmentLabel(
-                        l10n.maturationOilStage, _stage == 'maturation'),
-                    'maceration': _buildSegmentLabel(
-                        l10n.macerationPerfumeStage, _stage == 'maceration'),
-                  },
-                  onValueChanged: (val) {
-                    if (val != null) setState(() => _stage = val);
-                  },
-                ),
+              child: LiquidGlassSegmentedControl<String>(
+                groupValue: _stage,
+                children: {
+                  'maturation': _buildSegmentLabel(
+                      l10n.maturationOilStage, _stage == 'maturation'),
+                  'maceration': _buildSegmentLabel(
+                      l10n.macerationPerfumeStage, _stage == 'maceration'),
+                },
+                onValueChanged: (val) {
+                  if (val != null) setState(() => _stage = val);
+                },
               ),
             ),
             const SizedBox(height: 12),
@@ -249,6 +246,7 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -283,11 +281,8 @@ class _EditAgingBatchSheetState extends ConsumerState<EditAgingBatchSheet> {
   }
 
   Widget _buildGroupedCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(16),
       child: Column(children: children),
     );
   }

@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 
 class PricingSettingsSheet extends ConsumerStatefulWidget {
@@ -162,9 +163,11 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
     const pricing = PricingService();
     final activeSymbol = pricing.currencySymbolFor(_currencyCode).trim();
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
         middle: Text(
           l10n.pricingDefaultsTitle,
           style: AppTypography.headline(context),
@@ -312,32 +315,26 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: CupertinoSlidingSegmentedControl<PricingMode>(
-                        groupValue: _pricingMode,
-                        thumbColor: AppColors.accent.resolveFrom(context),
-                        backgroundColor:
-                            AppColors.recessedWell.resolveFrom(context),
-                        children: {
-                          PricingMode.multiplier: _segmentLabel(
-                            context,
-                            l10n.multiplierModeLabel,
-                            _pricingMode == PricingMode.multiplier,
-                          ),
-                          PricingMode.marginPercent: _segmentLabel(
-                            context,
-                            l10n.marginModeLabel,
-                            _pricingMode == PricingMode.marginPercent,
-                          ),
-                        },
-                        onValueChanged: (mode) {
-                          if (mode != null) {
-                            LabHaptics.selection();
-                            setState(() => _pricingMode = mode);
-                          }
-                        },
-                      ),
+                    LiquidGlassSegmentedControl<PricingMode>(
+                      groupValue: _pricingMode,
+                      children: {
+                        PricingMode.multiplier: _segmentLabel(
+                          context,
+                          l10n.multiplierModeLabel,
+                          _pricingMode == PricingMode.multiplier,
+                        ),
+                        PricingMode.marginPercent: _segmentLabel(
+                          context,
+                          l10n.marginModeLabel,
+                          _pricingMode == PricingMode.marginPercent,
+                        ),
+                      },
+                      onValueChanged: (mode) {
+                        if (mode != null) {
+                          LabHaptics.selection();
+                          setState(() => _pricingMode = mode);
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -361,6 +358,7 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
           ],
         ),
       ),
+    ),
     );
   }
 

@@ -123,13 +123,15 @@ class _OdorCategoriesManagerSheetState
         families.fold<int>(0, (sum, f) => sum + f.odorProfiles.length);
     final latestName = families.isNotEmpty ? families.last.name : '—';
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          l10n.odorManagerTitle,
-          style: AppTypography.headline(context),
-        ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            l10n.odorManagerTitle,
+            style: AppTypography.headline(context),
+          ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -162,70 +164,92 @@ class _OdorCategoriesManagerSheetState
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
-          children: [
-            // 2x2 Summary KPI Cards matching screenshot layout
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: l10n.totalCategoriesStat,
-                    value: '${families.length}',
-                    icon: CupertinoIcons.tag_fill,
-                    color: CupertinoColors.systemPink,
-                  ),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    // 2x2 Summary KPI Cards matching screenshot layout
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            label: l10n.totalCategoriesStat,
+                            value: '${families.length}',
+                            icon: CupertinoIcons.tag_fill,
+                            color: CupertinoColors.systemPink,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            label: l10n.totalProfilesStat,
+                            value: '$totalSubProfiles',
+                            icon: CupertinoIcons.square_stack_3d_up_fill,
+                            color: CupertinoColors.systemIndigo,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            label: l10n.linkedMaterialsStat,
+                            value: '${usage.linkedMaterialsCount}',
+                            icon: CupertinoIcons.lab_flask_solid,
+                            color: AppColors.naturalGreen.resolveFrom(context),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildStatCard(
+                            context,
+                            label: l10n.latestCategoryStat,
+                            value: latestName,
+                            icon: CupertinoIcons.sparkles,
+                            color: AppColors.accent.resolveFrom(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: l10n.totalProfilesStat,
-                    value: '$totalSubProfiles',
-                    icon: CupertinoIcons.square_stack_3d_up_fill,
-                    color: CupertinoColors.systemIndigo,
-                  ),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: l10n.linkedMaterialsStat,
-                    value: '${usage.linkedMaterialsCount}',
-                    icon: CupertinoIcons.lab_flask_solid,
-                    color: AppColors.naturalGreen.resolveFrom(context),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: l10n.latestCategoryStat,
-                    value: latestName,
-                    icon: CupertinoIcons.sparkles,
-                    color: AppColors.accent.resolveFrom(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
             if (families.isEmpty)
-              _buildEmptyState(context)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(child: _buildEmptyState(context)),
+              )
             else
-              ...families.map((fam) => _buildFamilyRowCard(
-                    context,
-                    fam: fam,
-                    usageCount:
-                        usage.usageByFamily[fam.name.toLowerCase()] ?? 0,
-                  )),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: families.length,
+                  itemBuilder: (context, index) {
+                    final fam = families[index];
+                    return _buildFamilyRowCard(
+                      context,
+                      fam: fam,
+                      usageCount:
+                          usage.usageByFamily[fam.name.toLowerCase()] ?? 0,
+                    );
+                  },
+                ),
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: 36)),
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -463,13 +487,24 @@ class _OdorCategoriesManagerSheetState
             ),
             if (fam.description.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(
-                fam.description,
-                maxLines: isExpanded ? 4 : 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.secondaryLabel.resolveFrom(context),
+              SizedBox(
+                width: double.infinity,
+                child: Text(
+                  fam.description,
+                  maxLines: isExpanded ? 4 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  textDirection: RegExp(r'[\u0600-\u06FF]')
+                          .hasMatch(fam.description)
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  textAlign: RegExp(r'[\u0600-\u06FF]')
+                          .hasMatch(fam.description)
+                      ? TextAlign.start
+                      : TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.secondaryLabel.resolveFrom(context),
+                  ),
                 ),
               ),
             ],
@@ -720,13 +755,15 @@ class _ImportOdorCategoriesSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          l10n.uploadOdorDataTitle,
-          style: AppTypography.headline(context),
-        ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            l10n.uploadOdorDataTitle,
+            style: AppTypography.headline(context),
+          ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -792,11 +829,8 @@ class _ImportOdorCategoriesSheetState
             Center(
               child: SizedBox(
                 width: 240,
-                child: CupertinoSlidingSegmentedControl<String>(
+                child: LiquidGlassSegmentedControl<String>(
                   groupValue: _presetLang,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
                   children: {
                     'en': Padding(
                       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -936,6 +970,7 @@ class _ImportOdorCategoriesSheetState
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -1124,13 +1159,15 @@ class _OdorProfileEditorModalState
     final canToggleType =
         !isEditing && widget.existingFamilies.isNotEmpty;
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          isEditing ? l10n.editOdorProfileTitle : l10n.addCustomOdorTitle,
-          style: AppTypography.headline(context),
-        ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            isEditing ? l10n.editOdorProfileTitle : l10n.addCustomOdorTitle,
+            style: AppTypography.headline(context),
+          ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -1147,7 +1184,12 @@ class _OdorProfileEditorModalState
       ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            MediaQuery.viewInsetsOf(context).bottom + 36,
+          ),
           children: [
             LiquidGlass(
               padding: const EdgeInsets.all(14),
@@ -1244,59 +1286,53 @@ class _OdorProfileEditorModalState
                 ),
               ),
               const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<bool>(
-                  groupValue: _isSecondary,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  children: {
-                    false: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        l10n.primaryOdorFamily,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight:
-                              !_isSecondary ? FontWeight.w600 : FontWeight.w500,
-                          color: !_isSecondary
-                              ? AppColors.onAccent(context)
-                              : AppColors.label.resolveFrom(context),
-                        ),
+              LiquidGlassSegmentedControl<bool>(
+                groupValue: _isSecondary,
+                children: {
+                  false: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      l10n.primaryOdorFamily,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            !_isSecondary ? FontWeight.w600 : FontWeight.w500,
+                        color: !_isSecondary
+                            ? AppColors.onAccent(context)
+                            : AppColors.label.resolveFrom(context),
                       ),
                     ),
-                    true: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        l10n.secondarySubProfile,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight:
-                              _isSecondary ? FontWeight.w600 : FontWeight.w500,
-                          color: _isSecondary
-                              ? AppColors.onAccent(context)
-                              : AppColors.label.resolveFrom(context),
-                        ),
+                  ),
+                  true: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      l10n.secondarySubProfile,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight:
+                            _isSecondary ? FontWeight.w600 : FontWeight.w500,
+                        color: _isSecondary
+                            ? AppColors.onAccent(context)
+                            : AppColors.label.resolveFrom(context),
                       ),
                     ),
-                  },
-                  onValueChanged: (val) {
-                    if (val != null) {
-                      setState(() {
-                        _isSecondary = val;
-                        if (val) {
-                          _selectedColorHex = widget
-                              .existingFamilies[_selectedParentIndex].colorHex;
-                        }
-                      });
-                    }
-                  },
-                ),
+                  ),
+                },
+                onValueChanged: (val) {
+                  if (val != null) {
+                    setState(() {
+                      _isSecondary = val;
+                      if (val) {
+                        _selectedColorHex = widget
+                            .existingFamilies[_selectedParentIndex].colorHex;
+                      }
+                    });
+                  }
+                },
               ),
               if (_isSecondary) ...[
                 const SizedBox(height: 14),
@@ -1366,6 +1402,7 @@ class _OdorProfileEditorModalState
           ],
         ),
       ),
+    ),
     );
   }
 }

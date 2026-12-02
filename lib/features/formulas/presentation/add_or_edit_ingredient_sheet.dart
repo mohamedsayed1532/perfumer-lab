@@ -7,6 +7,7 @@ import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 import '../data/formulas_repository.dart';
 
@@ -175,21 +176,25 @@ class _AddOrEditIngredientSheetState
     return materialsAsync.when(
       data: (materials) {
         if (materials.isEmpty) {
-          return CupertinoPageScaffold(
-            navigationBar: CupertinoNavigationBar(
-              middle: Text(l10n.addIngredientTitle),
-              leading: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.cancel),
+          return LiquidGlassBackground(
+            child: CupertinoPageScaffold(
+              backgroundColor: CupertinoColors.transparent,
+              navigationBar: CupertinoNavigationBar(
+                backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+                middle: Text(l10n.addIngredientTitle),
+                leading: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.cancel),
+                ),
               ),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.noMaterialsInCatalog,
-                  textAlign: TextAlign.center,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.noMaterialsInCatalog,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -200,10 +205,11 @@ class _AddOrEditIngredientSheetState
           _selectedMaterialId = materials.first.id;
         }
 
-        return CupertinoPageScaffold(
-          backgroundColor:
-              AppColors.systemGroupedBackground.resolveFrom(context),
-          navigationBar: CupertinoNavigationBar(
+        return LiquidGlassBackground(
+          child: CupertinoPageScaffold(
+            backgroundColor: CupertinoColors.transparent,
+            navigationBar: CupertinoNavigationBar(
+              backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
             middle: Text(
               isEditing ? l10n.editIngredientTitle : l10n.addIngredientTitle,
               style: AppTypography.headline(context),
@@ -229,13 +235,9 @@ class _AddOrEditIngredientSheetState
               children: [
                 _buildSectionHeader(l10n.rawMaterialSection),
                 if (isEditing) ...[
-                  Container(
+                  LiquidGlass(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.secondarySystemGroupedBackground
-                          .resolveFrom(context),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    borderRadius: BorderRadius.circular(14),
                     child: Text(
                       widget.existing!.material.name,
                       style: const TextStyle(
@@ -245,12 +247,9 @@ class _AddOrEditIngredientSheetState
                     ),
                   ),
                 ] else ...[
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.secondarySystemGroupedBackground
-                          .resolveFrom(context),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                  LiquidGlass(
+                    padding: EdgeInsets.zero,
+                    borderRadius: BorderRadius.circular(14),
                     child: SizedBox(
                       height: 140,
                       child: CupertinoPicker(
@@ -287,21 +286,15 @@ class _AddOrEditIngredientSheetState
                 ],
                 const SizedBox(height: 24),
                 _buildSectionHeader(l10n.concentrationUnit),
-                SizedBox(
-                  width: double.infinity,
-                  child: CupertinoSlidingSegmentedControl<String>(
-                    groupValue: _unitMode,
-                    thumbColor: AppColors.accent.resolveFrom(context),
-                    backgroundColor: AppColors.secondarySystemGroupedBackground
-                        .resolveFrom(context),
-                    children: {
-                      'ppt': _buildSegmentLabel(
-                          l10n.partsPer1000, _unitMode == 'ppt'),
-                      'percent': _buildSegmentLabel(
-                          '%', _unitMode == 'percent'),
-                    },
-                    onValueChanged: _onUnitModeChanged,
-                  ),
+                LiquidGlassSegmentedControl<String>(
+                  groupValue: _unitMode,
+                  children: {
+                    'ppt': _buildSegmentLabel(
+                        l10n.partsPer1000, _unitMode == 'ppt'),
+                    'percent': _buildSegmentLabel(
+                        '%', _unitMode == 'percent'),
+                  },
+                  onValueChanged: _onUnitModeChanged,
                 ),
                 const SizedBox(height: 14),
                 _buildGroupedCard([
@@ -379,6 +372,7 @@ class _AddOrEditIngredientSheetState
               ],
             ),
           ),
+        ),
         );
       },
       loading: () => const CupertinoPageScaffold(
@@ -421,12 +415,9 @@ class _AddOrEditIngredientSheetState
   }
 
   Widget _buildGroupedCard(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color:
-            AppColors.secondarySystemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return LiquidGlass(
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(14),
       child: Column(children: children),
     );
   }

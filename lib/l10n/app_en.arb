@@ -811,5 +811,42 @@
         "type": "String"
       }
     }
-  }
+  },
+  "hiddenCasReference": "Hidden CAS Reference ({count})",
+  "@hiddenCasReference": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "typeCasAutoFillHint": "Type CAS number to auto-fill Ideal Max & Safety",
+  "noEntryFoundForCas": "No entry found for {cas}",
+  "@noEntryFoundForCas": {
+    "placeholders": {
+      "cas": {
+        "type": "String"
+      }
+    }
+  },
+  "ifraGuideMaxMatchTitle": "IFRA 51st & Guide Max Match",
+  "typeNameOrCasHint": "Type name or CAS to auto-match IFRA & Materials DB",
+  "applyLabel": "Apply",
+  "catNatural": "Natural",
+  "catSynthetic": "Synthetic",
+  "catEssentialOil": "Essential Oil",
+  "catAbsolute": "Absolute",
+  "catIsolate": "Isolate",
+  "catMix": "Mix",
+  "catSolvent": "Solvent",
+  "ghsFlammable": "FLAMMABLE",
+  "ghsIrritant": "IRRITANT",
+  "ghsToxic": "TOXIC",
+  "ghsCorrosive": "CORROSIVE",
+  "ghsEnvironmental": "ENVIRONMENTAL",
+  "ghsHealthHazard": "HEALTH HAZARD",
+  "ghsOxidizer": "OXIDIZER",
+  "ghsExplosive": "EXPLOSIVE",
+  "ghsCompressedGas": "COMPRESSED GAS",
+  "gramUnitShort": "g"
 }

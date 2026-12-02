@@ -55,13 +55,12 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.75,
-      decoration: BoxDecoration(
-        color: AppColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.75,
+        child: LiquidGlassBackground(
+          child: Column(
         children: [
           // Drag handle
           Center(
@@ -170,6 +169,8 @@ class _AlcoholGaugingSheetState extends State<AlcoholGaugingSheet> {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

@@ -1412,4 +1412,79 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '‎$oilGrams g oil • ‎$alcoholGrams g alc • ‎$waterGrams g water';
   }
+
+  @override
+  String hiddenCasReference(String count) {
+    return 'Hidden CAS Reference ($count)';
+  }
+
+  @override
+  String get typeCasAutoFillHint =>
+      'Type CAS number to auto-fill Ideal Max & Safety';
+
+  @override
+  String noEntryFoundForCas(String cas) {
+    return 'No entry found for $cas';
+  }
+
+  @override
+  String get ifraGuideMaxMatchTitle => 'IFRA 51st & Guide Max Match';
+
+  @override
+  String get typeNameOrCasHint =>
+      'Type name or CAS to auto-match IFRA & Materials DB';
+
+  @override
+  String get applyLabel => 'Apply';
+
+  @override
+  String get catNatural => 'Natural';
+
+  @override
+  String get catSynthetic => 'Synthetic';
+
+  @override
+  String get catEssentialOil => 'Essential Oil';
+
+  @override
+  String get catAbsolute => 'Absolute';
+
+  @override
+  String get catIsolate => 'Isolate';
+
+  @override
+  String get catMix => 'Mix';
+
+  @override
+  String get catSolvent => 'Solvent';
+
+  @override
+  String get ghsFlammable => 'FLAMMABLE';
+
+  @override
+  String get ghsIrritant => 'IRRITANT';
+
+  @override
+  String get ghsToxic => 'TOXIC';
+
+  @override
+  String get ghsCorrosive => 'CORROSIVE';
+
+  @override
+  String get ghsEnvironmental => 'ENVIRONMENTAL';
+
+  @override
+  String get ghsHealthHazard => 'HEALTH HAZARD';
+
+  @override
+  String get ghsOxidizer => 'OXIDIZER';
+
+  @override
+  String get ghsExplosive => 'EXPLOSIVE';
+
+  @override
+  String get ghsCompressedGas => 'COMPRESSED GAS';
+
+  @override
+  String get gramUnitShort => 'g';
 }

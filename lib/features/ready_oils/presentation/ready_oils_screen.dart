@@ -141,13 +141,11 @@ class ReadyOilsScreen extends ConsumerWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    CupertinoButton(
+                                    LiquidGlassButton(
+                                      style: LiquidGlassButtonStyle.secondary,
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 6),
-                                      color: AppColors
-                                          .secondarySystemGroupedBackground
-                                          .resolveFrom(context),
-                                      borderRadius: BorderRadius.circular(8),
+                                          horizontal: 12, vertical: 8),
+                                      borderRadius: BorderRadius.circular(12),
                                       onPressed: () =>
                                           _openSheet(context, existing: oil),
                                       child: Row(
@@ -163,7 +161,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                           Text(
                                             l10n.edit,
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: 12.5,
                                               fontWeight: FontWeight.w600,
                                               color: AppColors.accent
                                                   .resolveFrom(context),
@@ -172,38 +170,45 @@ class ReadyOilsScreen extends ConsumerWidget {
                                         ],
                                       ),
                                     ),
-                                    CupertinoButton(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 14, vertical: 8),
-                                      color:
-                                          AppColors.accent.resolveFrom(context),
-                                      borderRadius: BorderRadius.circular(10),
-                                      onPressed: () {
-                                        showCupertinoModalPopup(
-                                          context: context,
-                                          builder: (ctx) =>
-                                              FoDilutionCalculatorSheet(
-                                                  selectedOil: oil),
-                                        );
-                                      },
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            CupertinoIcons.flame_fill,
-                                            size: 14,
-                                            color: AppColors.onAccent(context),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            l10n.diluteAndBottle,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: LiquidGlassButton(
+                                        style: LiquidGlassButtonStyle.primary,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 8),
+                                        borderRadius: BorderRadius.circular(12),
+                                        onPressed: () {
+                                          showCupertinoModalPopup(
+                                            context: context,
+                                            builder: (ctx) =>
+                                                FoDilutionCalculatorSheet(
+                                                    selectedOil: oil),
+                                          );
+                                        },
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.flame_fill,
+                                              size: 14,
                                               color: AppColors.onAccent(context),
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                l10n.diluteAndBottle,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.onAccent(
+                                                      context),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],

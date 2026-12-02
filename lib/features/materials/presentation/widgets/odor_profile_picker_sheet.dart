@@ -137,13 +137,15 @@ class _OdorProfilePickerSheetState
           );
     }).toList();
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.systemGroupedBackground.resolveFrom(context),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          l10n.odorProfilesSection,
-          style: AppTypography.headline(context),
-        ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            l10n.odorProfilesSection,
+            style: AppTypography.headline(context),
+          ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
@@ -167,26 +169,9 @@ class _OdorProfilePickerSheetState
               child: Row(
                 children: [
                   Expanded(
-                    child: CupertinoSearchTextField(
+                    child: LiquidGlassSearchField(
                       controller: _searchController,
                       placeholder: l10n.searchOdorsShort,
-                      style: TextStyle(
-                        color: AppColors.label.resolveFrom(context),
-                        fontSize: 14,
-                      ),
-                      placeholderStyle: TextStyle(
-                        color: AppColors.tertiaryLabel.resolveFrom(context),
-                        fontSize: 13.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.secondarySystemGroupedBackground
-                            .resolveFrom(context),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.cardBorder.resolveFrom(context),
-                          width: 0.5,
-                        ),
-                      ),
                       onChanged: (v) =>
                           setState(() => _query = v.trim().toLowerCase()),
                     ),
@@ -556,6 +541,7 @@ class _OdorProfilePickerSheetState
           ],
         ),
       ),
+    ),
     );
   }
 }

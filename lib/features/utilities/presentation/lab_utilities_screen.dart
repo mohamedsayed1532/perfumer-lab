@@ -84,38 +84,31 @@ class LabUtilitiesScreen extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: CupertinoSlidingSegmentedControl<
-                                AppThemeMode>(
-                              groupValue: prefs.themeMode,
-                              thumbColor: AppColors.accent.resolveFrom(context),
-                              backgroundColor: AppColors.recessedWell
-                                  .resolveFrom(context),
-                              children: {
-                                AppThemeMode.system: _buildThemeLabel(
-                                  context,
-                                  l10n.themeSystem,
-                                  prefs.themeMode == AppThemeMode.system,
-                                ),
-                                AppThemeMode.light: _buildThemeLabel(
-                                  context,
-                                  l10n.themeLight,
-                                  prefs.themeMode == AppThemeMode.light,
-                                ),
-                                AppThemeMode.dark: _buildThemeLabel(
-                                  context,
-                                  l10n.themeDark,
-                                  prefs.themeMode == AppThemeMode.dark,
-                                ),
-                              },
-                              onValueChanged: (mode) {
-                                if (mode != null) {
-                                  LabHaptics.selection();
-                                  prefsNotifier.setThemeMode(mode);
-                                }
-                              },
-                            ),
+                          LiquidGlassSegmentedControl<AppThemeMode>(
+                            groupValue: prefs.themeMode,
+                            children: {
+                              AppThemeMode.system: _buildThemeLabel(
+                                context,
+                                l10n.themeSystem,
+                                prefs.themeMode == AppThemeMode.system,
+                              ),
+                              AppThemeMode.light: _buildThemeLabel(
+                                context,
+                                l10n.themeLight,
+                                prefs.themeMode == AppThemeMode.light,
+                              ),
+                              AppThemeMode.dark: _buildThemeLabel(
+                                context,
+                                l10n.themeDark,
+                                prefs.themeMode == AppThemeMode.dark,
+                              ),
+                            },
+                            onValueChanged: (mode) {
+                              if (mode != null) {
+                                LabHaptics.selection();
+                                prefsNotifier.setThemeMode(mode);
+                              }
+                            },
                           ),
                         ],
                       ),

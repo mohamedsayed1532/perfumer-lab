@@ -110,14 +110,14 @@ class AppColors {
   // Translucent chrome & card borders
   static const CupertinoDynamicColor liquidGlassBg =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xE6FFFFFF),
-    darkColor: Color(0xE60F141A),
+    color: Color(0x8CEBF3FA),
+    darkColor: Color(0x7809101C),
   );
 
   static const CupertinoDynamicColor liquidGlassBorder =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0x330F141A),
-    darkColor: Color(0xFF3E484F),
+    color: Color(0x55FFFFFF),
+    darkColor: Color(0x38FFFFFF),
   );
 
   static const CupertinoDynamicColor cardBorder =

@@ -38,24 +38,18 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: _selectedStage,
-                  thumbColor: AppColors.accent.resolveFrom(context),
-                  backgroundColor: AppColors.secondarySystemGroupedBackground
-                      .resolveFrom(context),
-                  children: {
-                    'all': _buildSegmentLabel(l10n.all, _selectedStage == 'all'),
-                    'maturation': _buildSegmentLabel(
-                        l10n.maturation, _selectedStage == 'maturation'),
-                    'maceration': _buildSegmentLabel(
-                        l10n.maceration, _selectedStage == 'maceration'),
-                  },
-                  onValueChanged: (val) {
-                    if (val != null) setState(() => _selectedStage = val);
-                  },
-                ),
+              child: LiquidGlassSegmentedControl<String>(
+                groupValue: _selectedStage,
+                children: {
+                  'all': _buildSegmentLabel(l10n.all, _selectedStage == 'all'),
+                  'maturation': _buildSegmentLabel(
+                      l10n.maturation, _selectedStage == 'maturation'),
+                  'maceration': _buildSegmentLabel(
+                      l10n.maceration, _selectedStage == 'maceration'),
+                },
+                onValueChanged: (val) {
+                  if (val != null) setState(() => _selectedStage = val);
+                },
               ),
             ),
           ),
