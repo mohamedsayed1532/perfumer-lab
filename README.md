@@ -5,14 +5,27 @@
 <h1 align="center">Perfumer Lab</h1>
 
 <p align="center">
-  An offline-first mobile workspace for artisanal perfumers and fragrance formulators built with Flutter, Drift (SQLite), and Riverpod.
+  An offline-first mobile workspace for artisanal perfumers and fragrance formulators built with Flutter, Drift (SQLite), Riverpod, and a native <strong>Liquid Glass UI</strong>.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest">Download Android Beta (APK)</a> •
+  <a href="../../releases/latest"><strong>Download Android V1.0.2 (APK)</strong></a> •
   <a href="../../issues/new?template=bug_report.md">Report a Bug</a> •
   <a href="../../issues/new?template=feedback.md">Share Feedback</a>
 </p>
+
+<p align="center">
+  <sub>Liquid Glass UI • 60fps Smooth Scrolling • Light &amp; Dark Modes • English, العربية (RTL), Français, Italiano</sub>
+</p>
+
+---
+
+## What's New in V1.0.2
+
+- **Liquid Glass UI Overhaul**: Frosted translucent surfaces, specular borders, unified Liquid Glass search capsules, segmented controls, action pills, and floating `GlassTabBar` across all 6 tabs and modal sheets.
+- **Smooth 60fps Scrolling**: Eliminated per-card live shader overhead in scrollable lists, isolated ambient background layers, and converted long taxonomy lists to lazy builders.
+- **Full Localization & RTL Polish**: Complete Arabic (RTL), English, French, and Italian translations, proper bidirectional CAS/IUPAC/formula-title handling, and clean GHS safety badges.
+- **Costing & Pricing Engine**: Live inventory valuation charts, per-formula/ready-oil COGS & bottle pricing overrides, and multiplier/margin modes.
 
 ---
 
@@ -30,7 +43,7 @@ Formulate in parts-per-thousand (PPT), inspect live Top / Heart / Base olfactory
 ---
 
 ### 2. Raw Materials Organ & Hidden 7,406-CAS Auto-Lookup
-Track dilutions, solvents, density, stock mass, cost per gram, and olfactory notes. When adding a material, typing a **CAS number** automatically queries an offline **7,406-CAS** reference database (+1,303 alternate CAS numbers) to suggest `Ideal Max %` and **GHS Safety Classifications** (`Flammable`, `Irritant`, `Health Hazard`, `Environmental`, `Corrosive`, `Acute Toxic`) — without cluttering your personal inventory list.
+Track dilutions, solvents, density, stock mass, cost per gram, and custom odor profiles. When adding a material, typing a **CAS number** automatically queries an offline **7,406-CAS** reference database (+1,303 alternate CAS numbers) to suggest `Ideal Max %` and **GHS Safety Classifications** (`Flammable`, `Irritant`, `Health Hazard`, `Environmental`, `Corrosive`, `Acute Toxic`) — without cluttering your personal inventory list.
 
 <p align="center">
   <img src="docs/images/materials_list.png" width="260" alt="Raw Materials Organ" />
@@ -57,7 +70,12 @@ Calculate final dilution ratios, concentrate weights, alcohol/carrier volumes, a
 
 ---
 
-### 5. Aging & Maceration Tracker
+### 5. Costing & Bottle Pricing
+Track total lab inventory value (Raw Materials vs. Ready Oils), configure default solvent costs and currencies (`USD`, `EUR`, `GBP`, `EGP`, etc.), and calculate per-bottle retail pricing with multiplier or margin targets.
+
+---
+
+### 6. Aging & Maceration Tracker
 Log compounding batches and record olfactive evaluations over time as your blends mature.
 
 <p align="center">
@@ -66,8 +84,8 @@ Log compounding batches and record olfactive evaluations over time as your blend
 
 ---
 
-### 6. Lab Utilities & Backups
-Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st browser, and JSON/CSV database backup export.
+### 7. Lab Utilities, Odor Taxonomy & Backups
+Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st browser, customizable Odor Categories manager (with bundled Givaudan / PerfumersWorld / ScenTree presets), and JSON/CSV database backup export.
 
 <p align="center">
   <img src="docs/images/lab_utilities.png" width="260" alt="Lab Utilities" />
@@ -77,7 +95,7 @@ Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st br
 
 ## Try the Beta (Android)
 
-1. Download the latest `app-release.apk` from the **[Releases](../../releases/latest)** page.
+1. Download the latest `app-release.apk` (`V1.0.2`) from the **[Releases](../../releases/latest)** page.
 2. Open the APK on your Android device (if **Google Play Protect** asks to scan the app because it is installed outside the Play Store, tap **Scan app** to complete installation).
 3. Please share your experience or report bugs via **[GitHub Issues](../../issues/new/choose)**!
 
