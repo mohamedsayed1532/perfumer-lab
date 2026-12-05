@@ -4,6 +4,7 @@ import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/features/aging/presentation/maceration_helper_screen.dart';
 import '../data/formulas_repository.dart';
 
 class CompoundingSummarySheet extends StatelessWidget {
@@ -274,6 +275,35 @@ class CompoundingSummarySheet extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: CupertinoButton(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    color: AppColors.recessedWell.resolveFrom(context),
+                    borderRadius: BorderRadius.circular(14),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => MacerationHelperScreen(
+                            initialOilGrams: result.totalWeighedGrams,
+                            initialConcentrationPercent:
+                                formulaData.formula.targetConcentrationPercent,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Calculate Alcohol & Water for Maceration (g)',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.accent.resolveFrom(context),
+                      ),
+                    ),
                   ),
                 ),
               ],

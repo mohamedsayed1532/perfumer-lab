@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
+import 'package:perfumery_lab/core/utils/fuzzy_search.dart';
 
 class IfraReferenceSheet extends ConsumerStatefulWidget {
   const IfraReferenceSheet({super.key});
@@ -36,51 +37,22 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
   Widget build(BuildContext context) {
     final catalogAsync = ref.watch(ifraCatalogProvider);
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.88,
-        child: LiquidGlassBackground(
-          child: Column(
-        children: [
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 8),
-              width: 36,
-              height: 4.5,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryLabel
-                    .resolveFrom(context)
-                    .withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2.5),
-              ),
-            ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            context.l10n.ifraLibraryTitle,
+            style: AppTypography.headline(context),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(context.l10n.ifraLibraryTitle,
-                    style: AppTypography.headline(context)),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(context.l10n.done,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
-          ),
-          catalogAsync.when(
-            loading: () => const Expanded(
-              child: Center(child: CupertinoActivityIndicator()),
-            ),
-            error: (err, _) => Expanded(
-              child: Center(child: Text(context.l10n.errorPrefix('$err'))),
-            ),
-            data: (catalog) => Expanded(
-              child: Column(
+        ),
+        child: SafeArea(
+          child: catalogAsync.when(
+            loading: () => const Center(child: CupertinoActivityIndicator()),
+            error: (err, _) =>
+                Center(child: Text(context.l10n.errorPrefix('$err'))),
+            data: (catalog) => Column(
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -140,10 +112,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
                   ),
                 ],
               ),
-            ),
           ),
-        ],
-      ),
         ),
       ),
     );
@@ -200,18 +169,24 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
   }
 
   Widget _buildStandardsList(BuildContext context, IfraCatalogData catalog) {
-    final filtered = catalog.standards.where((s) {
+    final byType = catalog.standards.where((s) {
       if (_typeFilter == 'restricted' && !s.isRestricted) return false;
       if (_typeFilter == 'prohibited' && !s.isProhibited) return false;
       if (_typeFilter == 'spec' && !s.isSpecification) return false;
       if (_typeFilter == '51' && s.amendment != '51') return false;
-
-      if (_query.isEmpty) return true;
-      return s.name.toLowerCase().contains(_query) ||
-          s.key.toLowerCase().contains(_query) ||
-          s.cas.any((c) => c.toLowerCase().contains(_query)) ||
-          s.synonyms.any((syn) => syn.toLowerCase().contains(_query));
+      return true;
     }).toList();
+
+    final filtered = fuzzyFilter<IfraStandard>(
+      items: byType,
+      query: _query,
+      getters: [
+        (s) => s.name,
+        (s) => s.key,
+        (s) => s.cas.join(' '),
+        (s) => s.synonyms.join(' '),
+      ],
+    );
 
     if (filtered.isEmpty) {
       return Center(
@@ -314,13 +289,16 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
   }
 
   Widget _buildNcsList(BuildContext context, IfraCatalogData catalog) {
-    final filtered = catalog.ncsEntries.where((n) {
-      if (_query.isEmpty) return true;
-      return n.name.toLowerCase().contains(_query) ||
-          n.botanical.toLowerCase().contains(_query) ||
-          n.cas.any((c) => c.toLowerCase().contains(_query)) ||
-          n.constituents.any((c) => c.name.toLowerCase().contains(_query));
-    }).toList();
+    final filtered = fuzzyFilter<IfraNcsEntry>(
+      items: catalog.ncsEntries,
+      query: _query,
+      getters: [
+        (n) => n.name,
+        (n) => n.botanical,
+        (n) => n.cas.join(' '),
+        (n) => n.constituents.map((c) => c.name).join(' '),
+      ],
+    );
 
     if (filtered.isEmpty) {
       return Center(

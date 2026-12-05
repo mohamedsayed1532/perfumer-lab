@@ -33,6 +33,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.formulasLabTitle),
               trailing: CupertinoButton(
@@ -539,7 +540,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                 Icon(CupertinoIcons.lab_flask,
                     size: 13, color: AppColors.tertiaryLabel.resolveFrom(context)),
                 const SizedBox(width: 5),
-                Flexible(
+                Expanded(
                   child: Text(
                     l10n.materialsCount(items.length),
                     maxLines: 1,
@@ -547,7 +548,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     style: AppTypography.monoData(context, fontSize: 11.5),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 LiquidGlassButton(
                   style: LiquidGlassButtonStyle.secondary,
                   padding:
@@ -607,9 +608,9 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   }
 
   void _openCreateFormula(BuildContext context) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => const CreateFormulaSheet(),
+    Navigator.push(
+      context,
+      CupertinoPageRoute(builder: (ctx) => const CreateFormulaSheet()),
     );
   }
 }

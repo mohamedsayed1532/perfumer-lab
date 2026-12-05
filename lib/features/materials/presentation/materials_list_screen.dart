@@ -6,6 +6,8 @@ import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
+import 'package:perfumery_lab/core/utils/fuzzy_search.dart';
+import 'package:perfumery_lab/features/utilities/presentation/qr_scanner_screen.dart';
 import '../data/materials_repository.dart';
 import 'create_material_sheet.dart';
 import 'material_detail_sheet.dart';
@@ -46,14 +48,17 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.rawMaterialsTitle),
               trailing: CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: () {
-                  showCupertinoModalPopup(
-                    context: context,
-                    builder: (ctx) => const CreateMaterialSheet(),
+                  Navigator.push(
+                    context,
+                    CupertinoPageRoute(
+                      builder: (ctx) => const CreateMaterialSheet(),
+                    ),
                   );
                 },
                 child: Icon(
@@ -67,11 +72,39 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: LiquidGlassSearchField(
-                focusNode: _searchFocusNode,
-                placeholder: l10n.searchRawMaterials,
-                onChanged: (val) =>
-                    setState(() => _searchQuery = val.toLowerCase()),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: LiquidGlassSearchField(
+                      focusNode: _searchFocusNode,
+                      placeholder: l10n.searchRawMaterials,
+                      onChanged: (val) =>
+                          setState(() => _searchQuery = val.toLowerCase()),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  CupertinoButton(
+                    padding: const EdgeInsets.all(10),
+                    onPressed: () async {
+                      final code = await Navigator.push<String>(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const QrScannerScreen(),
+                        ),
+                      );
+                      if (code == null || !mounted) return;
+                      final clean = code.startsWith('perflab:material:')
+                          ? code.replaceFirst('perflab:material:', '')
+                          : code;
+                      setState(() => _searchQuery = clean.toLowerCase());
+                    },
+                    child: Icon(
+                      CupertinoIcons.qrcode_viewfinder,
+                      size: 24,
+                      color: AppColors.accent.resolveFrom(context),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -100,17 +133,21 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
               final lowStockCount =
                   materials.where((m) => m.stockGrams <= 0.5).length;
               final inStockCount = materials.length - lowStockCount;
-              final filtered = materials.where((m) {
-                final matchesQuery = _searchQuery.isEmpty ||
-                    m.name.toLowerCase().contains(_searchQuery) ||
-                    (m.casNumber?.toLowerCase().contains(_searchQuery) ?? false) ||
-                    (m.botanicalName?.toLowerCase().contains(_searchQuery) ??
-                        false) ||
-                    m.odorProfilesJson.toLowerCase().contains(_searchQuery);
-                final matchesFilter = _selectedFilter == 'all' ||
-                    m.pyramidNote.toLowerCase() == _selectedFilter;
-                return matchesQuery && matchesFilter;
-              }).toList();
+              final byNote = _selectedFilter == 'all'
+                  ? materials
+                  : materials
+                      .where((m) => m.pyramidNote.toLowerCase() == _selectedFilter)
+                      .toList();
+              final filtered = fuzzyFilter<Material>(
+                items: byNote,
+                query: _searchQuery,
+                getters: [
+                  (m) => m.name,
+                  (m) => m.casNumber ?? '',
+                  (m) => m.botanicalName ?? '',
+                  (m) => m.odorProfilesJson,
+                ],
+              );
 
               if (filtered.isEmpty) {
                 return SliverFillRemaining(
@@ -303,9 +340,11 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
 
     return GestureDetector(
       onTap: () {
-        showCupertinoModalPopup(
-          context: context,
-          builder: (ctx) => MaterialDetailSheet(material: item),
+        Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (ctx) => MaterialDetailSheet(material: item),
+          ),
         );
       },
       child: LiquidGlass(

@@ -23,6 +23,7 @@ class ReadyOilsScreen extends ConsumerWidget {
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.readyOilsTitle),
               trailing: CupertinoButton(
@@ -178,11 +179,13 @@ class ReadyOilsScreen extends ConsumerWidget {
                                             horizontal: 14, vertical: 8),
                                         borderRadius: BorderRadius.circular(12),
                                         onPressed: () {
-                                          showCupertinoModalPopup(
-                                            context: context,
-                                            builder: (ctx) =>
-                                                FoDilutionCalculatorSheet(
-                                                    selectedOil: oil),
+                                          Navigator.push(
+                                            context,
+                                            CupertinoPageRoute(
+                                              builder: (ctx) =>
+                                                  FoDilutionCalculatorSheet(
+                                                      selectedOil: oil),
+                                            ),
                                           );
                                         },
                                         child: Row(
@@ -239,9 +242,11 @@ class ReadyOilsScreen extends ConsumerWidget {
   }
 
   void _openSheet(BuildContext context, {ReadyOil? existing}) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => CreateOrEditReadyOilSheet(existing: existing),
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (ctx) => CreateOrEditReadyOilSheet(existing: existing),
+      ),
     );
   }
 }

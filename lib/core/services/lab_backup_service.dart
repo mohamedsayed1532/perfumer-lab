@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:archive/archive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -46,6 +47,44 @@ class LabBackupService {
       ShareParams(
         files: [XFile(file.path)],
         subject: 'Perfumery Lab Database Backup ($dateStr)',
+      ),
+    );
+  }
+
+  /// Exports entire database as a compressed .zip archive.
+  Future<void> exportZipBackup() async {
+    final formulas = await _db.select(_db.formulas).get();
+    final items = await _db.select(_db.formulaItems).get();
+    final materials = await _db.select(_db.materials).get();
+    final readyOils = await _db.select(_db.readyOils).get();
+    final agingBatches = await _db.select(_db.agingBatches).get();
+    final evaluations = await _db.select(_db.agingEvaluations).get();
+
+    final data = {
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'formulas': formulas.map((f) => f.toJson()).toList(),
+      'formulaItems': items.map((i) => i.toJson()).toList(),
+      'materials': materials.map((m) => m.toJson()).toList(),
+      'readyOils': readyOils.map((o) => o.toJson()).toList(),
+      'agingBatches': agingBatches.map((b) => b.toJson()).toList(),
+      'agingEvaluations': evaluations.map((e) => e.toJson()).toList(),
+    };
+
+    final jsonBytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(data));
+    final archive = Archive()
+      ..addFile(ArchiveFile('backup.json', jsonBytes.length, jsonBytes));
+    final zipBytes = ZipEncoder().encode(archive);
+
+    final tempDir = await getTemporaryDirectory();
+    final dateStr = DateTime.now().toIso8601String().substring(0, 10);
+    final file = File('${tempDir.path}/perfumery_lab_backup_$dateStr.zip');
+    await file.writeAsBytes(zipBytes);
+
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: 'Perfumery Lab ZIP Backup ($dateStr)',
       ),
     );
   }

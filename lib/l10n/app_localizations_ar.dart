@@ -1479,4 +1479,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gramUnitShort => 'جم';
+
+  @override
+  String get exportFormulaPdf => 'تصدير / طباعة PDF';
 }

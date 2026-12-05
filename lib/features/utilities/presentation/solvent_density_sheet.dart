@@ -51,42 +51,19 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
   Widget build(BuildContext context) {
     final density = _solvents[_selectedSolvent] ?? 1.0;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.75,
-        child: LiquidGlassBackground(
-          child: Column(
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 8),
-              width: 36,
-              height: 4.5,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryLabel.resolveFrom(context).withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2.5),
-              ),
-            ),
+    return LiquidGlassBackground(
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.transparent,
+        navigationBar: CupertinoNavigationBar(
+          backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
+          middle: Text(
+            context.l10n.solventDensityTitle,
+            style: AppTypography.headline(context),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(context.l10n.solventDensityTitle, style: AppTypography.headline(context)),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  child: Text(context.l10n.done, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+        ),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
               children: [
                 LiquidGlass(
                   padding: const EdgeInsets.all(16),
@@ -257,9 +234,6 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                 const SizedBox(height: 36),
               ],
             ),
-          ),
-        ],
-      ),
         ),
       ),
     );

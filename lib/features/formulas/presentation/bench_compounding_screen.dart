@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
+import 'package:perfumery_lab/core/services/lab_notification_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/formulas_repository.dart';
+import 'ble_scale_picker_sheet.dart';
 import 'compounding_summary_sheet.dart';
 
 class BenchCompoundingScreen extends ConsumerStatefulWidget {
@@ -22,14 +27,54 @@ class BenchCompoundingScreen extends ConsumerStatefulWidget {
 class _BenchCompoundingScreenState
     extends ConsumerState<BenchCompoundingScreen> {
   double _targetBatchGrams = 50.0; // Default 50g bench batch
+  bool _showVolumeMl = false;
+  bool _isCompoundingStarted = false;
+  int _currentStepIndex = 0;
+  late final TextEditingController _batchController;
+  late final TextEditingController _stepWeightController;
   final Map<String, double> _addedWeights = {};
   final Set<String> _completedItems = {};
 
   @override
   void initState() {
     super.initState();
+    _batchController =
+        TextEditingController(text: _targetBatchGrams.toStringAsFixed(0));
+    _stepWeightController = TextEditingController();
+    unawaited(WakelockPlus.enable().catchError((_) {}));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkIfraSafetyAdvisory();
+    });
+  }
+
+  @override
+  void dispose() {
+    _batchController.dispose();
+    _stepWeightController.dispose();
+    unawaited(WakelockPlus.disable().catchError((_) {}));
+    super.dispose();
+  }
+
+  void _syncStepController(
+    List<FormulaItemWithMaterial> items,
+    double totalPpt,
+  ) {
+    if (items.isEmpty || _currentStepIndex >= items.length) return;
+    final row = items[_currentStepIndex];
+    final target = (row.item.partsPerThousand / totalPpt) * _targetBatchGrams;
+    final existing = _addedWeights[row.item.id];
+    _stepWeightController.text = (existing ?? target).toStringAsFixed(3);
+  }
+
+  void _startCompounding(
+    List<FormulaItemWithMaterial> items,
+    double totalPpt,
+  ) {
+    if (items.isEmpty) return;
+    setState(() {
+      _isCompoundingStarted = true;
+      _currentStepIndex = 0;
+      _syncStepController(items, totalPpt);
     });
   }
 
@@ -113,362 +158,549 @@ class _BenchCompoundingScreenState
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: !_isCompoundingStarted
+              ? _buildPrepStage(context, items, totalPpt)
+              : _buildStepWeighingStage(
+                  context,
+                  items,
+                  totalPpt,
+                  totalAddedSoFar,
+                  progressPercent,
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrepStage(
+    BuildContext context,
+    List<FormulaItemWithMaterial> items,
+    double totalPpt,
+  ) {
+    final l10n = context.l10n;
+    final accent = AppColors.accent.resolveFrom(context);
+    final shortageCount = items.where((r) {
+      final req = (r.item.partsPerThousand / totalPpt) * _targetBatchGrams;
+      return r.material.stockGrams < req;
+    }).length;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: LiquidGlass(
+            padding: const EdgeInsets.all(14),
+            borderRadius: BorderRadius.circular(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.setTargetBatchSize,
+                  style: AppTypography.headline(context),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (final preset in [10, 30, 50, 100]) ...[
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            LabHaptics.selection();
+                            setState(() {
+                              _targetBatchGrams = preset.toDouble();
+                              _batchController.text = "$preset";
+                            });
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: (_targetBatchGrams - preset).abs() < 0.01
+                                  ? accent
+                                  : AppColors.recessedWell.resolveFrom(context),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Text(
+                              "${preset}g",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: (_targetBatchGrams - preset).abs() < 0.01
+                                    ? AppColors.onAccent(context)
+                                    : AppColors.label.resolveFrom(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (preset != 100) const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                CupertinoTextField(
+                  controller: _batchController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  prefix: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      "Batch Mass:",
+                      style: AppTypography.subheadline(context),
+                    ),
+                  ),
+                  suffix: Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: Text(l10n.gramsUnit,
+                        style: AppTypography.subheadline(context)),
+                  ),
+                  onChanged: (val) {
+                    final parsed = double.tryParse(val);
+                    if (parsed != null && parsed > 0) {
+                      setState(() => _targetBatchGrams = parsed);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Top 3-Tile Lab HUD Card
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                child: LiquidGlass(
-                  padding: const EdgeInsets.all(14),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Column(
-                    children: [
-                      Row(
+              Text(
+                "REQUIRED MATERIALS (${items.length})",
+                style: AppTypography.caption1(context).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.secondaryLabel.resolveFrom(context),
+                ),
+              ),
+              if (shortageCount > 0)
+                Text(
+                  "$shortageCount low stock",
+                  style: AppTypography.caption1(context).copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: CupertinoColors.systemOrange,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final row = items[index];
+              final reqGrams =
+                  (row.item.partsPerThousand / totalPpt) * _targetBatchGrams;
+              final density = row.material.density ?? 1.0;
+              final reqMl = density > 0 ? reqGrams / density : reqGrams;
+              final lowStock = row.material.stockGrams < reqGrams;
+
+              return LiquidGlass(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                borderRadius: BorderRadius.circular(12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.recessedWell.resolveFrom(context),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        "${index + 1}".padLeft(2, "0"),
+                        style: AppTypography.monoData(context, fontSize: 12),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: _buildHudMetricTile(
-                              context,
-                              label: l10n.cumulative,
-                              value: '${totalAddedSoFar.toStringAsFixed(3)} g',
-                              color: AppColors.accentInk.resolveFrom(context),
-                            ),
+                          Text(
+                            row.material.name,
+                            style: AppTypography.headline(context),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildHudMetricTile(
-                              context,
-                              label: l10n.targetMass,
-                              value: '${_targetBatchGrams.toStringAsFixed(1)} g',
-                              color: AppColors.label.resolveFrom(context),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildHudMetricTile(
-                              context,
-                              label: l10n.yieldLabel,
-                              value: '${(progressPercent * 100).toStringAsFixed(1)}%',
-                              color: AppColors.naturalGreen.resolveFrom(context),
+                          Text(
+                            "${row.item.specifiedDilutionPercent.toStringAsFixed(0)}% · Stock ${row.material.stockGrams.toStringAsFixed(1)} g",
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: lowStock
+                                  ? CupertinoColors.systemOrange
+                                  : AppColors.secondaryLabel
+                                      .resolveFrom(context),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          "${reqGrams.toStringAsFixed(3)} g",
+                          style: AppTypography.precisionNumber(
+                            context,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                        Text(
+                          "≈ ${reqMl.toStringAsFixed(2)} ml",
+                          style: AppTypography.caption1(context),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: double.infinity,
+            child: CupertinoButton.filled(
+              borderRadius: BorderRadius.circular(16),
+              onPressed: items.isEmpty
+                  ? null
+                  : () => _startCompounding(items, totalPpt),
+              child: Text(
+                "Start Compounding (${_targetBatchGrams.toStringAsFixed(0)}g)",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.onAccent(context),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStepWeighingStage(
+    BuildContext context,
+    List<FormulaItemWithMaterial> items,
+    double totalPpt,
+    double totalAddedSoFar,
+    double progressPercent,
+  ) {
+    final l10n = context.l10n;
+    final accent = AppColors.accent.resolveFrom(context);
+    final allDone = items.isNotEmpty && _completedItems.length >= items.length;
+    final activeIndex = _currentStepIndex.clamp(0, items.length - 1);
+    final row = items[activeIndex];
+    final targetGrams =
+        (row.item.partsPerThousand / totalPpt) * _targetBatchGrams;
+    final density = row.material.density ?? 1.0;
+    final targetMl = density > 0 ? targetGrams / density : targetGrams;
+    final lowStock = row.material.stockGrams < targetGrams;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: LiquidGlass(
+            padding: const EdgeInsets.all(14),
+            borderRadius: BorderRadius.circular(14),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildHudMetricTile(
+                        context,
+                        label: l10n.cumulative,
+                        value: "${totalAddedSoFar.toStringAsFixed(3)} g",
+                        color: AppColors.accentInk.resolveFrom(context),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildHudMetricTile(
+                        context,
+                        label: l10n.targetMass,
+                        value: "${_targetBatchGrams.toStringAsFixed(1)} g",
+                        color: AppColors.label.resolveFrom(context),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildHudMetricTile(
+                        context,
+                        label: "Step",
+                        value: "${activeIndex + 1} / ${items.length}",
+                        color: AppColors.naturalGreen.resolveFrom(context),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Container(
+                    width: double.infinity,
+                    height: 6,
+                    color: AppColors.recessedWell.resolveFrom(context),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: progressPercent,
                         child: Container(
-                          width: double.infinity,
-                          height: 6,
-                          color: AppColors.recessedWell.resolveFrom(context),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: FractionallySizedBox(
-                              widthFactor: progressPercent,
-                              child: Container(
-                                color: progressPercent >= 1.0
-                                    ? AppColors.naturalGreen.resolveFrom(context)
-                                    : AppColors.accent.resolveFrom(context),
-                              ),
-                            ),
+                          color: progressPercent >= 1.0
+                              ? AppColors.naturalGreen.resolveFrom(context)
+                              : accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: LiquidGlass(
+              padding: const EdgeInsets.all(18),
+              borderRadius: BorderRadius.circular(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          "${row.material.pyramidNote.toUpperCase()} NOTE · #${activeIndex + 1}",
+                          style: AppTypography.caption1(context).copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: accent,
+                          ),
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => setState(() => _isCompoundingStarted = false),
+                        child: Text(
+                          "Prep List",
+                          style: AppTypography.caption1(context).copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: accent,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-
-              // Active Dispensing Focus Card
-              if (items.isNotEmpty)
-                Builder(
-                  builder: (context) {
-                    final nextRow = items
-                        .where((r) => !_completedItems.contains(r.item.id))
-                        .firstOrNull;
-                    if (nextRow == null) {
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                        child: LiquidGlass(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Row(
+                  const SizedBox(height: 14),
+                  Text(
+                    row.material.name,
+                    style: AppTypography.title2(context),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "${row.item.specifiedDilutionPercent.toStringAsFixed(0)}% dilution · Stock: ${row.material.stockGrams.toStringAsFixed(1)} g",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: lowStock
+                          ? CupertinoColors.systemOrange
+                          : AppColors.secondaryLabel.resolveFrom(context),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  GestureDetector(
+                    onTap: () => setState(() => _showVolumeMl = !_showVolumeMl),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.recessedWell.resolveFrom(context),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(CupertinoIcons.checkmark_seal_fill,
-                                  color: CupertinoColors.systemGreen, size: 18),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  l10n.allIngredientsWeighed,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: CupertinoColors.systemGreen,
-                                  ),
+                              Text(
+                                _showVolumeMl
+                                    ? "TARGET VOLUME (d=${density.toStringAsFixed(2)})"
+                                    : "TARGET WEIGHT",
+                                style: AppTypography.caption1(context),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _showVolumeMl
+                                    ? "${targetMl.toStringAsFixed(2)} ml"
+                                    : "${targetGrams.toStringAsFixed(3)} g",
+                                style: AppTypography.precisionNumber(
+                                  context,
+                                  fontSize: 26,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      );
-                    }
-                    final nextTarget = (nextRow.item.partsPerThousand / totalPpt) *
-                        _targetBatchGrams;
-                    final nextAdded = _addedWeights[nextRow.item.id] ?? 0.0;
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: LiquidGlass(
-                        padding: const EdgeInsets.all(14),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 7,
-                                        height: 7,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.accent
-                                              .resolveFrom(context),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        l10n.nextToWeigh,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.accent
-                                              .resolveFrom(context),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    nextRow.material.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.atelierCardTitle(
-                                        context,
-                                        fontSize: 16),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    l10n.noteWithDilution(
-                                      l10n.targetWithGrams(nextTarget.toStringAsFixed(3)),
-                                      nextRow.item.specifiedDilutionPercent.toStringAsFixed(0),
-                                      nextRow.material.stockGrams.toStringAsFixed(1),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.secondaryLabel
-                                          .resolveFrom(context),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          Text(
+                            _showVolumeMl ? "Switch to g" : "Tap for ml",
+                            style: AppTypography.caption1(context).copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: accent,
                             ),
-                            const SizedBox(width: 10),
-                            CupertinoButton(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 8),
-                              color: AppColors.accent.resolveFrom(context),
-                              borderRadius: BorderRadius.circular(10),
-                              onPressed: () => _showRecordWeightDialog(
-                                nextRow.item.id,
-                                nextRow.material.name,
-                                nextTarget,
-                                nextAdded,
-                              ),
-                              child: Text(
-                                l10n.weighBtn,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.onAccent(context),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-
-              // Materials List with Target Weight
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) {
-                    final row = items[index];
-                    final mat = row.material;
-                    final item = row.item;
-                    final isDone = _completedItems.contains(item.id);
-
-                    // Compute target grams for this batch size
-                    final itemTargetGrams =
-                        (item.partsPerThousand / totalPpt) * _targetBatchGrams;
-                    final addedGrams = _addedWeights[item.id] ?? 0.0;
-
-                    return GestureDetector(
-                      onTap: () => _showRecordWeightDialog(
-                        item.id,
-                        mat.name,
-                        itemTargetGrams,
-                        addedGrams,
-                      ),
-                      child: LiquidGlass(
-                        padding: const EdgeInsets.all(14),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isDone
-                                    ? AppColors.naturalGreen
-                                        .resolveFrom(context)
-                                        .withValues(alpha: 0.16)
-                                    : AppColors.recessedWell
-                                        .resolveFrom(context),
-                                border: Border.all(
-                                  color: isDone
-                                      ? AppColors.naturalGreen
-                                          .resolveFrom(context)
-                                      : AppColors.cardBorder.resolveFrom(context),
-                                  width: 0.75,
-                                ),
-                              ),
-                              child: Center(
-                                child: isDone
-                                    ? Icon(
-                                        CupertinoIcons.check_mark,
-                                        size: 16,
-                                        color: AppColors.naturalGreen
-                                            .resolveFrom(context),
-                                      )
-                                    : Text(
-                                        (index + 1).toString().padLeft(2, '0'),
-                                        style: AppTypography.monoData(
-                                          context,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.secondaryLabel
-                                              .resolveFrom(context),
-                                        ),
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    mat.name,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      decoration: isDone
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                      color: isDone
-                                          ? AppColors.secondaryLabel
-                                              .resolveFrom(context)
-                                          : AppColors.label
-                                              .resolveFrom(context),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    l10n.noteWithDilution(
-                                      switch (mat.pyramidNote.toLowerCase()) {
-                                        'top' => l10n.topNote,
-                                        'heart' => l10n.heartNote,
-                                        _ => l10n.baseNote,
-                                      },
-                                      item.specifiedDilutionPercent.toStringAsFixed(0),
-                                      mat.stockGrams.toStringAsFixed(1),
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.secondaryLabel
-                                          .resolveFrom(context),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  l10n.targetWithGrams(itemTargetGrams.toStringAsFixed(3)),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.secondaryLabel
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  isDone
-                                      ? '\u200E${addedGrams.toStringAsFixed(3)} g'
-                                      : '\u200E0.000 g',
-                                  style: AppTypography.precisionNumber(
-                                    context,
-                                    fontSize: 16,
-                                  ).copyWith(
-                                    color: isDone
-                                        ? CupertinoColors.systemGreen
-                                        : null,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // Bottom Finish Compounding Button
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: CupertinoButton.filled(
-                    borderRadius: BorderRadius.circular(16),
-                    onPressed: _finishCompounding,
-                    child: Text(
-                      l10n.finishCompounding,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onAccent(context),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _stepWeightController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          style: AppTypography.precisionNumber(
+                            context,
+                            fontSize: 18,
+                          ),
+                          suffix: Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: Text(l10n.gramsUnit,
+                                style: AppTypography.headline(context)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      CupertinoButton(
+                        padding: const EdgeInsets.all(12),
+                        color: AppColors.recessedWell.resolveFrom(context),
+                        borderRadius: BorderRadius.circular(12),
+                        onPressed: () async {
+                          final grams = await Navigator.push<double>(
+                            context,
+                            CupertinoPageRoute(
+                              builder: (_) => const BleScalePickerScreen(),
+                            ),
+                          );
+                          if (grams == null || !mounted) return;
+                          setState(() {
+                            _stepWeightController.text =
+                                grams.toStringAsFixed(3);
+                          });
+                        },
+                        child: Icon(
+                          CupertinoIcons.bluetooth,
+                          size: 22,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: CupertinoButton.filled(
+                      borderRadius: BorderRadius.circular(14),
+                      onPressed: () {
+                        final val =
+                            double.tryParse(_stepWeightController.text) ??
+                                targetGrams;
+                        LabHaptics.selection();
+                        setState(() {
+                          _addedWeights[row.item.id] = val;
+                          _completedItems.add(row.item.id);
+                          if (activeIndex < items.length - 1) {
+                            _currentStepIndex = activeIndex + 1;
+                            _syncStepController(items, totalPpt);
+                          }
+                        });
+                      },
+                      child: Text(
+                        activeIndex < items.length - 1
+                            ? "Done · Next Material"
+                            : "Done",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onAccent(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CupertinoButton(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        onPressed: activeIndex > 0
+                            ? () => setState(() {
+                                  _currentStepIndex = activeIndex - 1;
+                                  _syncStepController(items, totalPpt);
+                                })
+                            : null,
+                        child: const Text("← Previous"),
+                      ),
+                      CupertinoButton(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        onPressed: activeIndex < items.length - 1
+                            ? () => setState(() {
+                                  _currentStepIndex = activeIndex + 1;
+                                  _syncStepController(items, totalPpt);
+                                })
+                            : null,
+                        child: const Text("Skip →"),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        if (allDone || activeIndex == items.length - 1)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: CupertinoButton.filled(
+                borderRadius: BorderRadius.circular(16),
+                onPressed: _finishCompounding,
+                child: Text(
+                  l10n.finishCompounding,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onAccent(context),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -541,63 +773,22 @@ class _BenchCompoundingScreenState
             onPressed: () {
               final val = double.tryParse(controller.text);
               if (val != null && val > 0) {
-                setState(() => _targetBatchGrams = val);
+                setState(() {
+                  _targetBatchGrams = val;
+                  _batchController.text = val.toStringAsFixed(0);
+                  if (_isCompoundingStarted) {
+                    final items = widget.formulaWithMaterials.items;
+                    final totalPpt = widget.formulaWithMaterials.totalPpt > 0
+                        ? widget.formulaWithMaterials.totalPpt
+                        : 1000.0;
+                    _syncStepController(items, totalPpt);
+                  }
+                });
               }
               Navigator.pop(ctx);
             },
           ),
         ],
-      ),
-    );
-  }
-
-  void _showRecordWeightDialog(
-    String itemId,
-    String materialName,
-    double targetGrams,
-    double currentAdded,
-  ) {
-    final l10n = context.l10n;
-    final controller = TextEditingController(
-        text: currentAdded > 0
-            ? currentAdded.toStringAsFixed(3)
-            : targetGrams.toStringAsFixed(3));
-
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(l10n.recordWeightTitle(materialName)),
-        message: Text(l10n.recordWeightMsg(targetGrams.toStringAsFixed(3))),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: CupertinoTextField(
-              controller: controller,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: AppTypography.precisionNumber(context, fontSize: 26),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          CupertinoActionSheetAction(
-            child: Text(l10n.recordScaleWeightBtn),
-            onPressed: () async {
-              final val = double.tryParse(controller.text) ?? targetGrams;
-              await LabHaptics.stepCompleted();
-              setState(() {
-                _addedWeights[itemId] = val;
-                _completedItems.add(itemId);
-              });
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-              }
-            },
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          child: Text(l10n.cancel),
-          onPressed: () => Navigator.pop(ctx),
-        ),
       ),
     );
   }
@@ -656,6 +847,18 @@ class _BenchCompoundingScreenState
     );
 
     await LabHaptics.batchSuccess();
+
+    for (final item in result.itemResults) {
+      if (item.remainingStockGrams <= 5.0) {
+        unawaited(
+          LabNotificationService.instance.showLowStockAlert(
+            materialId: item.materialId,
+            materialName: item.materialName,
+            remainingGrams: item.remainingStockGrams,
+          ),
+        );
+      }
+    }
 
     if (mounted) {
       await showCupertinoModalPopup(

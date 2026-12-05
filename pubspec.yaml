@@ -51,12 +51,27 @@ dependencies:
   share_plus: ^13.3.1
   file_picker: ^13.4.0
   liquiglass: ^1.0.0
-  syncfusion_flutter_charts: ^35.2.13
-  liquid_glass_widgets: ^1.23.0
+  syncfusion_flutter_charts: ^35.2.15
+  liquid_glass_widgets: ^1.25.0
   liquid_glass_easy: ^5.2.0
-  cupertino_native_better: ^2.16.0
+  cupertino_native_better: ^2.17.0
   liquid_glass_renderer: ^1.0.0-dev.3
   cross_file: ^0.3.5+5
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  wakelock_plus: ^1.8.2
+  fuzzy: ^0.5.2
+  csv: ^8.0.0
+  excel_plus: ^2.29.3
+  archive: ^4.7.1
+  package_info_plus: ^10.2.2
+  pretty_qr_code: ^3.6.0
+  mobile_scanner: ^7.5.0
+  local_auth: ^3.0.2
+  image_picker: ^1.2.4
+  flutter_image_compress_lite: ^3.0.1
+  universal_ble: ^3.4.2
+  timezone: ^0.11.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -92,6 +107,10 @@ flutter:
     - assets/data/odor_categories_perfumersworld_ar.json
     - assets/data/odor_categories_scentree.json
     - assets/data/odor_categories_scentree_ar.json
+    - assets/fonts/NotoSans-Regular.ttf
+    - assets/fonts/NotoSans-Bold.ttf
+    - assets/fonts/NotoSansArabic-Regular.ttf
+    - assets/fonts/NotoSansArabic-Bold.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -170,6 +170,8 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
         middle: Text(
           l10n.pricingDefaultsTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.headline(context),
         ),
         leading: CupertinoButton(

@@ -237,12 +237,14 @@ class AppPreferences {
   final String localeCode;
   final String odorTaxonomy;
   final PricingDefaults pricingDefaults;
+  final bool biometricLockEnabled;
 
   const AppPreferences({
     this.themeMode = AppThemeMode.dark,
     this.localeCode = 'en',
     this.odorTaxonomy = 'givudan',
     this.pricingDefaults = const PricingDefaults(),
+    this.biometricLockEnabled = false,
   });
 
   Locale get locale => Locale(localeCode);
@@ -252,12 +254,14 @@ class AppPreferences {
     String? localeCode,
     String? odorTaxonomy,
     PricingDefaults? pricingDefaults,
+    bool? biometricLockEnabled,
   }) {
     return AppPreferences(
       themeMode: themeMode ?? this.themeMode,
       localeCode: localeCode ?? this.localeCode,
       odorTaxonomy: odorTaxonomy ?? this.odorTaxonomy,
       pricingDefaults: pricingDefaults ?? this.pricingDefaults,
+      biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled,
     );
   }
 
@@ -266,6 +270,7 @@ class AppPreferences {
         'localeCode': localeCode,
         'odorTaxonomy': odorTaxonomy,
         'pricingDefaults': pricingDefaults.toJson(),
+        'biometricLockEnabled': biometricLockEnabled,
       };
 
   factory AppPreferences.fromJson(Map<String, dynamic> json) {
@@ -293,6 +298,7 @@ class AppPreferences {
       localeCode: validCode,
       odorTaxonomy: validTax,
       pricingDefaults: pricing,
+      biometricLockEnabled: json['biometricLockEnabled'] == true,
     );
   }
 }
@@ -353,6 +359,12 @@ class AppPreferencesNotifier extends Notifier<AppPreferences> {
   Future<void> setPricingDefaults(PricingDefaults next) async {
     final sanitized = next.sanitized();
     final updated = state.copyWith(pricingDefaults: sanitized);
+    state = updated;
+    await _persist(updated);
+  }
+
+  Future<void> setBiometricLockEnabled(bool enabled) async {
+    final updated = state.copyWith(biometricLockEnabled: enabled);
     state = updated;
     await _persist(updated);
   }

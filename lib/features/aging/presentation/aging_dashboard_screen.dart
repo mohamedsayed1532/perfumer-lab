@@ -31,6 +31,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.agingTitle),
             ),
@@ -301,9 +302,11 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     minimumSize: Size.zero,
                     onPressed: () {
-                      showCupertinoModalPopup(
-                        context: context,
-                        builder: (ctx) => AddEvaluationSheet(batch: batch),
+                      Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (ctx) => AddEvaluationSheet(batch: batch),
+                        ),
                       );
                     },
                     child: Row(
@@ -336,9 +339,11 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
   }
 
   void _openDetailsSheet(BuildContext context, AgingBatche batch) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => AgingBatchDetailSheet(batch: batch),
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (ctx) => AgingBatchDetailSheet(batch: batch),
+      ),
     );
   }
 }

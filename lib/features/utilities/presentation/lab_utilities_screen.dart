@@ -1,15 +1,24 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
+import 'package:perfumery_lab/core/services/biometric_lock_service.dart';
 import 'package:perfumery_lab/core/services/lab_backup_service.dart';
+import 'package:perfumery_lab/core/services/lab_export_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
+import 'package:perfumery_lab/features/aging/presentation/blotter_timer_screen.dart';
+import 'package:perfumery_lab/features/aging/presentation/maceration_helper_screen.dart';
+import 'package:perfumery_lab/features/formulas/presentation/accords_library_screen.dart';
+import 'package:perfumery_lab/features/materials/presentation/dilution_maker_screen.dart';
+import 'package:perfumery_lab/features/materials/presentation/low_stock_shortage_screen.dart';
 import 'package:perfumery_lab/features/materials/presentation/widgets/odor_categories_manager_sheet.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'alcohol_gauging_sheet.dart';
 import 'ifra_reference_sheet.dart';
+import 'language_settings_screen.dart';
 import 'solvent_density_sheet.dart';
 
 class LabUtilitiesScreen extends ConsumerWidget {
@@ -35,6 +44,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.labUtilitiesTitle),
             ),
@@ -120,10 +130,11 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       iconColor: AppColors.accent.resolveFrom(context),
                       title: l10n.languageTitle,
                       subtitle: currentLanguageLabel,
-                      onTap: () => _showLanguagePicker(
+                      onTap: () => Navigator.push(
                         context,
-                        prefs.localeCode,
-                        prefsNotifier,
+                        CupertinoPageRoute(
+                          builder: (_) => const LanguageSettingsScreen(),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -145,9 +156,11 @@ class LabUtilitiesScreen extends ConsumerWidget {
                                   families.length,
                                   subCount,
                                 ),
-                          onTap: () => showCupertinoModalPopup<void>(
-                            context: context,
-                            builder: (_) => const OdorCategoriesManagerSheet(),
+                          onTap: () => Navigator.push(
+                            context,
+                            CupertinoPageRoute(
+                              builder: (_) => const OdorCategoriesManagerSheet(),
+                            ),
                           ),
                         );
                       },
@@ -183,9 +196,11 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       title: l10n.alcoholGaugingTitle,
                       subtitle: l10n.alcoholGaugingSub,
                       onTap: () {
-                        showCupertinoModalPopup(
-                          context: context,
-                          builder: (_) => const AlcoholGaugingSheet(),
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (_) => const AlcoholGaugingSheet(),
+                          ),
                         );
                       },
                     ),
@@ -197,9 +212,11 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       title: l10n.solventDensityTitle,
                       subtitle: l10n.solventDensitySub,
                       onTap: () {
-                        showCupertinoModalPopup(
-                          context: context,
-                          builder: (_) => const SolventDensitySheet(),
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (_) => const SolventDensitySheet(),
+                          ),
                         );
                       },
                     ),
@@ -211,11 +228,69 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       title: l10n.ifraLimitsTitle,
                       subtitle: l10n.ifraLimitsSub,
                       onTap: () {
-                        showCupertinoModalPopup(
-                          context: context,
-                          builder: (_) => const IfraReferenceSheet(),
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (_) => const IfraReferenceSheet(),
+                          ),
                         );
                       },
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.eyedropper_halffull,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Dilution Maker',
+                      subtitle: 'Prepare 10% / 1% dilutions & deduct stock',
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const DilutionMakerScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.tuningfork,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Maceration Dilution (g)',
+                      subtitle: 'Compute exact alcohol & water grams (w/w%)',
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const MacerationHelperScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.timer_fill,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Blotter Longevity Timer',
+                      subtitle: 'Track Top, Heart, Base & Drydown evolution',
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const BlotterTimerScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.layers_alt_fill,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Saved Accords Library',
+                      subtitle: 'Manage reusable accords & sub-formulas',
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const AccordsLibraryScreen(),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -285,6 +360,117 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         await backupService.exportMaterialsCsv();
                       },
                     ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.doc_chart_fill,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Export Excel (.xlsx)',
+                      subtitle: 'Materials inventory & costing workbook',
+                      onTap: () async {
+                        await LabHaptics.selection();
+                        await ref
+                            .read(labExportServiceProvider)
+                            .exportMaterialsExcel();
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.archivebox_fill,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: 'Export ZIP Backup',
+                      subtitle: 'Compressed full database archive (.zip)',
+                      onTap: () async {
+                        await LabHaptics.selection();
+                        await backupService.exportZipBackup();
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.cart_fill,
+                      iconColor: CupertinoColors.systemOrange,
+                      title: 'Low-Stock Shopping List',
+                      subtitle: 'View & share materials below threshold',
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const LowStockShortageScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    LiquidGlass(
+                      borderRadius: BorderRadius.circular(14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.lock_shield_fill,
+                            size: 20,
+                            color: AppColors.accent.resolveFrom(context),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Biometric App Lock',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.label.resolveFrom(context),
+                              ),
+                            ),
+                          ),
+                          CupertinoSwitch(
+                            value: prefs.biometricLockEnabled,
+                            onChanged: (next) async {
+                              if (!next) {
+                                await prefsNotifier
+                                    .setBiometricLockEnabled(false);
+                                return;
+                              }
+                              final supported = await BiometricLockService
+                                  .instance
+                                  .isSupported();
+                              if (!supported) {
+                                if (context.mounted) {
+                                  _showInfoDialog(
+                                    context,
+                                    'Biometrics Unavailable',
+                                    'No biometric hardware or passcode lock is configured on this device.',
+                                  );
+                                }
+                                return;
+                              }
+                              final ok = await BiometricLockService.instance
+                                  .authenticate(
+                                      reason: 'Enable Biometric App Lock');
+                              if (ok) {
+                                await prefsNotifier
+                                    .setBiometricLockEnabled(true);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FutureBuilder<PackageInfo>(
+                      future: PackageInfo.fromPlatform(),
+                      builder: (context, snap) {
+                        final info = snap.data;
+                        if (info == null) return const SizedBox.shrink();
+                        return Text(
+                          'Perfumer Lab v${info.version} (${info.buildNumber})',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.tertiaryLabel.resolveFrom(context),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -312,43 +498,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
           color: isSelected
               ? AppColors.onAccent(context)
               : AppColors.label.resolveFrom(context),
-        ),
-      ),
-    );
-  }
-
-  void _showLanguagePicker(
-    BuildContext context,
-    String currentCode,
-    AppPreferencesNotifier notifier,
-  ) {
-    final l10n = context.l10n;
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(l10n.languageTitle),
-        actions: kSupportedAppLanguages
-            .map(
-              (lang) => CupertinoActionSheetAction(
-                onPressed: () {
-                  LabHaptics.selection();
-                  notifier.setLocaleCode(lang.$1);
-                  Navigator.pop(ctx);
-                },
-                child: Text(
-                  lang.$1 == currentCode ? '${lang.$2} ✓' : lang.$2,
-                  style: TextStyle(
-                    fontWeight: lang.$1 == currentCode
-                        ? FontWeight.w700
-                        : FontWeight.w400,
-                  ),
-                ),
-              ),
-            )
-            .toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.cancel),
         ),
       ),
     );

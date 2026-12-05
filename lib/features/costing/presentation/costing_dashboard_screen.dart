@@ -55,9 +55,9 @@ class _CostingDashboardScreenState
 
   void _openSettings() {
     LabHaptics.selection();
-    showCupertinoModalPopup(
-      context: context,
-      builder: (_) => const PricingSettingsSheet(),
+    Navigator.push(
+      context,
+      CupertinoPageRoute(builder: (_) => const PricingSettingsSheet()),
     );
   }
 
@@ -100,6 +100,7 @@ class _CostingDashboardScreenState
         child: CustomScrollView(
           slivers: [
             CupertinoSliverNavigationBar(
+              transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.costingTitle),
               trailing: CupertinoButton(
@@ -444,10 +445,12 @@ class _CostingDashboardScreenState
                 unpricedCount: conc.unpricedItemCount,
                 bottle50: bottle50,
                 currencyCode: defaults.currencyCode,
-                onTap: () => showCupertinoModalPopup(
-                  context: context,
-                  builder: (_) =>
-                      BottlePricingDetailSheet(formulaWithMaterials: item),
+                onTap: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (_) =>
+                        BottlePricingDetailSheet(formulaWithMaterials: item),
+                  ),
                 ),
               ),
             );
@@ -509,9 +512,11 @@ class _CostingDashboardScreenState
                 unpricedCount: concCost <= 0 ? 1 : 0,
                 bottle50: bottle50,
                 currencyCode: defaults.currencyCode,
-                onTap: () => showCupertinoModalPopup(
-                  context: context,
-                  builder: (_) => BottlePricingDetailSheet(readyOil: oil),
+                onTap: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (_) => BottlePricingDetailSheet(readyOil: oil),
+                  ),
                 ),
               ),
             );

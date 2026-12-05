@@ -1,19 +1,32 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/accords_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
+import 'package:perfumery_lab/core/services/stability_advisor_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/features/aging/presentation/blotter_timer_screen.dart';
+import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
+import 'package:perfumery_lab/features/utilities/presentation/bottle_qr_label_sheet.dart';
+import '../data/formula_pdf_exporter.dart';
 import '../data/formulas_repository.dart';
+import 'accords_library_screen.dart';
 import 'bench_compounding_screen.dart';
 import 'add_or_edit_ingredient_sheet.dart';
 import 'create_formula_sheet.dart';
+import 'formula_compare_screen.dart';
+import 'smart_paste_screen.dart';
 import 'widgets/ifra_safety_banner.dart';
+import 'widgets/odor_radar_chart.dart';
 import 'widgets/olfactory_pyramid_bar.dart';
 
 class FormulaDetailScreen extends ConsumerStatefulWidget {
@@ -105,13 +118,15 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () =>
-                        _showMoreActionsSheet(context, ref, formula),
-                    child: const Icon(
-                      CupertinoIcons.ellipsis_circle,
-                      size: 22,
+                  Builder(
+                    builder: (btnCtx) => CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () =>
+                          _showMoreActionsSheet(btnCtx, ref, data),
+                      child: const Icon(
+                        CupertinoIcons.ellipsis_circle,
+                        size: 22,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -127,7 +142,11 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
             child: SafeArea(
               child: Column(
                 children: [
-                  // Integrity Header Card
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          // Integrity Header Card
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                     child: LiquidGlass(
@@ -216,8 +235,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                     .resolveFrom(context),
                               ),
                             ),
-                            GestureDetector(
-                              onTap: () => _pickIfraCategory(context),
+                            Builder(
+                              builder: (catCtx) => GestureDetector(
+                                onTap: () => _pickIfraCategory(catCtx),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 9, vertical: 3),
@@ -255,6 +275,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                 ),
                               ),
                             ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 5),
@@ -263,6 +284,58 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           targetConcentrationPercent:
                               formula.targetConcentrationPercent,
                           categoryKey: _ifraCategory,
+                        ),
+                        Builder(
+                          builder: (context) {
+                            final advisories = StabilityAdvisorService.evaluate(
+                              items,
+                              targetConcentrationPercent:
+                                  formula.targetConcentrationPercent,
+                            );
+                            if (advisories.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Column(
+                                children: advisories
+                                    .map(
+                                      (w) => Container(
+                                        width: double.infinity,
+                                        margin:
+                                            const EdgeInsets.only(bottom: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 7),
+                                        decoration: BoxDecoration(
+                                          color: (w.isHighRisk
+                                                  ? CupertinoColors.systemRed
+                                                  : CupertinoColors.systemOrange)
+                                              .withValues(alpha: 0.14),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: (w.isHighRisk
+                                                    ? CupertinoColors.systemRed
+                                                    : CupertinoColors
+                                                        .systemOrange)
+                                                .withValues(alpha: 0.45),
+                                            width: 0.6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${w.title}: ${w.detail}',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.label
+                                                .resolveFrom(context),
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -351,6 +424,31 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                   );
                                 }).toList(),
                               ),
+                              if (odorSlices.length >= 3) ...[
+                                const SizedBox(height: 12),
+                                Builder(
+                                  builder: (context) {
+                                    final topSlices =
+                                        odorSlices.take(6).toList();
+                                    final maxPct = topSlices.fold<double>(
+                                      1.0,
+                                      (m, s) => s.weightPercent > m
+                                          ? s.weightPercent
+                                          : m,
+                                    );
+                                    return OdorRadarChart(
+                                      axes: topSlices
+                                          .map(
+                                            (s) => OdorRadarAxis(
+                                              label: s.family,
+                                              value: s.weightPercent / maxPct,
+                                            ),
+                                          )
+                                          .toList(),
+                                    );
+                                  },
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -377,61 +475,67 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   const SizedBox(height: 2),
 
                   // Ingredients List grouped by Top / Heart / Base
-                  Expanded(
-                    child: items.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.list_bullet_indent,
-                                  size: 48,
-                                  color: AppColors.tertiaryLabel
-                                      .resolveFrom(context),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(l10n.noIngredientsYet,
-                                    style: AppTypography.headline(context)),
-                                const SizedBox(height: 6),
-                                Text(
-                                  l10n.noIngredientsHint,
-                                  style: AppTypography.subheadline(context),
-                                ),
-                                const SizedBox(height: 16),
-                                CupertinoButton.filled(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 10),
-                                  borderRadius: BorderRadius.circular(12),
-                                  onPressed: () => _showAddIngredientSheet(
-                                      context, formula.id),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(CupertinoIcons.add,
-                                          size: 18,
-                                          color: AppColors.onAccent(context)),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        l10n.addIngredientTitle,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.onAccent(context),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                  if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              CupertinoIcons.list_bullet_indent,
+                              size: 48,
+                              color:
+                                  AppColors.tertiaryLabel.resolveFrom(context),
                             ),
-                          )
-                        : _buildGroupedIngredientsList(
-                            context,
-                            formula: formula,
-                            items: items,
-                            totalPpt: totalPpt,
-                            ifraService: ifraService,
-                            catalog: catalog,
-                          ),
+                            const SizedBox(height: 12),
+                            Text(l10n.noIngredientsYet,
+                                style: AppTypography.headline(context)),
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.noIngredientsHint,
+                              style: AppTypography.subheadline(context),
+                            ),
+                            const SizedBox(height: 16),
+                            CupertinoButton.filled(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 10),
+                              borderRadius: BorderRadius.circular(12),
+                              onPressed: () =>
+                                  _showAddIngredientSheet(context, formula.id),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(CupertinoIcons.add,
+                                      size: 18,
+                                      color: AppColors.onAccent(context)),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    l10n.addIngredientTitle,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.onAccent(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    _buildGroupedIngredientsList(
+                      context,
+                      formula: formula,
+                      items: items,
+                      totalPpt: totalPpt,
+                      ifraService: ifraService,
+                      catalog: catalog,
+                    ),
+                        ],
+                      ),
+                    ),
                   ),
                   if (items.isNotEmpty)
                     Container(
@@ -541,7 +645,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     );
   }
 
-  void _pickIfraCategory(BuildContext context) {
+  void _pickIfraCategory(BuildContext anchorContext) {
     const commonCats = [
       ('Cat 1', 'Cat 1 · Lip & Oral'),
       ('Cat 2', 'Cat 2 · Deodorants'),
@@ -552,27 +656,19 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
       ('Cat 10A', 'Cat 10A · Diffusers / Home'),
       ('Cat 12', 'Cat 12 · Candles / Air Care'),
     ];
-    showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Select IFRA 51st Product Category'),
-        actions: commonCats
-            .map(
-              (c) => CupertinoActionSheetAction(
-                isDefaultAction: c.$1 == _ifraCategory,
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  setState(() => _ifraCategory = c.$1);
-                },
-                child: Text(c.$2),
-              ),
-            )
-            .toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
-        ),
-      ),
+    showGlassPopoverMenu(
+      anchorContext: anchorContext,
+      width: 245,
+      actions: commonCats
+          .map(
+            (c) => GlassPopoverAction(
+              label: c.$2,
+              icon: CupertinoIcons.shield_lefthalf_fill,
+              isSelected: c.$1 == _ifraCategory,
+              onTap: () => setState(() => _ifraCategory = c.$1),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -621,6 +717,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     ].where((s) => s.rows.isNotEmpty).toList();
 
     return ListView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         for (final section in sections) ...[
@@ -752,8 +850,19 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
         break;
     }
 
+    final linkedAccord = ref
+        .read(accordsProvider)
+        .where((a) => a.linkedMaterialId == mat.id)
+        .firstOrNull;
+
     return GestureDetector(
-      onTap: () => _openEditIngredientSheet(context, formula.id, row),
+      onTap: () {
+        if (linkedAccord != null) {
+          _showAccordItemActions(context, formula.id, row, linkedAccord);
+        } else {
+          _openEditIngredientSheet(context, formula.id, row);
+        }
+      },
       child: LiquidGlass(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         borderRadius: BorderRadius.circular(16),
@@ -876,47 +985,217 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   }
 
   void _showMoreActionsSheet(
-    BuildContext context,
+    BuildContext anchorContext,
     WidgetRef ref,
-    Formula formula,
+    FormulaWithMaterials data,
   ) {
+    final formula = data.formula;
     final l10n = context.l10n;
+    showGlassPopoverMenu(
+      anchorContext: anchorContext,
+      width: 268,
+      actions: [
+        GlassPopoverAction(
+          label: l10n.editFormula,
+          icon: CupertinoIcons.pencil,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => CreateFormulaSheet(existing: formula),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: l10n.exportFormulaPdf,
+          icon: CupertinoIcons.doc_text_fill,
+          onTap: () => FormulaPdfExporter.exportAndPrintFormulaPdf(
+            data,
+            ifraCategory: _ifraCategory,
+          ),
+        ),
+        GlassPopoverAction(
+          label: 'Bottle QR Label',
+          icon: CupertinoIcons.qrcode,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => BottleQrLabelScreen(
+                title: formula.name,
+                subtitle:
+                    '${formula.version} · ${formula.targetConcentrationPercent.toStringAsFixed(0)}%',
+                qrPayload: 'perflab:formula:${formula.id}',
+              ),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: 'Compare Formulas',
+          icon: CupertinoIcons.arrow_right_arrow_left,
+          dividerBefore: true,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => FormulaCompareScreen(baseFormula: data),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: 'Normalize to 1,000 ppt',
+          icon: CupertinoIcons.slider_horizontal_3,
+          onTap: () async {
+            await ref
+                .read(formulasRepositoryProvider)
+                .normalizeFormulaTo1000(formula.id);
+            await LabHaptics.selection();
+          },
+        ),
+        GlassPopoverAction(
+          label: 'Smart Paste Ingredients',
+          icon: CupertinoIcons.doc_on_clipboard,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => SmartPasteScreen(formulaId: formula.id),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: 'Save as Reusable Accord',
+          icon: CupertinoIcons.layers_alt,
+          dividerBefore: true,
+          onTap: () => _saveFormulaAsAccord(context, ref, data),
+        ),
+        GlassPopoverAction(
+          label: 'Insert Saved Accord',
+          icon: CupertinoIcons.plus_square_on_square,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => AccordsLibraryScreen(targetFormulaId: formula.id),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: 'Blotter Longevity Timer',
+          icon: CupertinoIcons.timer,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => BlotterTimerScreen(formulaName: formula.name),
+            ),
+          ),
+        ),
+        GlassPopoverAction(
+          label: l10n.duplicateAsMod,
+          icon: CupertinoIcons.doc_on_doc,
+          dividerBefore: true,
+          onTap: () => _showDuplicateModDialog(context, ref, formula),
+        ),
+        GlassPopoverAction(
+          label: l10n.deleteFormula,
+          icon: CupertinoIcons.trash,
+          isDestructive: true,
+          onTap: () => _confirmDeleteFormula(context, ref, formula),
+        ),
+      ],
+    );
+  }
+
+  void _showAccordItemActions(
+    BuildContext context,
+    String formulaId,
+    FormulaItemWithMaterial row,
+    SavedAccord accord,
+  ) {
     showCupertinoModalPopup<void>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
+        title: Text('${row.material.name} (${accord.ingredients.length} parts)'),
         actions: [
           CupertinoActionSheetAction(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              showCupertinoModalPopup<void>(
-                context: context,
-                builder: (_) => CreateFormulaSheet(existing: formula),
-              );
+              final accordTotal = accord.totalPpt;
+              if (accordTotal <= 0) return;
+              final factor = row.item.partsPerThousand / accordTotal;
+              await ref.read(formulasRepositoryProvider).explodeAccordInFormula(
+                    formulaId: formulaId,
+                    accordItemId: row.item.id,
+                    parts: accord.ingredients
+                        .map(
+                          (i) => (
+                            materialId: i.materialId,
+                            ppt: double.parse(
+                                (i.ppt * factor).toStringAsFixed(2)),
+                            dilutionPercent: i.dilutionPercent,
+                          ),
+                        )
+                        .toList(),
+                  );
+              await LabHaptics.batchSuccess();
             },
-            child: Text(l10n.editFormula),
+            child: const Text('Explode Accord into Raw Materials'),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
-              _showDuplicateModDialog(context, ref, formula);
+              _openEditIngredientSheet(context, formulaId, row);
             },
-            child: Text(l10n.duplicateAsMod),
-          ),
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () {
-              Navigator.pop(ctx);
-              _confirmDeleteFormula(context, ref, formula);
-            },
-            child: Text(l10n.deleteFormula),
+            child: const Text('Edit Accord Quantity'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.cancel),
+          child: const Text('Cancel'),
         ),
       ),
     );
+  }
+
+  Future<void> _saveFormulaAsAccord(
+    BuildContext context,
+    WidgetRef ref,
+    FormulaWithMaterials data,
+  ) async {
+    if (data.items.isEmpty) return;
+    final accordId = const Uuid().v4();
+    final materialId = const Uuid().v4();
+    final accordName = '${data.formula.name} Accord';
+    final totalPpt = data.totalPpt > 0 ? data.totalPpt : 1000.0;
+    final weightedCost = data.items.fold<double>(
+          0.0,
+          (sum, e) => sum + (e.item.partsPerThousand * e.material.costPerGram),
+        ) /
+        totalPpt;
+
+    await ref.read(materialsRepositoryProvider).createOrUpdateMaterial(
+          MaterialsCompanion.insert(
+            id: materialId,
+            name: accordName,
+            pyramidNote: const drift.Value('heart'),
+            categoriesJson: const drift.Value('["Mix"]'),
+            costPerGram: drift.Value(weightedCost),
+          ),
+        );
+
+    await ref.read(accordsProvider.notifier).saveAccord(
+          SavedAccord(
+            id: accordId,
+            name: accordName,
+            linkedMaterialId: materialId,
+            ingredients: data.items
+                .map(
+                  (e) => AccordIngredient(
+                    materialId: e.material.id,
+                    materialName: e.material.name,
+                    ppt: e.item.partsPerThousand,
+                    dilutionPercent: e.item.specifiedDilutionPercent,
+                  ),
+                )
+                .toList(),
+          ),
+        );
+    await LabHaptics.batchSuccess();
   }
 
   void _showAddIngredientSheet(BuildContext context, String formulaId) {

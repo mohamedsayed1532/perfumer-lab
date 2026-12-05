@@ -446,5 +446,6 @@
   "ghsOxidizer": "مؤكسد",
   "ghsExplosive": "متفجر",
   "ghsCompressedGas": "غاز مضغوط",
-  "gramUnitShort": "جم"
+  "gramUnitShort": "جم",
+  "exportFormulaPdf": "تصدير / طباعة PDF"
 }

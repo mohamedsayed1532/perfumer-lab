@@ -446,5 +446,6 @@
   "ghsOxidizer": "COMBURENTE",
   "ghsExplosive": "ESPLOSIVO",
   "ghsCompressedGas": "GAS COMPRESSO",
-  "gramUnitShort": "g"
+  "gramUnitShort": "g",
+  "exportFormulaPdf": "Esporta / Stampa PDF"
 }

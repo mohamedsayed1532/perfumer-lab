@@ -2787,6 +2787,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'g'**
   String get gramUnitShort;
+
+  /// No description provided for @exportFormulaPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export / Print PDF'**
+  String get exportFormulaPdf;
 }
 
 class _AppLocalizationsDelegate

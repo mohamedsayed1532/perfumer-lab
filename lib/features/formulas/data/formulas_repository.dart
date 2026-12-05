@@ -254,6 +254,80 @@ class FormulasRepository {
     return newFormulaId;
   }
 
+  /// Scales all ingredients in [formulaId] so their sum equals 1,000.00 ppt.
+  Future<void> normalizeFormulaTo1000(String formulaId) async {
+    await _db.transaction(() async {
+      final items = await (_db.select(_db.formulaItems)
+            ..where((t) => t.formulaId.equals(formulaId)))
+          .get();
+      final total = items.fold<double>(0.0, (s, i) => s + i.partsPerThousand);
+      if (total <= 0) return;
+      final factor = 1000.0 / total;
+      for (final item in items) {
+        final scaled =
+            double.parse((item.partsPerThousand * factor).toStringAsFixed(2));
+        await (_db.update(_db.formulaItems)
+              ..where((t) => t.id.equals(item.id)))
+            .write(FormulaItemsCompanion(partsPerThousand: Value(scaled)));
+      }
+      await (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
+          .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
+    });
+  }
+
+  /// Inserts or adds [entries] into [formulaId] inside a single transaction.
+  Future<void> addFormulaItemsBatch(
+    String formulaId,
+    List<({String materialId, double ppt, double dilutionPercent, String? notes})>
+        entries,
+  ) async {
+    await _db.transaction(() async {
+      for (final entry in entries) {
+        if (entry.ppt <= 0) continue;
+        await _db.into(_db.formulaItems).insert(
+              FormulaItemsCompanion.insert(
+                id: const Uuid().v4(),
+                formulaId: formulaId,
+                materialId: entry.materialId,
+                partsPerThousand: entry.ppt,
+                specifiedDilutionPercent: Value(entry.dilutionPercent),
+                notes: Value(entry.notes),
+              ),
+            );
+      }
+      await (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
+          .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
+    });
+  }
+
+  /// Replaces a single Accord line item with its constituent raw materials.
+  Future<void> explodeAccordInFormula({
+    required String formulaId,
+    required String accordItemId,
+    required List<({String materialId, double ppt, double dilutionPercent})>
+        parts,
+  }) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.formulaItems)
+            ..where((t) => t.id.equals(accordItemId)))
+          .go();
+      for (final part in parts) {
+        if (part.ppt <= 0) continue;
+        await _db.into(_db.formulaItems).insert(
+              FormulaItemsCompanion.insert(
+                id: const Uuid().v4(),
+                formulaId: formulaId,
+                materialId: part.materialId,
+                partsPerThousand: part.ppt,
+                specifiedDilutionPercent: Value(part.dilutionPercent),
+              ),
+            );
+      }
+      await (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
+          .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
+    });
+  }
+
   /// Atomically finishes compounding: records an aging batch, updates bottle stock in-place,
   /// and writes an immutable audit log entry in [InventoryLogs].
   Future<CompoundingExecutionResult> compoundBatchAndDeductStock({

@@ -248,9 +248,11 @@ class _AgingBatchDetailSheetState
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   onPressed: () {
-                    showCupertinoModalPopup(
-                      context: context,
-                      builder: (_) => AddEvaluationSheet(batch: currentBatch),
+                    Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (_) => AddEvaluationSheet(batch: currentBatch),
+                      ),
                     );
                   },
                   child: Text(
@@ -364,9 +366,11 @@ class _AgingBatchDetailSheetState
   }
 
   void _openEdit(BuildContext context, AgingBatche currentBatch) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (_) => EditAgingBatchSheet(batch: currentBatch),
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (_) => EditAgingBatchSheet(batch: currentBatch),
+      ),
     );
   }
 

@@ -1,9 +1,12 @@
+import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
+import 'package:perfumery_lab/core/services/lab_photo_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
@@ -25,6 +28,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
   int _alcoholSoftness = 3; // 1-5 scale
   int _harmonyScore = 3; // 1-5 scale
   bool _isChillFiltered = false;
+  File? _attachedPhoto;
 
   @override
   void initState() {
@@ -196,6 +200,61 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
               maxLines: 4,
               placeholder: l10n.sensoryLogPlaceholder,
               padding: const EdgeInsets.all(12),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                CupertinoButton(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  color: AppColors.secondarySystemBackground.resolveFrom(context),
+                  borderRadius: BorderRadius.circular(10),
+                  onPressed: () async {
+                    final file = await LabPhotoService.instance.pickAndSavePhoto(
+                      source: ImageSource.gallery,
+                      folder: 'aging_blotters',
+                      prefix: widget.batch.id,
+                    );
+                    if (file == null || !mounted) return;
+                    setState(() => _attachedPhoto = file);
+                    if (!_notesController.text.contains(file.path)) {
+                      _notesController.text =
+                          '${_notesController.text.trim()}\n[Photo: ${file.path}]'
+                              .trim();
+                    }
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.photo_camera,
+                        size: 16,
+                        color: AppColors.accent.resolveFrom(context),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Attach Blotter Photo',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.label.resolveFrom(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_attachedPhoto != null) ...[
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.file(
+                      _attachedPhoto!,
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),

@@ -1487,4 +1487,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gramUnitShort => 'g';
+
+  @override
+  String get exportFormulaPdf => 'Export / Print PDF';
 }
