@@ -301,36 +301,80 @@ class AppPreferences {
       biometricLockEnabled: json['biometricLockEnabled'] == true,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is AppPreferences &&
+        other.themeMode == themeMode &&
+        other.localeCode == localeCode &&
+        other.odorTaxonomy == odorTaxonomy &&
+        other.pricingDefaults == pricingDefaults &&
+        other.biometricLockEnabled == biometricLockEnabled;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    themeMode,
+    localeCode,
+    odorTaxonomy,
+    pricingDefaults,
+    biometricLockEnabled,
+  );
 }
 
 class AppPreferencesNotifier extends Notifier<AppPreferences> {
+  final AppPreferences? _preloaded;
+
+  AppPreferencesNotifier([this._preloaded]);
+
   @override
   AppPreferences build() {
+    final preloaded = _preloaded;
+    if (preloaded != null) return preloaded;
     Future.microtask(_load);
     return const AppPreferences();
   }
 
-  Future<File> _prefsFile() async {
+  static Future<File> defaultPrefsFile() async {
     final dir = await getApplicationDocumentsDirectory();
     return File(p.join(dir.path, 'app_prefs.json'));
   }
 
-  Future<void> _load() async {
+  static Future<AppPreferences?> _tryReadPrefs({
+    Future<File> Function()? fileResolver,
+  }) async {
     try {
-      final file = await _prefsFile();
-      if (!await file.exists()) return;
+      final file = await (fileResolver ?? defaultPrefsFile)();
+      if (!await file.exists()) return null;
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is Map<String, dynamic>) {
-        state = AppPreferences.fromJson(decoded);
+        return AppPreferences.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return AppPreferences.fromJson(Map<String, dynamic>.from(decoded));
       }
     } catch (_) {
       // Ignore corrupt or unavailable storage in headless/test contexts.
+    }
+    return null;
+  }
+
+  static Future<AppPreferences> loadInitial({
+    Future<File> Function()? fileResolver,
+  }) async =>
+      await _tryReadPrefs(fileResolver: fileResolver) ?? const AppPreferences();
+
+  Future<void> _load() async {
+    final loaded = await _tryReadPrefs();
+    if (loaded != null && ref.mounted) {
+      state = loaded;
     }
   }
 
   Future<void> _persist(AppPreferences next) async {
     try {
-      final file = await _prefsFile();
+      final file = await defaultPrefsFile();
       await file.writeAsString(jsonEncode(next.toJson()));
     } catch (_) {}
   }

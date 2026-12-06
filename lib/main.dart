@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/database/demo_seed.dart';
 import 'package:perfumery_lab/core/presentation/app_tab_scaffold.dart';
@@ -13,14 +15,58 @@ import 'package:perfumery_lab/l10n/app_localizations.dart';
 
 const bool _kDemoSeed = bool.fromEnvironment('DEMO_SEED');
 
+Object _unwrapProviderException(Object error) {
+  var current = error;
+  while (current is ProviderException) {
+    current = current.exception;
+  }
+  return current;
+}
+
+/// Installs global framework and async error handlers before any throwable
+/// initialization runs.
+@visibleForTesting
+void installStartupErrorHandlers() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    try {
+      FlutterError.presentError(details);
+    } catch (_) {
+      // Never let the error handler throw to avoid infinite recursion.
+    }
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    try {
+      if (kDebugMode) {
+        final actual = _unwrapProviderException(error);
+        debugPrint('$actual\n$stack');
+      }
+    } catch (_) {
+      // Never let the error handler throw to avoid infinite recursion.
+    }
+    return true;
+  };
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installStartupErrorHandlers();
+  final initialPrefs = await AppPreferencesNotifier.loadInitial();
   await LiquidGlassWidgets.initialize();
-  unawaited(LabNotificationService.instance.init());
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      appPreferencesProvider.overrideWith(
+        () => AppPreferencesNotifier(initialPrefs),
+      ),
+    ],
+  );
   if (_kDemoSeed) {
     await seedDemoDataIfEmpty(container.read(databaseProvider));
   }
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => unawaited(LabNotificationService.instance.init().catchError((_) {})),
+  );
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -37,9 +83,11 @@ class PerfumeryLabApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final prefs = ref.watch(appPreferencesProvider);
+    final (locale, themeMode) = ref.watch(
+      appPreferencesProvider.select((p) => (p.locale, p.themeMode)),
+    );
     final platformBrightness = MediaQuery.platformBrightnessOf(context);
-    final effectiveBrightness = switch (prefs.themeMode) {
+    final effectiveBrightness = switch (themeMode) {
       AppThemeMode.system => platformBrightness,
       AppThemeMode.light => Brightness.light,
       AppThemeMode.dark => Brightness.dark,
@@ -48,7 +96,7 @@ class PerfumeryLabApp extends ConsumerWidget {
     return CupertinoApp(
       title: 'Perfumer Lab',
       debugShowCheckedModeBanner: false,
-      locale: prefs.locale,
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
