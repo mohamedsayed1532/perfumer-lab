@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import '../data/formulas_repository.dart';
 import 'bench_compounding_screen.dart';
@@ -219,9 +220,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   ],
                 );
               },
-              loading: () => const SliverFillRemaining(
-                child: Center(child: CupertinoActivityIndicator()),
-              ),
+              loading: () => const FormulasSkeletonSliver(),
               error: (err, _) => SliverFillRemaining(
                 child: Center(child: Text('Error: $err')),
               ),

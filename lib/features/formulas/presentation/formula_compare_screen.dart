@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/features/formulas/data/formulas_repository.dart';
 
@@ -55,7 +56,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
         ),
         child: SafeArea(
           child: allAsync.when(
-            loading: () => const Center(child: CupertinoActivityIndicator()),
+            loading: () => const GlassListSkeletonPage(),
             error: (e, _) => Center(child: Text('$e')),
             data: (formulas) {
               final candidates = formulas

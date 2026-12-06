@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 
@@ -76,8 +77,7 @@ class _LowStockShortageScreenState
               ),
               Expanded(
                 child: materialsAsync.when(
-                  loading: () =>
-                      const Center(child: CupertinoActivityIndicator()),
+                  loading: () => const GlassListSkeletonPage(),
                   error: (e, _) => Center(child: Text('$e')),
                   data: (materials) {
                     final low = materials

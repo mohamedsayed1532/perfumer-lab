@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/materials_repository.dart';
@@ -54,7 +55,7 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
         ),
         child: SafeArea(
           child: materialsAsync.when(
-            loading: () => const Center(child: CupertinoActivityIndicator()),
+            loading: () => const GlassListSkeletonPage(),
             error: (e, _) => Center(child: Text('$e')),
             data: (materials) {
               if (materials.isEmpty) {

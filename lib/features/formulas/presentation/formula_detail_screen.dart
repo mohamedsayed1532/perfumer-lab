@@ -12,6 +12,7 @@ import 'package:perfumery_lab/core/services/stability_advisor_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/aging/presentation/blotter_timer_screen.dart';
@@ -59,9 +60,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
       stream: _formulaStream,
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data == null) {
-          return const CupertinoPageScaffold(
-            child: Center(child: CupertinoActivityIndicator()),
-          );
+          return const GlassListSkeletonPage(withNavigationBar: true);
         }
 
         final data = snapshot.data!;

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/lab_export_service.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/features/formulas/presentation/widgets/odor_radar_chart.dart';
 
 void main() {
@@ -63,5 +64,36 @@ void main() {
       ),
     );
     expect(find.byType(OdorRadarChart), findsOneWidget);
+  });
+
+  testWidgets('Skeleton load pages render cleanly for formulas and materials',
+      (tester) async {
+    await tester.pumpWidget(
+      const CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: CustomScrollView(slivers: [FormulasSkeletonSliver()]),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(FormulasSkeletonSliver), findsOneWidget);
+
+    await tester.pumpWidget(
+      const CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: CustomScrollView(slivers: [MaterialsSkeletonSliver()]),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(MaterialsSkeletonSliver), findsOneWidget);
+
+    await tester.pumpWidget(
+      const CupertinoApp(
+        home: GlassListSkeletonPage(withNavigationBar: true),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(GlassListSkeletonPage), findsOneWidget);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/services/formula_text_parser.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
@@ -39,7 +40,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
         ),
         child: SafeArea(
           child: materialsAsync.when(
-            loading: () => const Center(child: CupertinoActivityIndicator()),
+            loading: () => const GlassListSkeletonPage(),
             error: (e, _) => Center(child: Text('$e')),
             data: (catalog) {
               final parsed =

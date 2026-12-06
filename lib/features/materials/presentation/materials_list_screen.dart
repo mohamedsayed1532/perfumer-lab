@@ -5,6 +5,7 @@ import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/fuzzy_search.dart';
 import 'package:perfumery_lab/features/utilities/presentation/qr_scanner_screen.dart';
@@ -245,9 +246,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                 ],
               );
             },
-            loading: () => const SliverFillRemaining(
-              child: Center(child: CupertinoActivityIndicator()),
-            ),
+            loading: () => const MaterialsSkeletonSliver(),
             error: (err, _) => SliverFillRemaining(
               child: Center(child: Text('Error: $err')),
             ),
