@@ -20,29 +20,6 @@
 
 ---
 
-## What's New in V1.0.3
-
-- **2-Stage Guided Bench Compounding**: Set your target batch quantity first, inspect required ingredients and low-stock warnings in the Prep Checklist, then weigh one material at a time with pre-filled targets, `g` ↔ `ml` toggle, automatic screen **Wakelock**, and live **BLE Scale** support (`universal_ble`).
-- **Offline PDF Formula Sheets & Bottle QR Labels**: Generate and share A4 Formula & IFRA 51st Compliance PDFs (with bundled offline NotoSans + NotoSansArabic fonts), generate/print Bottle QR Labels (`pretty_qr_code`), and scan material QR/barcodes (`mobile_scanner`).
-- **Perfumer Workbench Tools**:
-  - **Dilution Maker**: Prepare `10%` / `1%` / custom dilutions in DPG/Ethanol/TEC/IPM and atomically deduct neat stock.
-  - **Accords & Explode Accord**: Save formulas as reusable Accords, insert them, or explode them into constituent raw materials for accurate IFRA/costing.
-  - **Smart Paste & Normalize 1,000 ppt**: Paste text ingredient lists matched via typo-tolerant **Fuzzy Search** (`fuzzy`) and normalize any formula to `1,000.00 ppt`.
-  - **Compare Formulas, Odor Radar & Stability Advisor**: Side-by-side PPT/pyramid diffing, interactive Odor Profile Radar Chart, and automated discoloration/oxidation/cloudiness advisories.
-  - **Maceration Helper (w/w% in grams) & Blotter Timer**: Exact scale weights for alcohol & distilled water finishing, plus a stopwatch with `30m` / `4h` evaporation stage reminders.
-- **Inventory Exports, Backups, Security & Notifications**: Export `.xlsx` (`excel_plus`) & `.csv`, export compressed `.zip` backups (`archive`), Low-Stock Shopping List share, local aging/low-stock notifications (`flutter_local_notifications`), compressed blotter photos (`image_picker` + `flutter_image_compress_lite`), **Biometric App Lock** (`local_auth`), standalone Language page, **iOS 26 Liquid Glass Floating Popover Menus**, and Liquid Glass **Skeleton Load Pages**.
-
----
-
-## What's New in V1.0.2
-
-- **Liquid Glass UI Overhaul**: Frosted translucent surfaces, specular borders, unified Liquid Glass search capsules, segmented controls, action pills, and floating `GlassTabBar` across all 6 tabs and modal sheets.
-- **Smooth 60fps Scrolling**: Eliminated per-card live shader overhead in scrollable lists, isolated ambient background layers, and converted long taxonomy lists to lazy builders.
-- **Full Localization & RTL Polish**: Complete Arabic (RTL), English, French, and Italian translations, proper bidirectional CAS/IUPAC/formula-title handling, and clean GHS safety badges.
-- **Costing & Pricing Engine**: Live inventory valuation charts, per-formula/ready-oil COGS & bottle pricing overrides, and multiplier/margin modes.
-
----
-
 ## Features & Screenshots
 
 ### 1. Formulas Studio & Bench Compounding
