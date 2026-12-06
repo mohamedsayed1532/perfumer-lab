@@ -132,7 +132,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
             const SizedBox(height: 8),
             CupertinoTextField(
               controller: _colorController,
-              placeholder: 'Pale straw, amber, colorless',
+              placeholder: l10n.colorPlaceholderHint,
               padding: const EdgeInsets.all(12),
             ),
             const SizedBox(height: 24),
@@ -233,7 +233,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Attach Blotter Photo',
+                        l10n.attachBlotterPhotoBtn,
                         style: TextStyle(
                           fontSize: 13,
                           color: AppColors.label.resolveFrom(context),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/lab_notification_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -39,11 +40,12 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
     super.dispose();
   }
 
-  String _currentStage(Duration d) {
-    if (d.inMinutes < 15) return 'Top Notes (0–15 min)';
-    if (d.inHours < 4) return 'Heart Notes (15m–4h)';
-    if (d.inHours < 12) return 'Base Notes (4h–12h)';
-    return 'Deep Drydown (12h+)';
+  String _currentStage(BuildContext context, Duration d) {
+    final l10n = context.l10n;
+    if (d.inMinutes < 15) return l10n.blotterTopNotesStage;
+    if (d.inHours < 4) return l10n.blotterHeartNotesStage;
+    if (d.inHours < 12) return l10n.blotterBaseNotesStage;
+    return l10n.blotterDeepDrydownStage;
   }
 
   String _formatDuration(Duration d) {
@@ -72,7 +74,7 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
       _logs.insert(
         0,
         _BlotterLogEntry(
-          stage: _currentStage(_elapsed),
+          stage: _currentStage(context, _elapsed),
           elapsed: _elapsed,
           note: txt,
         ),
@@ -83,8 +85,9 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final accent = AppColors.accent.resolveFrom(context);
-    final stage = _currentStage(_elapsed);
+    final stage = _currentStage(context, _elapsed);
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
@@ -92,8 +95,8 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
           middle: Text(widget.formulaName == null
-              ? 'Blotter Longevity Timer'
-              : 'Blotter: ${widget.formulaName}'),
+              ? l10n.blotterTimerTitle
+              : l10n.blotterWithName(widget.formulaName!)),
         ),
         child: SafeArea(
           child: ListView(
@@ -124,7 +127,7 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 24, vertical: 10),
                           onPressed: _toggleTimer,
-                          child: Text(_running ? 'Pause' : 'Start Strip'),
+                          child: Text(_running ? l10n.pauseLabel : l10n.startStripLabel),
                         ),
                         const SizedBox(width: 10),
                         CupertinoButton(
@@ -140,7 +143,7 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                             });
                           },
                           child: Text(
-                            'Reset',
+                            l10n.resetLabel,
                             style: TextStyle(
                                 color: AppColors.label.resolveFrom(context)),
                           ),
@@ -157,13 +160,14 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                             LabNotificationService.instance
                                 .scheduleAgingReadyNotification(
                               batchId: 'blotter_30m',
-                              batchTitle:
-                                  '${widget.formulaName ?? "Blotter"} Heart Check (30m)',
+                              batchTitle: l10n.blotterHeartCheck30m(
+                                widget.formulaName ?? l10n.blotterGenericName,
+                              ),
                               readyAt: DateTime.now()
                                   .add(const Duration(minutes: 30)),
                             );
                           },
-                          child: const Text('Remind @ 30m'),
+                          child: Text(l10n.remind30mBtn),
                         ),
                         CupertinoButton(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -171,13 +175,14 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                             LabNotificationService.instance
                                 .scheduleAgingReadyNotification(
                               batchId: 'blotter_4h',
-                              batchTitle:
-                                  '${widget.formulaName ?? "Blotter"} Base Check (4h)',
+                              batchTitle: l10n.blotterBaseCheck4h(
+                                widget.formulaName ?? l10n.blotterGenericName,
+                              ),
                               readyAt:
                                   DateTime.now().add(const Duration(hours: 4)),
                             );
                           },
-                          child: const Text('Remind @ 4h'),
+                          child: Text(l10n.remind4hBtn),
                         ),
                       ],
                     ),
@@ -193,7 +198,7 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                     Expanded(
                       child: CupertinoTextField(
                         controller: _noteController,
-                        placeholder: 'Log projection, drydown, character...',
+                        placeholder: l10n.blotterLogPlaceholder,
                         padding: const EdgeInsets.all(10),
                       ),
                     ),
@@ -202,7 +207,7 @@ class _BlotterTimerScreenState extends State<BlotterTimerScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 10),
                       onPressed: _addNote,
-                      child: const Text('Log'),
+                      child: Text(l10n.logBtn),
                     ),
                   ],
                 ),

@@ -12,6 +12,7 @@ import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
+import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import '../data/materials_repository.dart';
@@ -588,7 +589,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   Widget _buildDivider() {
     return Container(
       height: 0.5,
-      margin: const EdgeInsets.only(left: 16),
+      margin: const EdgeInsetsDirectional.only(start: 16),
       color: AppColors.separator.resolveFrom(context),
     );
   }
@@ -600,54 +601,50 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Default Solvent',
+            context.l10n.defaultSolvent,
             style: TextStyle(
               fontSize: 15,
               color: AppColors.label.resolveFrom(context),
             ),
           ),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: () {
-              showCupertinoModalPopup(
-                context: context,
-                builder: (ctx) => CupertinoActionSheet(
-                  title: const Text('Select Default Solvent'),
+          Builder(
+            builder: (btnCtx) => CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () {
+                showGlassPopoverMenu(
+                  anchorContext: btnCtx,
+                  width: 240,
                   actions: solventOptions
                       .map(
-                        (solv) => CupertinoActionSheetAction(
-                          onPressed: () {
+                        (solv) => GlassPopoverAction(
+                          label: solv,
+                          isSelected: _defaultSolvent == solv,
+                          onTap: () {
                             _markDirty();
                             setState(() => _defaultSolvent = solv);
-                            Navigator.pop(ctx);
                           },
-                          child: Text(solv),
                         ),
                       )
                       .toList(),
-                  cancelButton: CupertinoActionSheetAction(
-                    child: const Text('Cancel'),
-                    onPressed: () => Navigator.pop(ctx),
+                );
+              },
+              child: Row(
+                children: [
+                  Text(
+                    _defaultSolvent.split(' ')[0],
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColors.accent.resolveFrom(context),
+                    ),
                   ),
-                ),
-              );
-            },
-            child: Row(
-              children: [
-                Text(
-                  _defaultSolvent.split(' ')[0],
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: AppColors.accent.resolveFrom(context),
+                  const SizedBox(width: 4),
+                  Icon(
+                    CupertinoIcons.chevron_up_chevron_down,
+                    size: 14,
+                    color: AppColors.secondaryLabel.resolveFrom(context),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(
-                  CupertinoIcons.chevron_up_chevron_down,
-                  size: 14,
-                  color: AppColors.secondaryLabel.resolveFrom(context),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -662,7 +659,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Intensity: $_intensity / 5',
+            context.l10n.intensityWithScore(_intensity.toString()),
             style: TextStyle(
               fontSize: 15,
               color: AppColors.label.resolveFrom(context),

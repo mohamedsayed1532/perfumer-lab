@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:printing/printing.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -73,6 +74,7 @@ class BottleQrLabelScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final accent = AppColors.accent.resolveFrom(context);
 
     return LiquidGlassBackground(
@@ -80,7 +82,7 @@ class BottleQrLabelScreen extends StatelessWidget {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Bottle QR Label'),
+          middle: Text(l10n.bottleQrLabel),
         ),
         child: SafeArea(
           child: Center(
@@ -132,7 +134,7 @@ class BottleQrLabelScreen extends StatelessWidget {
                               color: AppColors.onAccent(context),
                             ),
                             const SizedBox(width: 8),
-                            const Text('Print / Share Label PDF'),
+                            Text(l10n.printShareLabelPdfBtn),
                           ],
                         ),
                       ),

@@ -241,8 +241,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.eyedropper_halffull,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Dilution Maker',
-                      subtitle: 'Prepare 10% / 1% dilutions & deduct stock',
+                      title: l10n.dilutionMakerTitle,
+                      subtitle: l10n.dilutionMakerSub,
                       onTap: () => Navigator.push(
                         context,
                         CupertinoPageRoute(
@@ -255,8 +255,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.tuningfork,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Maceration Dilution (g)',
-                      subtitle: 'Compute exact alcohol & water grams (w/w%)',
+                      title: l10n.macerationDilutionTitle,
+                      subtitle: l10n.macerationDilutionSub,
                       onTap: () => Navigator.push(
                         context,
                         CupertinoPageRoute(
@@ -269,8 +269,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.timer_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Blotter Longevity Timer',
-                      subtitle: 'Track Top, Heart, Base & Drydown evolution',
+                      title: l10n.blotterTimerTitle,
+                      subtitle: l10n.blotterTimerSub,
                       onTap: () => Navigator.push(
                         context,
                         CupertinoPageRoute(
@@ -283,8 +283,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.layers_alt_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Saved Accords Library',
-                      subtitle: 'Manage reusable accords & sub-formulas',
+                      title: l10n.savedAccordsLibraryTitle,
+                      subtitle: l10n.savedAccordsLibrarySub,
                       onTap: () => Navigator.push(
                         context,
                         CupertinoPageRoute(
@@ -365,8 +365,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.doc_chart_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Export Excel (.xlsx)',
-                      subtitle: 'Materials inventory & costing workbook',
+                      title: l10n.exportExcelTitle,
+                      subtitle: l10n.exportExcelSub,
                       onTap: () async {
                         await LabHaptics.selection();
                         await ref
@@ -379,8 +379,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.archivebox_fill,
                       iconColor: AppColors.accent.resolveFrom(context),
-                      title: 'Export ZIP Backup',
-                      subtitle: 'Compressed full database archive (.zip)',
+                      title: l10n.exportZipBackupTitle,
+                      subtitle: l10n.exportZipBackupSub,
                       onTap: () async {
                         await LabHaptics.selection();
                         await backupService.exportZipBackup();
@@ -391,8 +391,8 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       context,
                       icon: CupertinoIcons.cart_fill,
                       iconColor: CupertinoColors.systemOrange,
-                      title: 'Low-Stock Shopping List',
-                      subtitle: 'View & share materials below threshold',
+                      title: l10n.lowStockShoppingListTitle,
+                      subtitle: l10n.lowStockShoppingListSub,
                       onTap: () => Navigator.push(
                         context,
                         CupertinoPageRoute(
@@ -415,7 +415,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Biometric App Lock',
+                              l10n.biometricAppLockTitle,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -431,6 +431,11 @@ class LabUtilitiesScreen extends ConsumerWidget {
                                     .setBiometricLockEnabled(false);
                                 return;
                               }
+                              final lockReason = l10n.enableBiometricLockReason;
+                              final unavailableTitle =
+                                  l10n.biometricsUnavailableTitle;
+                              final unavailableMsg =
+                                  l10n.biometricsUnavailableMsg;
                               final supported = await BiometricLockService
                                   .instance
                                   .isSupported();
@@ -438,15 +443,14 @@ class LabUtilitiesScreen extends ConsumerWidget {
                                 if (context.mounted) {
                                   _showInfoDialog(
                                     context,
-                                    'Biometrics Unavailable',
-                                    'No biometric hardware or passcode lock is configured on this device.',
+                                    unavailableTitle,
+                                    unavailableMsg,
                                   );
                                 }
                                 return;
                               }
                               final ok = await BiometricLockService.instance
-                                  .authenticate(
-                                      reason: 'Enable Biometric App Lock');
+                                  .authenticate(reason: lockReason);
                               if (ok) {
                                 await prefsNotifier
                                     .setBiometricLockEnabled(true);

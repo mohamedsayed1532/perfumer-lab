@@ -89,11 +89,37 @@ class LabBackupService {
     );
   }
 
-  /// Imports database backup from selected JSON file.
+  /// Decodes a `.json` or `.zip` backup payload into a JSON map.
+  static Map<String, dynamic> decodeBackupBytes(List<int> bytes) {
+    final String content;
+    if (bytes.length >= 2 && bytes[0] == 0x50 && bytes[1] == 0x4B) {
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final jsonFiles = archive.files
+          .where((f) => f.isFile && f.name.toLowerCase().endsWith('.json'))
+          .toList();
+      if (jsonFiles.isEmpty) {
+        throw const FormatException('No JSON backup found in ZIP archive.');
+      }
+      final preferred = jsonFiles.firstWhere(
+        (f) => f.name == 'backup.json' || f.name.endsWith('/backup.json'),
+        orElse: () => jsonFiles.first,
+      );
+      content = utf8.decode(preferred.content as List<int>);
+    } else {
+      content = utf8.decode(bytes);
+    }
+    final decoded = jsonDecode(content);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Backup root is not a JSON object.');
+    }
+    return decoded;
+  }
+
+  /// Imports database backup from a selected JSON or ZIP file.
   Future<int> importDatabaseBackup() async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['json'],
+      allowedExtensions: ['json', 'zip'],
     );
 
     if (files.isEmpty || files.first.path == null) {
@@ -101,8 +127,8 @@ class LabBackupService {
     }
 
     final file = File(files.first.path!);
-    final content = await file.readAsString();
-    final Map<String, dynamic> data = jsonDecode(content);
+    final bytes = await file.readAsBytes();
+    final Map<String, dynamic> data = decodeBackupBytes(bytes);
 
     int restoredCount = 0;
 

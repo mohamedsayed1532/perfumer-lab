@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
@@ -44,6 +45,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final allAsync = ref.watch(formulasWithItemsStreamProvider);
     final accent = AppColors.accent.resolveFrom(context);
 
@@ -52,7 +54,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Compare Formulas'),
+          middle: Text(l10n.compareFormulas),
         ),
         child: SafeArea(
           child: allAsync.when(
@@ -65,7 +67,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
               if (candidates.isEmpty) {
                 return Center(
                   child: Text(
-                    'Create at least 2 formulas to compare.',
+                    l10n.needTwoFormulasToCompare,
                     style: AppTypography.subheadline(context),
                   ),
                 );
@@ -109,7 +111,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'BASE',
+                                    l10n.compareBaseBadge,
                                     style: AppTypography.caption1(context),
                                   ),
                                   Text(
@@ -135,7 +137,7 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      'COMPARE WITH ▾',
+                                      l10n.compareWithDropdown,
                                       style: AppTypography.caption1(context)
                                           .copyWith(color: accent),
                                     ),
@@ -152,16 +154,18 @@ class _FormulaCompareScreenState extends ConsumerState<FormulaCompareScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        _pyramidRow(context, 'Top', pA['top']!, pB['top']!),
                         _pyramidRow(
-                            context, 'Heart', pA['heart']!, pB['heart']!),
-                        _pyramidRow(context, 'Base', pA['base']!, pB['base']!),
+                            context, l10n.topLabel, pA['top']!, pB['top']!),
+                        _pyramidRow(
+                            context, l10n.heartLabel, pA['heart']!, pB['heart']!),
+                        _pyramidRow(
+                            context, l10n.baseLabel, pA['base']!, pB['base']!),
                       ],
                     ),
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'INGREDIENT PPT DIFF',
+                    l10n.ingredientPptDiffHeader,
                     style: AppTypography.caption1(context).copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.secondaryLabel.resolveFrom(context),

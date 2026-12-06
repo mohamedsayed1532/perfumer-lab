@@ -447,10 +447,10 @@
   "batchNameLabel": "Batch Name",
   "totalFinishedWeight": "Total Finished Weight (g)",
   "concentrationPercentLabel": "Concentration (%)",
-  "distilledWaterLabel": "Distilled Water (%)",
+  "distilledWaterLabel": "Distilled Water",
   "benchScaleRecipe": "Bench scale weigh-in recipe",
   "fragranceOilFo": "Fragrance Oil (FO)",
-  "perfumersAlcohol96": "96° Perfumer’s Alcohol",
+  "perfumersAlcohol96": "Perfumer’s Alcohol 96°",
   "distilledWater": "Distilled Water",
   "ofTotalSolution": "{percent}% of total solution",
   "@ofTotalSolution": {
@@ -787,7 +787,7 @@
       }
     }
   },
-  "bottleWeightsBreakdown": "\u200E{oilGrams} g oil • \u200E{alcoholGrams} g alc",
+  "bottleWeightsBreakdown": "‎{oilGrams} g oil • ‎{alcoholGrams} g alc",
   "@bottleWeightsBreakdown": {
     "placeholders": {
       "oilGrams": {
@@ -798,7 +798,7 @@
       }
     }
   },
-  "bottleWeightsWithWater": "\u200E{oilGrams} g oil • \u200E{alcoholGrams} g alc • \u200E{waterGrams} g water",
+  "bottleWeightsWithWater": "‎{oilGrams} g oil • ‎{alcoholGrams} g alc • ‎{waterGrams} g water",
   "@bottleWeightsWithWater": {
     "placeholders": {
       "oilGrams": {
@@ -849,5 +849,429 @@
   "ghsExplosive": "EXPLOSIVE",
   "ghsCompressedGas": "COMPRESSED GAS",
   "gramUnitShort": "g",
-  "exportFormulaPdf": "Export / Print PDF"
+  "exportFormulaPdf": "Export / Print PDF",
+  "ifraCat1Desc": "Cat 1 · Lip & Oral",
+  "ifraCat2Desc": "Cat 2 · Deodorants",
+  "ifraCat3Desc": "Cat 3 · Face / Shaved Skin",
+  "ifraCat4Desc": "Cat 4 · Fine Fragrance",
+  "ifraCat5ADesc": "Cat 5A · Body Lotion",
+  "ifraCat9Desc": "Cat 9 · Soap / Rinse-Off",
+  "ifraCat10ADesc": "Cat 10A · Diffusers / Home",
+  "ifraCat12Desc": "Cat 12 · Candles / Air Care",
+  "ifra51stProhibited": "IFRA 51st PROHIBITED",
+  "bottleQrLabel": "Bottle QR Label",
+  "compareFormulas": "Compare Formulas",
+  "normalizeTo1000Ppt": "Normalize to 1,000 ppt",
+  "smartPasteIngredients": "Smart Paste Ingredients",
+  "saveAsReusableAccord": "Save as Reusable Accord",
+  "insertSavedAccord": "Insert Saved Accord",
+  "blotterLongevityTimer": "Blotter Longevity Timer",
+  "accordPartsTitle": "{name} ({count} parts)",
+  "@accordPartsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "explodeAccordIntoMaterials": "Explode Accord into Raw Materials",
+  "editAccordQuantity": "Edit Accord Quantity",
+  "accordSuffix": "{name} Accord",
+  "@accordSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "formulaNamePlaceholder": "Formula Name",
+  "versionModTagPlaceholder": "Version / Mod Tag",
+  "stabilitySchiffTitle": "Schiff Base & Browning Risk",
+  "stabilitySchiffDetail": "Vanillin/aldehydes combined with Methyl Anthranilate or Indole can darken significantly over maceration.",
+  "stabilityVanillinTitle": "High Vanillin Color Shift",
+  "stabilityVanillinDetail": "Over 8% neat vanillin/ethyl vanillin can turn amber/brown in UV light; store in amber glass.",
+  "stabilityAldehydeTitle": "Aldehyde Oxidation Advisory",
+  "stabilityAldehydeDetail": "Significant aldehyde/citral load without BHT or Tocopherol; keep chilled and nitrogen-blanketed if possible.",
+  "stabilityCloudinessTitle": "Potential Cloudiness at Low Strength",
+  "stabilityCloudinessDetail": "High terpene/citrus ratio (>25%) in <12% concentration may haze if water is added; chill-filter before bottling.",
+  "benchIfraWarningContent": "This formula contains {violations} restricted ingredient(s) exceeding safe limits at {conc}% concentration.\n\nProceed only if compounding for technical evaluation or blotter testing.",
+  "@benchIfraWarningContent": {
+    "placeholders": {
+      "violations": {
+        "type": "String"
+      },
+      "conc": {
+        "type": "String"
+      }
+    }
+  },
+  "batchMassColon": "Batch Mass:",
+  "requiredMaterialsCount": "REQUIRED MATERIALS ({count})",
+  "@requiredMaterialsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStockCount": "{count} low stock",
+  "@lowStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dilutionStockLine": "{dilution}% · Stock {stock} g",
+  "@dilutionStockLine": {
+    "placeholders": {
+      "dilution": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "startCompoundingMass": "Start Compounding ({grams}g)",
+  "@startCompoundingMass": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "stepLabel": "Step",
+  "noteStepTag": "{note} · #{index}",
+  "@noteStepTag": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "prepListBtn": "Prep List",
+  "dilutionStockDetail": "{dilution}% dilution · Stock: {stock} g",
+  "@dilutionStockDetail": {
+    "placeholders": {
+      "dilution": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "targetVolumeDensity": "TARGET VOLUME (d={density})",
+  "@targetVolumeDensity": {
+    "placeholders": {
+      "density": {
+        "type": "String"
+      }
+    }
+  },
+  "targetWeightHeader": "TARGET WEIGHT",
+  "switchToGrams": "Switch to g",
+  "tapForMl": "Tap for ml",
+  "doneNextMaterial": "Done · Next Material",
+  "previousStepBtn": "← Previous",
+  "skipStepBtn": "Skip →",
+  "batchWithNumber": "Batch {batch}",
+  "@batchWithNumber": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "yieldWeighedLabel": "YIELD WEIGHED",
+  "agingStageLabel": "AGING STAGE",
+  "maturation14dValue": "Maturation (14d)",
+  "inventoryLabel": "INVENTORY",
+  "deductedCountValue": "{count} Deducted",
+  "@deductedCountValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stockDeductionSummary": "STOCK DEDUCTION SUMMARY",
+  "deductedGramsLine": "Deducted: {grams} g",
+  "@deductedGramsLine": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsLeftShort": "{grams} g left",
+  "@gramsLeftShort": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "depletedDeficit": "Depleted Deficit",
+  "lowStockAlert": "Low Stock Alert",
+  "exportLabBatchSheetBtn": "Export Lab Batch Sheet (Print / Share)",
+  "calcMacerationBtn": "Calculate Alcohol & Water for Maceration (g)",
+  "dilutionMakerTitle": "Dilution Maker",
+  "dilutionMakerSub": "Prepare 10% / 1% dilutions & deduct stock",
+  "macerationDilutionTitle": "Maceration Dilution (g)",
+  "macerationDilutionSub": "Compute exact alcohol & water grams (w/w%)",
+  "blotterTimerTitle": "Blotter Longevity Timer",
+  "blotterTimerSub": "Track Top, Heart, Base & Drydown evolution",
+  "savedAccordsLibraryTitle": "Saved Accords Library",
+  "savedAccordsLibrarySub": "Manage reusable accords & sub-formulas",
+  "exportExcelTitle": "Export Excel (.xlsx)",
+  "exportExcelSub": "Materials inventory & costing workbook",
+  "exportZipBackupTitle": "Export ZIP Backup",
+  "exportZipBackupSub": "Compressed full database archive (.zip)",
+  "lowStockShoppingListTitle": "Low-Stock Shopping List",
+  "lowStockShoppingListSub": "View & share materials below threshold",
+  "biometricAppLockTitle": "Biometric App Lock",
+  "biometricsUnavailableTitle": "Biometrics Unavailable",
+  "biometricsUnavailableMsg": "No biometric hardware or passcode lock is configured on this device.",
+  "enableBiometricLockReason": "Enable Biometric App Lock",
+  "noRawMaterialsAvailable": "No raw materials available.",
+  "sourceMaterialWithDilution": "SOURCE MATERIAL ({dilution}%)",
+  "@sourceMaterialWithDilution": {
+    "placeholders": {
+      "dilution": {
+        "type": "String"
+      }
+    }
+  },
+  "stockColonGrams": "Stock: {grams} g",
+  "@stockColonGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "targetConcentrationPercentLabel": "Target Concentration %",
+  "totalDilutionBatchWeightG": "Total Dilution Batch Weight (g)",
+  "carrierSolventLabel": "Carrier / Solvent",
+  "weighOnScaleHeader": "WEIGH ON SCALE",
+  "dilutionSavedTitle": "Dilution Saved",
+  "dilutionSavedMsg": "Used {used} g of {name} + {solventGrams} g {solvent}.\nAdded {batch} g to diluted stock.",
+  "@dilutionSavedMsg": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "solventGrams": {
+        "type": "String"
+      },
+      "solvent": {
+        "type": "String"
+      },
+      "batch": {
+        "type": "String"
+      }
+    }
+  },
+  "mixDilutionUpdateStockBtn": "Mix Dilution & Update Stock",
+  "actualConcentrateOnScale": "Actual Concentrate Oil on Scale (g)",
+  "targetStrengthWw": "Target Strength % (w/w)",
+  "distilledWaterWw": "Distilled Water % (w/w)",
+  "addOnScaleGramsHeader": "ADD ON SCALE (GRAMS)",
+  "totalFinishedBatch": "Total Finished Batch",
+  "blotterTopNotesStage": "Top Notes (0–15 min)",
+  "blotterHeartNotesStage": "Heart Notes (15m–4h)",
+  "blotterBaseNotesStage": "Base Notes (4h–12h)",
+  "blotterDeepDrydownStage": "Deep Drydown (12h+)",
+  "blotterWithName": "Blotter: {name}",
+  "@blotterWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pauseLabel": "Pause",
+  "startStripLabel": "Start Strip",
+  "resetLabel": "Reset",
+  "remind30mBtn": "Remind @ 30m",
+  "remind4hBtn": "Remind @ 4h",
+  "blotterHeartCheck30m": "{name} Heart Check (30m)",
+  "@blotterHeartCheck30m": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blotterBaseCheck4h": "{name} Base Check (4h)",
+  "@blotterBaseCheck4h": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blotterLogPlaceholder": "Log projection, drydown, character...",
+  "logBtn": "Log",
+  "blotterGenericName": "Blotter",
+  "savedAccordsTitle": "Saved Accords",
+  "noSavedAccordsMsg": "No saved accords yet.\nOpen any formula -> \"...\" -> \"Save as Reusable Accord\".",
+  "accordMatsPpt": "{count} mats · {ppt} ppt",
+  "@accordMatsPpt": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "ppt": {
+        "type": "String"
+      }
+    }
+  },
+  "insertAccordBtn": "Insert Accord",
+  "insertAndExplodeBtn": "Insert & Explode",
+  "targetPptInFormulaTitle": "Target PPT in Formula",
+  "insertBtn": "Insert",
+  "smartFormulaPasteTitle": "Smart Formula Paste",
+  "smartPasteInstructions": "Paste lines like: \"Bergamot 120\" or \"Ambroxan 10%: 45\"",
+  "parsedMatchesEmpty": "Parsed matches will appear here",
+  "unmatchedMaterialName": "Unmatched: {name}",
+  "@unmatchedMaterialName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smartPasteInputMeta": "Input: \"{name}\" · {dilution}%",
+  "@smartPasteInputMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "dilution": {
+        "type": "String"
+      }
+    }
+  },
+  "addMatchedIngredientsBtn": "Add {count} Matched Ingredient(s)",
+  "@addMatchedIngredientsBtn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "needTwoFormulasToCompare": "Create at least 2 formulas to compare.",
+  "compareBaseBadge": "BASE",
+  "compareWithDropdown": "COMPARE WITH ▾",
+  "topLabel": "Top",
+  "heartLabel": "Heart",
+  "baseLabel": "Base",
+  "ingredientPptDiffHeader": "INGREDIENT PPT DIFF",
+  "noCasLabel": "No CAS",
+  "lowStockShareHeader": "Perfumer Lab — Low Stock (<={threshold} g)",
+  "@lowStockShareHeader": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "rawMaterialsRestockSubject": "Raw Materials Restock List",
+  "thresholdLeGrams": "<= {grams} g",
+  "@thresholdLeGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "allMaterialsAboveThreshold": "All materials are above {grams} g.",
+  "@allMaterialsAboveThreshold": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "casWithNumber": "CAS {cas}",
+  "@casWithNumber": {
+    "placeholders": {
+      "cas": {
+        "type": "String"
+      }
+    }
+  },
+  "printShareLabelPdfBtn": "Print / Share Label PDF",
+  "scanBottleBatchQrTitle": "Scan Bottle / Batch QR",
+  "pointCameraQrHint": "Point camera at a Perfumer Lab QR label or material barcode",
+  "bluetoothUnavailableError": "Bluetooth unavailable: {error}",
+  "@bluetoothUnavailableError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "connectingToDevice": "Connecting to {device}...",
+  "@connectingToDevice": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedPlaceWeight": "Connected to {device}. Place weight on scale.",
+  "@connectedPlaceWeight": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionFailedError": "Connection failed: {error}",
+  "@connectionFailedError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bleLabScaleTitle": "BLE Lab Scale",
+  "stopBtn": "Stop",
+  "scanBtn": "Scan",
+  "waitingForReading": "Waiting for reading...",
+  "useWeightBtn": "Use Weight",
+  "scanningForBleScales": "Scanning for BLE scales...",
+  "noBleDevicesFound": "No BLE devices found.",
+  "unnamedBleDevice": "Unnamed BLE Device",
+  "attachBlotterPhotoBtn": "Attach Blotter Photo",
+  "colorPlaceholderHint": "Pale straw, amber, colorless",
+  "intensityWithScore": "Intensity: {score} / 5",
+  "@intensityWithScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "approxMlLine": "≈ {ml} ml",
+  "@approxMlLine": {
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  }
 }

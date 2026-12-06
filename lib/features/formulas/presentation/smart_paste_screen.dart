@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/formula_text_parser.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -29,6 +30,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
 
     return LiquidGlassBackground(
@@ -36,7 +38,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Smart Formula Paste'),
+          middle: Text(l10n.smartFormulaPasteTitle),
         ),
         child: SafeArea(
           child: materialsAsync.when(
@@ -59,7 +61,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Paste lines like: "Bergamot 120" or "Ambroxan 10%: 45"',
+                            l10n.smartPasteInstructions,
                             style: AppTypography.caption1(context),
                           ),
                           const SizedBox(height: 8),
@@ -79,7 +81,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
                     child: parsed.isEmpty
                         ? Center(
                             child: Text(
-                              'Parsed matches will appear here',
+                              l10n.parsedMatchesEmpty,
                               style: AppTypography.subheadline(context),
                             ),
                           )
@@ -114,12 +116,17 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
                                         children: [
                                           Text(
                                             row.matchedMaterial?.name ??
-                                                'Unmatched: ${row.rawName}',
+                                                l10n.unmatchedMaterialName(
+                                                    row.rawName),
                                             style:
                                                 AppTypography.headline(context),
                                           ),
                                           Text(
-                                            'Input: "${row.rawName}" · ${row.dilutionPercent.toStringAsFixed(0)}%',
+                                            l10n.smartPasteInputMeta(
+                                              row.rawName,
+                                              row.dilutionPercent
+                                                  .toStringAsFixed(0),
+                                            ),
                                             style:
                                                 AppTypography.caption1(context),
                                           ),
@@ -167,7 +174,7 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
                                 if (context.mounted) Navigator.pop(context);
                               },
                         child: Text(
-                          'Add ${matched.length} Matched Ingredient(s)',
+                          l10n.addMatchedIngredientsBtn('${matched.length}'),
                         ),
                       ),
                     ),

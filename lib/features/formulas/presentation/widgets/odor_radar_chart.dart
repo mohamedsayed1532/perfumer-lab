@@ -40,6 +40,7 @@ class OdorRadarChart extends StatelessWidget {
           accent: accent,
           gridColor: gridColor,
           labelStyle: labelStyle,
+          textDirection: Directionality.of(context),
         ),
       ),
     );
@@ -51,12 +52,14 @@ class _OdorRadarPainter extends CustomPainter {
   final Color accent;
   final Color gridColor;
   final TextStyle labelStyle;
+  final TextDirection textDirection;
 
   _OdorRadarPainter({
     required this.axes,
     required this.accent,
     required this.gridColor,
     required this.labelStyle,
+    this.textDirection = TextDirection.ltr,
   });
 
   @override
@@ -114,7 +117,7 @@ class _OdorRadarPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(text: axes[i].label, style: labelStyle),
         textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
       )..layout(maxWidth: 78);
       final labelPt = Offset(
         center.dx +

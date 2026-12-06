@@ -821,7 +821,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get concentrationPercentLabel => 'Concentrazione (%)';
 
   @override
-  String get distilledWaterLabel => 'Acqua distillata (%)';
+  String get distilledWaterLabel => 'Acqua distillata';
 
   @override
   String get benchScaleRecipe => 'Ricetta per bilancia da banco';
@@ -830,7 +830,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get fragranceOilFo => 'Olio profumato (FO)';
 
   @override
-  String get perfumersAlcohol96 => 'Alcol per profumeria 96°';
+  String get perfumersAlcohol96 => 'Alcol da profumeria 96°';
 
   @override
   String get distilledWater => 'Acqua distillata';
@@ -1483,4 +1483,557 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exportFormulaPdf => 'Esporta / Stampa PDF';
+
+  @override
+  String get ifraCat1Desc => 'Cat 1 · Labbra e orale';
+
+  @override
+  String get ifraCat2Desc => 'Cat 2 · Deodoranti';
+
+  @override
+  String get ifraCat3Desc => 'Cat 3 · Viso / pelle rasata';
+
+  @override
+  String get ifraCat4Desc => 'Cat 4 · Profumeria fine';
+
+  @override
+  String get ifraCat5ADesc => 'Cat 5A · Lozione corpo';
+
+  @override
+  String get ifraCat9Desc => 'Cat 9 · Sapone / a risciacquo';
+
+  @override
+  String get ifraCat10ADesc => 'Cat 10A · Diffusori / casa';
+
+  @override
+  String get ifraCat12Desc => 'Cat 12 · Candele / deodoranti';
+
+  @override
+  String get ifra51stProhibited => 'VIETATO IFRA 51ª';
+
+  @override
+  String get bottleQrLabel => 'Etichetta QR flacone';
+
+  @override
+  String get compareFormulas => 'Confronta formule';
+
+  @override
+  String get normalizeTo1000Ppt => 'Normalizza a 1.000 ppt';
+
+  @override
+  String get smartPasteIngredients => 'Incolla intelligente ingredienti';
+
+  @override
+  String get saveAsReusableAccord => 'Salva come accordo riutilizzabile';
+
+  @override
+  String get insertSavedAccord => 'Inserisci accordo salvato';
+
+  @override
+  String get blotterLongevityTimer => 'Timer persistenza su mouillette';
+
+  @override
+  String accordPartsTitle(String name, String count) {
+    return '$name ($count parti)';
+  }
+
+  @override
+  String get explodeAccordIntoMaterials => 'Esplodi accordo in materie prime';
+
+  @override
+  String get editAccordQuantity => 'Modifica quantità accordo';
+
+  @override
+  String accordSuffix(String name) {
+    return 'Accordo $name';
+  }
+
+  @override
+  String get formulaNamePlaceholder => 'Nome formula';
+
+  @override
+  String get versionModTagPlaceholder => 'Versione / tag Mod';
+
+  @override
+  String get stabilitySchiffTitle => 'Rischio base di Schiff e imbrunimento';
+
+  @override
+  String get stabilitySchiffDetail =>
+      'Vanillina/aldeidi combinati con metil antranilato o indolo possono scurire notevolmente durante la macerazione.';
+
+  @override
+  String get stabilityVanillinTitle => 'Viraggio colore da alta vanillina';
+
+  @override
+  String get stabilityVanillinDetail =>
+      'Oltre l\'8% di vanillina/etilvanillina pura può imbrunire ai raggi UV; conservare in vetro ambrato.';
+
+  @override
+  String get stabilityAldehydeTitle => 'Avviso ossidazione aldeidi';
+
+  @override
+  String get stabilityAldehydeDetail =>
+      'Elevato carico di aldeidi/citrale senza BHT o tocoferolo; conservare al fresco sotto azoto se possibile.';
+
+  @override
+  String get stabilityCloudinessTitle =>
+      'Possibile torbidità a bassa concentrazione';
+
+  @override
+  String get stabilityCloudinessDetail =>
+      'Alta quota di terpeni/agrumi (>25%) sotto il 12% può velarsi aggiungendo acqua; filtrare a freddo.';
+
+  @override
+  String benchIfraWarningContent(String violations, String conc) {
+    return 'Questa formula contiene $violations ingrediente/i con restrizioni oltre i limiti sicuri al $conc%.\n\nProcedi solo per valutazione tecnica o test su mouillette.';
+  }
+
+  @override
+  String get batchMassColon => 'Massa lotto:';
+
+  @override
+  String requiredMaterialsCount(String count) {
+    return 'MATERIE RICHIESTE ($count)';
+  }
+
+  @override
+  String lowStockCount(String count) {
+    return '$count scorte basse';
+  }
+
+  @override
+  String dilutionStockLine(String dilution, String stock) {
+    return '$dilution% · Scorta $stock g';
+  }
+
+  @override
+  String startCompoundingMass(String grams) {
+    return 'Inizia pesata (${grams}g)';
+  }
+
+  @override
+  String get stepLabel => 'Passaggio';
+
+  @override
+  String noteStepTag(String note, String index) {
+    return '$note · #$index';
+  }
+
+  @override
+  String get prepListBtn => 'Lista prep.';
+
+  @override
+  String dilutionStockDetail(String dilution, String stock) {
+    return 'Diluizione $dilution% · Scorta: $stock g';
+  }
+
+  @override
+  String targetVolumeDensity(String density) {
+    return 'VOLUME TARGET (d=$density)';
+  }
+
+  @override
+  String get targetWeightHeader => 'PESO TARGET';
+
+  @override
+  String get switchToGrams => 'Passa a g';
+
+  @override
+  String get tapForMl => 'Tocca per ml';
+
+  @override
+  String get doneNextMaterial => 'Fatto · Materia successiva';
+
+  @override
+  String get previousStepBtn => '← Precedente';
+
+  @override
+  String get skipStepBtn => 'Salta →';
+
+  @override
+  String batchWithNumber(String batch) {
+    return 'Lotto $batch';
+  }
+
+  @override
+  String get yieldWeighedLabel => 'RESA PESATA';
+
+  @override
+  String get agingStageLabel => 'FASE MATURAZIONE';
+
+  @override
+  String get maturation14dValue => 'Maturazione (14g)';
+
+  @override
+  String get inventoryLabel => 'INVENTARIO';
+
+  @override
+  String deductedCountValue(String count) {
+    return '$count scalati';
+  }
+
+  @override
+  String get stockDeductionSummary => 'RIEPILOGO SCALO SCORTE';
+
+  @override
+  String deductedGramsLine(String grams) {
+    return 'Scalati: $grams g';
+  }
+
+  @override
+  String gramsLeftShort(String grams) {
+    return '$grams g rimasti';
+  }
+
+  @override
+  String get depletedDeficit => 'Scorta esaurita';
+
+  @override
+  String get lowStockAlert => 'Avviso scorte basse';
+
+  @override
+  String get exportLabBatchSheetBtn =>
+      'Esporta scheda lotto (Stampa / Condividi)';
+
+  @override
+  String get calcMacerationBtn => 'Calcola alcol e acqua per macerazione (g)';
+
+  @override
+  String get dilutionMakerTitle => 'Calcolatore diluizioni';
+
+  @override
+  String get dilutionMakerSub =>
+      'Prepara diluizioni 10% / 1% e scala le scorte';
+
+  @override
+  String get macerationDilutionTitle => 'Diluizione macerazione (g)';
+
+  @override
+  String get macerationDilutionSub =>
+      'Calcola i grammi esatti di alcol e acqua (% p/p)';
+
+  @override
+  String get blotterTimerTitle => 'Timer persistenza mouillette';
+
+  @override
+  String get blotterTimerSub =>
+      'Traccia evoluzione testa, cuore, fondo e drydown';
+
+  @override
+  String get savedAccordsLibraryTitle => 'Libreria accordi salvati';
+
+  @override
+  String get savedAccordsLibrarySub =>
+      'Gestisci accordi riutilizzabili e sotto-formule';
+
+  @override
+  String get exportExcelTitle => 'Esporta Excel (.xlsx)';
+
+  @override
+  String get exportExcelSub => 'Cartella inventario materiali e costi';
+
+  @override
+  String get exportZipBackupTitle => 'Esporta backup ZIP';
+
+  @override
+  String get exportZipBackupSub => 'Archivio completo compresso (.zip)';
+
+  @override
+  String get lowStockShoppingListTitle => 'Lista materiali da ordinare';
+
+  @override
+  String get lowStockShoppingListSub =>
+      'Visualizza e condividi materie sotto soglia';
+
+  @override
+  String get biometricAppLockTitle => 'Blocco biometrico app';
+
+  @override
+  String get biometricsUnavailableTitle => 'Biometria non disponibile';
+
+  @override
+  String get biometricsUnavailableMsg =>
+      'Nessun sensore biometrico o codice di blocco configurato su questo dispositivo.';
+
+  @override
+  String get enableBiometricLockReason => 'Attiva blocco biometrico app';
+
+  @override
+  String get noRawMaterialsAvailable => 'Nessuna materia prima disponibile.';
+
+  @override
+  String sourceMaterialWithDilution(String dilution) {
+    return 'MATERIA DI PARTENZA ($dilution%)';
+  }
+
+  @override
+  String stockColonGrams(String grams) {
+    return 'Scorta: $grams g';
+  }
+
+  @override
+  String get targetConcentrationPercentLabel => 'Concentrazione target %';
+
+  @override
+  String get totalDilutionBatchWeightG => 'Peso totale lotto diluizione (g)';
+
+  @override
+  String get carrierSolventLabel => 'Solvente / Vettore';
+
+  @override
+  String get weighOnScaleHeader => 'DA PESARE SU BILANCIA';
+
+  @override
+  String get dilutionSavedTitle => 'Diluizione salvata';
+
+  @override
+  String dilutionSavedMsg(
+    String used,
+    String name,
+    String solventGrams,
+    String solvent,
+    String batch,
+  ) {
+    return 'Usati $used g di $name + $solventGrams g di $solvent.\nAggiunti $batch g alle scorte diluite.';
+  }
+
+  @override
+  String get mixDilutionUpdateStockBtn =>
+      'Miscela diluizione e aggiorna scorte';
+
+  @override
+  String get actualConcentrateOnScale =>
+      'Concentrato reale pesato su bilancia (g)';
+
+  @override
+  String get targetStrengthWw => 'Concentrazione target % (p/p)';
+
+  @override
+  String get distilledWaterWw => 'Acqua distillata % (p/p)';
+
+  @override
+  String get addOnScaleGramsHeader => 'AGGIUNGI SU BILANCIA (GRAMMI)';
+
+  @override
+  String get totalFinishedBatch => 'Lotto finito totale';
+
+  @override
+  String get blotterTopNotesStage => 'Note di testa (0–15 min)';
+
+  @override
+  String get blotterHeartNotesStage => 'Note di cuore (15m–4h)';
+
+  @override
+  String get blotterBaseNotesStage => 'Note di fondo (4h–12h)';
+
+  @override
+  String get blotterDeepDrydownStage => 'Drydown profondo (12h+)';
+
+  @override
+  String blotterWithName(String name) {
+    return 'Mouillette: $name';
+  }
+
+  @override
+  String get pauseLabel => 'Pausa';
+
+  @override
+  String get startStripLabel => 'Avvia test';
+
+  @override
+  String get resetLabel => 'Azzera';
+
+  @override
+  String get remind30mBtn => 'Ricorda tra 30m';
+
+  @override
+  String get remind4hBtn => 'Ricorda tra 4h';
+
+  @override
+  String blotterHeartCheck30m(String name) {
+    return 'Controllo cuore $name (30m)';
+  }
+
+  @override
+  String blotterBaseCheck4h(String name) {
+    return 'Controllo fondo $name (4h)';
+  }
+
+  @override
+  String get blotterLogPlaceholder =>
+      'Annota proiezione, drydown, carattere...';
+
+  @override
+  String get logBtn => 'Registra';
+
+  @override
+  String get blotterGenericName => 'Mouillette';
+
+  @override
+  String get savedAccordsTitle => 'Accordi salvati';
+
+  @override
+  String get noSavedAccordsMsg =>
+      'Nessun accordo salvato.\nApri una formula -> \"...\" -> \"Salva come accordo riutilizzabile\".';
+
+  @override
+  String accordMatsPpt(String count, String ppt) {
+    return '$count mat. · $ppt ppt';
+  }
+
+  @override
+  String get insertAccordBtn => 'Inserisci accordo';
+
+  @override
+  String get insertAndExplodeBtn => 'Inserisci ed esplodi';
+
+  @override
+  String get targetPptInFormulaTitle => 'PPT target nella formula';
+
+  @override
+  String get insertBtn => 'Inserisci';
+
+  @override
+  String get smartFormulaPasteTitle => 'Incolla intelligente formula';
+
+  @override
+  String get smartPasteInstructions =>
+      'Incolla righe tipo: \"Bergamot 120\" o \"Ambroxan 10%: 45\"';
+
+  @override
+  String get parsedMatchesEmpty =>
+      'Le corrispondenze analizzate appariranno qui';
+
+  @override
+  String unmatchedMaterialName(String name) {
+    return 'Non trovato: $name';
+  }
+
+  @override
+  String smartPasteInputMeta(String name, String dilution) {
+    return 'Input: \"$name\" · $dilution%';
+  }
+
+  @override
+  String addMatchedIngredientsBtn(String count) {
+    return 'Aggiungi $count ingrediente/i trovato/i';
+  }
+
+  @override
+  String get needTwoFormulasToCompare =>
+      'Crea almeno 2 formule per confrontarle.';
+
+  @override
+  String get compareBaseBadge => 'BASE';
+
+  @override
+  String get compareWithDropdown => 'CONFRONTA CON ▾';
+
+  @override
+  String get topLabel => 'Testa';
+
+  @override
+  String get heartLabel => 'Cuore';
+
+  @override
+  String get baseLabel => 'Fondo';
+
+  @override
+  String get ingredientPptDiffHeader => 'DIFFERENZA INGREDIENTI (PPT)';
+
+  @override
+  String get noCasLabel => 'Senza CAS';
+
+  @override
+  String lowStockShareHeader(String threshold) {
+    return 'Perfumer Lab — Scorte basse (≤ $threshold g)';
+  }
+
+  @override
+  String get rawMaterialsRestockSubject => 'Lista riassortimento materie prime';
+
+  @override
+  String thresholdLeGrams(String grams) {
+    return '≤ $grams g';
+  }
+
+  @override
+  String allMaterialsAboveThreshold(String grams) {
+    return 'Tutti i materiali superano $grams g.';
+  }
+
+  @override
+  String casWithNumber(String cas) {
+    return 'CAS $cas';
+  }
+
+  @override
+  String get printShareLabelPdfBtn => 'Stampa / Condividi etichetta PDF';
+
+  @override
+  String get scanBottleBatchQrTitle => 'Scansiona QR flacone / lotto';
+
+  @override
+  String get pointCameraQrHint =>
+      'Inquadra un\'etichetta QR Perfumer Lab o un codice a barre';
+
+  @override
+  String bluetoothUnavailableError(String error) {
+    return 'Bluetooth non disponibile: $error';
+  }
+
+  @override
+  String connectingToDevice(String device) {
+    return 'Connessione a $device...';
+  }
+
+  @override
+  String connectedPlaceWeight(String device) {
+    return 'Connesso a $device. Posiziona il peso sulla bilancia.';
+  }
+
+  @override
+  String connectionFailedError(String error) {
+    return 'Connessione fallita: $error';
+  }
+
+  @override
+  String get bleLabScaleTitle => 'Bilancia da lab BLE';
+
+  @override
+  String get stopBtn => 'Ferma';
+
+  @override
+  String get scanBtn => 'Scansiona';
+
+  @override
+  String get waitingForReading => 'In attesa di lettura...';
+
+  @override
+  String get useWeightBtn => 'Usa peso';
+
+  @override
+  String get scanningForBleScales => 'Ricerca bilance BLE...';
+
+  @override
+  String get noBleDevicesFound => 'Nessun dispositivo BLE trovato.';
+
+  @override
+  String get unnamedBleDevice => 'Dispositivo BLE senza nome';
+
+  @override
+  String get attachBlotterPhotoBtn => 'Allega foto mouillette';
+
+  @override
+  String get colorPlaceholderHint => 'Paglierino chiaro, ambrato, incolore';
+
+  @override
+  String intensityWithScore(String score) {
+    return 'Intensità: $score / 5';
+  }
+
+  @override
+  String approxMlLine(String ml) {
+    return '≈ $ml ml';
+  }
 }

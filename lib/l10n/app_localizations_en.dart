@@ -829,7 +829,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get concentrationPercentLabel => 'Concentration (%)';
 
   @override
-  String get distilledWaterLabel => 'Distilled Water (%)';
+  String get distilledWaterLabel => 'Distilled Water';
 
   @override
   String get benchScaleRecipe => 'Bench scale weigh-in recipe';
@@ -838,7 +838,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fragranceOilFo => 'Fragrance Oil (FO)';
 
   @override
-  String get perfumersAlcohol96 => '96° Perfumer’s Alcohol';
+  String get perfumersAlcohol96 => 'Perfumer’s Alcohol 96°';
 
   @override
   String get distilledWater => 'Distilled Water';
@@ -1490,4 +1490,549 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFormulaPdf => 'Export / Print PDF';
+
+  @override
+  String get ifraCat1Desc => 'Cat 1 · Lip & Oral';
+
+  @override
+  String get ifraCat2Desc => 'Cat 2 · Deodorants';
+
+  @override
+  String get ifraCat3Desc => 'Cat 3 · Face / Shaved Skin';
+
+  @override
+  String get ifraCat4Desc => 'Cat 4 · Fine Fragrance';
+
+  @override
+  String get ifraCat5ADesc => 'Cat 5A · Body Lotion';
+
+  @override
+  String get ifraCat9Desc => 'Cat 9 · Soap / Rinse-Off';
+
+  @override
+  String get ifraCat10ADesc => 'Cat 10A · Diffusers / Home';
+
+  @override
+  String get ifraCat12Desc => 'Cat 12 · Candles / Air Care';
+
+  @override
+  String get ifra51stProhibited => 'IFRA 51st PROHIBITED';
+
+  @override
+  String get bottleQrLabel => 'Bottle QR Label';
+
+  @override
+  String get compareFormulas => 'Compare Formulas';
+
+  @override
+  String get normalizeTo1000Ppt => 'Normalize to 1,000 ppt';
+
+  @override
+  String get smartPasteIngredients => 'Smart Paste Ingredients';
+
+  @override
+  String get saveAsReusableAccord => 'Save as Reusable Accord';
+
+  @override
+  String get insertSavedAccord => 'Insert Saved Accord';
+
+  @override
+  String get blotterLongevityTimer => 'Blotter Longevity Timer';
+
+  @override
+  String accordPartsTitle(String name, String count) {
+    return '$name ($count parts)';
+  }
+
+  @override
+  String get explodeAccordIntoMaterials => 'Explode Accord into Raw Materials';
+
+  @override
+  String get editAccordQuantity => 'Edit Accord Quantity';
+
+  @override
+  String accordSuffix(String name) {
+    return '$name Accord';
+  }
+
+  @override
+  String get formulaNamePlaceholder => 'Formula Name';
+
+  @override
+  String get versionModTagPlaceholder => 'Version / Mod Tag';
+
+  @override
+  String get stabilitySchiffTitle => 'Schiff Base & Browning Risk';
+
+  @override
+  String get stabilitySchiffDetail =>
+      'Vanillin/aldehydes combined with Methyl Anthranilate or Indole can darken significantly over maceration.';
+
+  @override
+  String get stabilityVanillinTitle => 'High Vanillin Color Shift';
+
+  @override
+  String get stabilityVanillinDetail =>
+      'Over 8% neat vanillin/ethyl vanillin can turn amber/brown in UV light; store in amber glass.';
+
+  @override
+  String get stabilityAldehydeTitle => 'Aldehyde Oxidation Advisory';
+
+  @override
+  String get stabilityAldehydeDetail =>
+      'Significant aldehyde/citral load without BHT or Tocopherol; keep chilled and nitrogen-blanketed if possible.';
+
+  @override
+  String get stabilityCloudinessTitle => 'Potential Cloudiness at Low Strength';
+
+  @override
+  String get stabilityCloudinessDetail =>
+      'High terpene/citrus ratio (>25%) in <12% concentration may haze if water is added; chill-filter before bottling.';
+
+  @override
+  String benchIfraWarningContent(String violations, String conc) {
+    return 'This formula contains $violations restricted ingredient(s) exceeding safe limits at $conc% concentration.\n\nProceed only if compounding for technical evaluation or blotter testing.';
+  }
+
+  @override
+  String get batchMassColon => 'Batch Mass:';
+
+  @override
+  String requiredMaterialsCount(String count) {
+    return 'REQUIRED MATERIALS ($count)';
+  }
+
+  @override
+  String lowStockCount(String count) {
+    return '$count low stock';
+  }
+
+  @override
+  String dilutionStockLine(String dilution, String stock) {
+    return '$dilution% · Stock $stock g';
+  }
+
+  @override
+  String startCompoundingMass(String grams) {
+    return 'Start Compounding (${grams}g)';
+  }
+
+  @override
+  String get stepLabel => 'Step';
+
+  @override
+  String noteStepTag(String note, String index) {
+    return '$note · #$index';
+  }
+
+  @override
+  String get prepListBtn => 'Prep List';
+
+  @override
+  String dilutionStockDetail(String dilution, String stock) {
+    return '$dilution% dilution · Stock: $stock g';
+  }
+
+  @override
+  String targetVolumeDensity(String density) {
+    return 'TARGET VOLUME (d=$density)';
+  }
+
+  @override
+  String get targetWeightHeader => 'TARGET WEIGHT';
+
+  @override
+  String get switchToGrams => 'Switch to g';
+
+  @override
+  String get tapForMl => 'Tap for ml';
+
+  @override
+  String get doneNextMaterial => 'Done · Next Material';
+
+  @override
+  String get previousStepBtn => '← Previous';
+
+  @override
+  String get skipStepBtn => 'Skip →';
+
+  @override
+  String batchWithNumber(String batch) {
+    return 'Batch $batch';
+  }
+
+  @override
+  String get yieldWeighedLabel => 'YIELD WEIGHED';
+
+  @override
+  String get agingStageLabel => 'AGING STAGE';
+
+  @override
+  String get maturation14dValue => 'Maturation (14d)';
+
+  @override
+  String get inventoryLabel => 'INVENTORY';
+
+  @override
+  String deductedCountValue(String count) {
+    return '$count Deducted';
+  }
+
+  @override
+  String get stockDeductionSummary => 'STOCK DEDUCTION SUMMARY';
+
+  @override
+  String deductedGramsLine(String grams) {
+    return 'Deducted: $grams g';
+  }
+
+  @override
+  String gramsLeftShort(String grams) {
+    return '$grams g left';
+  }
+
+  @override
+  String get depletedDeficit => 'Depleted Deficit';
+
+  @override
+  String get lowStockAlert => 'Low Stock Alert';
+
+  @override
+  String get exportLabBatchSheetBtn => 'Export Lab Batch Sheet (Print / Share)';
+
+  @override
+  String get calcMacerationBtn =>
+      'Calculate Alcohol & Water for Maceration (g)';
+
+  @override
+  String get dilutionMakerTitle => 'Dilution Maker';
+
+  @override
+  String get dilutionMakerSub => 'Prepare 10% / 1% dilutions & deduct stock';
+
+  @override
+  String get macerationDilutionTitle => 'Maceration Dilution (g)';
+
+  @override
+  String get macerationDilutionSub =>
+      'Compute exact alcohol & water grams (w/w%)';
+
+  @override
+  String get blotterTimerTitle => 'Blotter Longevity Timer';
+
+  @override
+  String get blotterTimerSub => 'Track Top, Heart, Base & Drydown evolution';
+
+  @override
+  String get savedAccordsLibraryTitle => 'Saved Accords Library';
+
+  @override
+  String get savedAccordsLibrarySub => 'Manage reusable accords & sub-formulas';
+
+  @override
+  String get exportExcelTitle => 'Export Excel (.xlsx)';
+
+  @override
+  String get exportExcelSub => 'Materials inventory & costing workbook';
+
+  @override
+  String get exportZipBackupTitle => 'Export ZIP Backup';
+
+  @override
+  String get exportZipBackupSub => 'Compressed full database archive (.zip)';
+
+  @override
+  String get lowStockShoppingListTitle => 'Low-Stock Shopping List';
+
+  @override
+  String get lowStockShoppingListSub =>
+      'View & share materials below threshold';
+
+  @override
+  String get biometricAppLockTitle => 'Biometric App Lock';
+
+  @override
+  String get biometricsUnavailableTitle => 'Biometrics Unavailable';
+
+  @override
+  String get biometricsUnavailableMsg =>
+      'No biometric hardware or passcode lock is configured on this device.';
+
+  @override
+  String get enableBiometricLockReason => 'Enable Biometric App Lock';
+
+  @override
+  String get noRawMaterialsAvailable => 'No raw materials available.';
+
+  @override
+  String sourceMaterialWithDilution(String dilution) {
+    return 'SOURCE MATERIAL ($dilution%)';
+  }
+
+  @override
+  String stockColonGrams(String grams) {
+    return 'Stock: $grams g';
+  }
+
+  @override
+  String get targetConcentrationPercentLabel => 'Target Concentration %';
+
+  @override
+  String get totalDilutionBatchWeightG => 'Total Dilution Batch Weight (g)';
+
+  @override
+  String get carrierSolventLabel => 'Carrier / Solvent';
+
+  @override
+  String get weighOnScaleHeader => 'WEIGH ON SCALE';
+
+  @override
+  String get dilutionSavedTitle => 'Dilution Saved';
+
+  @override
+  String dilutionSavedMsg(
+    String used,
+    String name,
+    String solventGrams,
+    String solvent,
+    String batch,
+  ) {
+    return 'Used $used g of $name + $solventGrams g $solvent.\nAdded $batch g to diluted stock.';
+  }
+
+  @override
+  String get mixDilutionUpdateStockBtn => 'Mix Dilution & Update Stock';
+
+  @override
+  String get actualConcentrateOnScale => 'Actual Concentrate Oil on Scale (g)';
+
+  @override
+  String get targetStrengthWw => 'Target Strength % (w/w)';
+
+  @override
+  String get distilledWaterWw => 'Distilled Water % (w/w)';
+
+  @override
+  String get addOnScaleGramsHeader => 'ADD ON SCALE (GRAMS)';
+
+  @override
+  String get totalFinishedBatch => 'Total Finished Batch';
+
+  @override
+  String get blotterTopNotesStage => 'Top Notes (0–15 min)';
+
+  @override
+  String get blotterHeartNotesStage => 'Heart Notes (15m–4h)';
+
+  @override
+  String get blotterBaseNotesStage => 'Base Notes (4h–12h)';
+
+  @override
+  String get blotterDeepDrydownStage => 'Deep Drydown (12h+)';
+
+  @override
+  String blotterWithName(String name) {
+    return 'Blotter: $name';
+  }
+
+  @override
+  String get pauseLabel => 'Pause';
+
+  @override
+  String get startStripLabel => 'Start Strip';
+
+  @override
+  String get resetLabel => 'Reset';
+
+  @override
+  String get remind30mBtn => 'Remind @ 30m';
+
+  @override
+  String get remind4hBtn => 'Remind @ 4h';
+
+  @override
+  String blotterHeartCheck30m(String name) {
+    return '$name Heart Check (30m)';
+  }
+
+  @override
+  String blotterBaseCheck4h(String name) {
+    return '$name Base Check (4h)';
+  }
+
+  @override
+  String get blotterLogPlaceholder => 'Log projection, drydown, character...';
+
+  @override
+  String get logBtn => 'Log';
+
+  @override
+  String get blotterGenericName => 'Blotter';
+
+  @override
+  String get savedAccordsTitle => 'Saved Accords';
+
+  @override
+  String get noSavedAccordsMsg =>
+      'No saved accords yet.\nOpen any formula -> \"...\" -> \"Save as Reusable Accord\".';
+
+  @override
+  String accordMatsPpt(String count, String ppt) {
+    return '$count mats · $ppt ppt';
+  }
+
+  @override
+  String get insertAccordBtn => 'Insert Accord';
+
+  @override
+  String get insertAndExplodeBtn => 'Insert & Explode';
+
+  @override
+  String get targetPptInFormulaTitle => 'Target PPT in Formula';
+
+  @override
+  String get insertBtn => 'Insert';
+
+  @override
+  String get smartFormulaPasteTitle => 'Smart Formula Paste';
+
+  @override
+  String get smartPasteInstructions =>
+      'Paste lines like: \"Bergamot 120\" or \"Ambroxan 10%: 45\"';
+
+  @override
+  String get parsedMatchesEmpty => 'Parsed matches will appear here';
+
+  @override
+  String unmatchedMaterialName(String name) {
+    return 'Unmatched: $name';
+  }
+
+  @override
+  String smartPasteInputMeta(String name, String dilution) {
+    return 'Input: \"$name\" · $dilution%';
+  }
+
+  @override
+  String addMatchedIngredientsBtn(String count) {
+    return 'Add $count Matched Ingredient(s)';
+  }
+
+  @override
+  String get needTwoFormulasToCompare =>
+      'Create at least 2 formulas to compare.';
+
+  @override
+  String get compareBaseBadge => 'BASE';
+
+  @override
+  String get compareWithDropdown => 'COMPARE WITH ▾';
+
+  @override
+  String get topLabel => 'Top';
+
+  @override
+  String get heartLabel => 'Heart';
+
+  @override
+  String get baseLabel => 'Base';
+
+  @override
+  String get ingredientPptDiffHeader => 'INGREDIENT PPT DIFF';
+
+  @override
+  String get noCasLabel => 'No CAS';
+
+  @override
+  String lowStockShareHeader(String threshold) {
+    return 'Perfumer Lab — Low Stock (<=$threshold g)';
+  }
+
+  @override
+  String get rawMaterialsRestockSubject => 'Raw Materials Restock List';
+
+  @override
+  String thresholdLeGrams(String grams) {
+    return '<= $grams g';
+  }
+
+  @override
+  String allMaterialsAboveThreshold(String grams) {
+    return 'All materials are above $grams g.';
+  }
+
+  @override
+  String casWithNumber(String cas) {
+    return 'CAS $cas';
+  }
+
+  @override
+  String get printShareLabelPdfBtn => 'Print / Share Label PDF';
+
+  @override
+  String get scanBottleBatchQrTitle => 'Scan Bottle / Batch QR';
+
+  @override
+  String get pointCameraQrHint =>
+      'Point camera at a Perfumer Lab QR label or material barcode';
+
+  @override
+  String bluetoothUnavailableError(String error) {
+    return 'Bluetooth unavailable: $error';
+  }
+
+  @override
+  String connectingToDevice(String device) {
+    return 'Connecting to $device...';
+  }
+
+  @override
+  String connectedPlaceWeight(String device) {
+    return 'Connected to $device. Place weight on scale.';
+  }
+
+  @override
+  String connectionFailedError(String error) {
+    return 'Connection failed: $error';
+  }
+
+  @override
+  String get bleLabScaleTitle => 'BLE Lab Scale';
+
+  @override
+  String get stopBtn => 'Stop';
+
+  @override
+  String get scanBtn => 'Scan';
+
+  @override
+  String get waitingForReading => 'Waiting for reading...';
+
+  @override
+  String get useWeightBtn => 'Use Weight';
+
+  @override
+  String get scanningForBleScales => 'Scanning for BLE scales...';
+
+  @override
+  String get noBleDevicesFound => 'No BLE devices found.';
+
+  @override
+  String get unnamedBleDevice => 'Unnamed BLE Device';
+
+  @override
+  String get attachBlotterPhotoBtn => 'Attach Blotter Photo';
+
+  @override
+  String get colorPlaceholderHint => 'Pale straw, amber, colorless';
+
+  @override
+  String intensityWithScore(String score) {
+    return 'Intensity: $score / 5';
+  }
+
+  @override
+  String approxMlLine(String ml) {
+    return '≈ $ml ml';
+  }
 }

@@ -77,7 +77,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Batch ${result.batchNumber}',
+                              context.l10n.batchWithNumber(result.batchNumber),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.secondaryLabel
@@ -114,7 +114,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                     children: [
                       _buildMetric(
                         context,
-                        label: 'YIELD WEIGHED',
+                        label: context.l10n.yieldWeighedLabel,
                         value: '${result.totalWeighedGrams.toStringAsFixed(2)} g',
                       ),
                       Container(
@@ -124,8 +124,8 @@ class CompoundingSummarySheet extends StatelessWidget {
                       ),
                       _buildMetric(
                         context,
-                        label: 'AGING STAGE',
-                        value: 'Maturation (14d)',
+                        label: context.l10n.agingStageLabel,
+                        value: context.l10n.maturation14dValue,
                       ),
                       Container(
                         width: 1,
@@ -134,8 +134,9 @@ class CompoundingSummarySheet extends StatelessWidget {
                       ),
                       _buildMetric(
                         context,
-                        label: 'INVENTORY',
-                        value: '${result.itemResults.length} Deducted',
+                        label: context.l10n.inventoryLabel,
+                        value: context.l10n
+                            .deductedCountValue('${result.itemResults.length}'),
                       ),
                     ],
                   ),
@@ -144,7 +145,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Text(
-                  'STOCK DEDUCTION SUMMARY',
+                  context.l10n.stockDeductionSummary,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -197,7 +198,8 @@ class CompoundingSummarySheet extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Deducted: ${item.weighedGrams.toStringAsFixed(3)} g',
+                                    context.l10n.deductedGramsLine(
+                                        item.weighedGrams.toStringAsFixed(3)),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.secondaryLabel
@@ -211,7 +213,8 @@ class CompoundingSummarySheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  '${item.remainingStockGrams.toStringAsFixed(1)} g left',
+                                  context.l10n.gramsLeftShort(
+                                      item.remainingStockGrams.toStringAsFixed(1)),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -224,18 +227,18 @@ class CompoundingSummarySheet extends StatelessWidget {
                                   ),
                                 ),
                                 if (isDeficit)
-                                  const Text(
-                                    'Depleted Deficit',
-                                    style: TextStyle(
+                                  Text(
+                                    context.l10n.depletedDeficit,
+                                    style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       color: CupertinoColors.systemRed,
                                     ),
                                   )
                                 else if (isLow)
-                                  const Text(
-                                    'Low Stock Alert',
-                                    style: TextStyle(
+                                  Text(
+                                    context.l10n.lowStockAlert,
+                                    style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       color: CupertinoColors.systemOrange,
@@ -267,7 +270,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                           size: 18, color: AppColors.onAccent(context)),
                       const SizedBox(width: 8),
                       Text(
-                        'Export Lab Batch Sheet (Print / Share)',
+                        context.l10n.exportLabBatchSheetBtn,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -297,7 +300,7 @@ class CompoundingSummarySheet extends StatelessWidget {
                       );
                     },
                     child: Text(
-                      'Calculate Alcohol & Water for Maceration (g)',
+                      context.l10n.calcMacerationBtn,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

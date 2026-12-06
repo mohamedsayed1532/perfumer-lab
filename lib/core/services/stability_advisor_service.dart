@@ -1,14 +1,23 @@
 import 'package:perfumery_lab/features/formulas/data/formulas_repository.dart';
 
+enum StabilityWarningKind {
+  schiffBase,
+  highVanillin,
+  aldehydeOxidation,
+  lowStrengthCloudiness,
+}
+
 class StabilityWarning {
   final String title;
   final String detail;
   final bool isHighRisk;
+  final StabilityWarningKind? kind;
 
   const StabilityWarning({
     required this.title,
     required this.detail,
     this.isHighRisk = false,
+    this.kind,
   });
 }
 
@@ -74,6 +83,7 @@ class StabilityAdvisorService {
           detail:
               'Vanillin/aldehydes combined with Methyl Anthranilate or Indole can darken significantly over maceration.',
           isHighRisk: true,
+          kind: StabilityWarningKind.schiffBase,
         ),
       );
     }
@@ -84,6 +94,7 @@ class StabilityAdvisorService {
           title: 'High Vanillin Color Shift',
           detail:
               'Over 8% neat vanillin/ethyl vanillin can turn amber/brown in UV light; store in amber glass.',
+          kind: StabilityWarningKind.highVanillin,
         ),
       );
     }
@@ -94,6 +105,7 @@ class StabilityAdvisorService {
           title: 'Aldehyde Oxidation Advisory',
           detail:
               'Significant aldehyde/citral load without BHT or Tocopherol; keep chilled and nitrogen-blanketed if possible.',
+          kind: StabilityWarningKind.aldehydeOxidation,
         ),
       );
     }
@@ -104,6 +116,7 @@ class StabilityAdvisorService {
           title: 'Potential Cloudiness at Low Strength',
           detail:
               'High terpene/citrus ratio (>25%) in <12% concentration may haze if water is added; chill-filter before bottling.',
+          kind: StabilityWarningKind.lowStrengthCloudiness,
         ),
       );
     }

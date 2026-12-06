@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -41,6 +42,7 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
     final accent = AppColors.accent.resolveFrom(context);
     final solventCost =
@@ -51,7 +53,7 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Dilution Maker'),
+          middle: Text(l10n.dilutionMakerTitle),
         ),
         child: SafeArea(
           child: materialsAsync.when(
@@ -59,7 +61,7 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
             error: (e, _) => Center(child: Text('$e')),
             data: (materials) {
               if (materials.isEmpty) {
-                return const Center(child: Text('No raw materials available.'));
+                return Center(child: Text(l10n.noRawMaterialsAvailable));
               }
               final source = materials.firstWhere(
                 (m) => m.id == _selectedMaterialId,
@@ -92,7 +94,8 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'SOURCE MATERIAL (${source.dilutionPercent.toStringAsFixed(0)}%)',
+                                  l10n.sourceMaterialWithDilution(
+                                      source.dilutionPercent.toStringAsFixed(0)),
                                   style: AppTypography.caption1(context),
                                 ),
                                 const SizedBox(height: 4),
@@ -101,7 +104,8 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                                   style: AppTypography.headline(context),
                                 ),
                                 Text(
-                                  'Stock: ${source.stockGrams.toStringAsFixed(2)} g',
+                                  l10n.stockColonGrams(
+                                      source.stockGrams.toStringAsFixed(2)),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: lowStock
@@ -129,7 +133,7 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Target Concentration %',
+                        Text(l10n.targetConcentrationPercentLabel,
                             style: AppTypography.subheadline(context)),
                         const SizedBox(height: 8),
                         Row(
@@ -174,13 +178,13 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                               decimal: true),
                           padding: const EdgeInsets.all(10),
                           suffix: const Padding(
-                            padding: EdgeInsets.only(right: 10),
+                            padding: EdgeInsetsDirectional.only(end: 10),
                             child: Text('%'),
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
                         const SizedBox(height: 14),
-                        Text('Total Dilution Batch Weight (g)',
+                        Text(l10n.totalDilutionBatchWeightG,
                             style: AppTypography.subheadline(context)),
                         const SizedBox(height: 8),
                         CupertinoTextField(
@@ -188,14 +192,14 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           padding: const EdgeInsets.all(10),
-                          suffix: const Padding(
-                            padding: EdgeInsets.only(right: 10),
-                            child: Text('g'),
+                          suffix: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 10),
+                            child: Text(l10n.gramUnitShort),
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
                         const SizedBox(height: 14),
-                        Text('Carrier / Solvent',
+                        Text(l10n.carrierSolventLabel,
                             style: AppTypography.subheadline(context)),
                         const SizedBox(height: 8),
                         LiquidGlassSegmentedControl<String>(
@@ -220,20 +224,20 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('WEIGH ON SCALE',
+                        Text(l10n.weighOnScaleHeader,
                             style: AppTypography.caption1(context)),
                         const SizedBox(height: 8),
                         _calcRow(
                           context,
                           source.name,
-                          '${sourceUsed.toStringAsFixed(3)} g',
+                          '${sourceUsed.toStringAsFixed(3)} ${l10n.gramUnitShort}',
                           color: lowStock ? CupertinoColors.systemOrange : null,
                         ),
                         const SizedBox(height: 6),
                         _calcRow(
                           context,
                           _solvent,
-                          '${solventGrams.toStringAsFixed(3)} g',
+                          '${solventGrams.toStringAsFixed(3)} ${l10n.gramUnitShort}',
                         ),
                       ],
                     ),
@@ -260,20 +264,26 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
                             await showCupertinoDialog<void>(
                               context: context,
                               builder: (ctx) => CupertinoAlertDialog(
-                                title: const Text('Dilution Saved'),
+                                title: Text(l10n.dilutionSavedTitle),
                                 content: Text(
-                                  'Used ${res.sourceUsedGrams.toStringAsFixed(2)} g of ${source.name} + ${res.solventGrams.toStringAsFixed(2)} g $_solvent.\nAdded ${batchGrams.toStringAsFixed(1)} g to diluted stock.',
+                                  l10n.dilutionSavedMsg(
+                                    res.sourceUsedGrams.toStringAsFixed(2),
+                                    source.name,
+                                    res.solventGrams.toStringAsFixed(2),
+                                    _solvent,
+                                    batchGrams.toStringAsFixed(1),
+                                  ),
                                 ),
                                 actions: [
                                   CupertinoDialogAction(
-                                    child: const Text('OK'),
+                                    child: Text(l10n.ok),
                                     onPressed: () => Navigator.pop(ctx),
                                   ),
                                 ],
                               ),
                             );
                           },
-                    child: const Text('Mix Dilution & Update Stock'),
+                    child: Text(l10n.mixDilutionUpdateStockBtn),
                   ),
                 ],
               );

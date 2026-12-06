@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
@@ -21,6 +22,7 @@ class _LowStockShortageScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
     final accent = AppColors.accent.resolveFrom(context);
 
@@ -29,7 +31,7 @@ class _LowStockShortageScreenState
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Low-Stock Shopping List'),
+          middle: Text(l10n.lowStockShoppingListTitle),
           trailing: materialsAsync.maybeWhen(
             data: (materials) {
               final low = materials
@@ -42,13 +44,15 @@ class _LowStockShortageScreenState
                 onPressed: () {
                   final lines = low
                       .map((m) =>
-                          '- ${m.name} (${m.casNumber ?? "No CAS"}): ${m.stockGrams.toStringAsFixed(1)} g left')
+                          '- ${m.name} (${m.casNumber ?? l10n.noCasLabel}): ${l10n.gramsLeftShort(m.stockGrams.toStringAsFixed(1))}')
                       .join('\n');
+                  final header = l10n.lowStockShareHeader(
+                    _thresholdGrams.toStringAsFixed(0),
+                  );
                   SharePlus.instance.share(
                     ShareParams(
-                      text:
-                          'Perfumer Lab — Low Stock (<=${_thresholdGrams.toStringAsFixed(0)} g)\n\n$lines',
-                      subject: 'Raw Materials Restock List',
+                      text: '$header\n\n$lines',
+                      subject: l10n.rawMaterialsRestockSubject,
                     ),
                   );
                 },
@@ -65,10 +69,10 @@ class _LowStockShortageScreenState
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: LiquidGlassSegmentedControl<int>(
                   groupValue: _thresholdGrams,
-                  children: const {
-                    5: Text('<= 5 g'),
-                    10: Text('<= 10 g'),
-                    25: Text('<= 25 g'),
+                  children: {
+                    5: Text(l10n.thresholdLeGrams('5')),
+                    10: Text(l10n.thresholdLeGrams('10')),
+                    25: Text(l10n.thresholdLeGrams('25')),
                   },
                   onValueChanged: (v) {
                     if (v != null) setState(() => _thresholdGrams = v);
@@ -87,7 +91,8 @@ class _LowStockShortageScreenState
                     if (low.isEmpty) {
                       return Center(
                         child: Text(
-                          'All materials are above ${_thresholdGrams.toStringAsFixed(0)} g.',
+                          l10n.allMaterialsAboveThreshold(
+                              _thresholdGrams.toStringAsFixed(0)),
                           style: AppTypography.subheadline(context),
                         ),
                       );
@@ -118,14 +123,14 @@ class _LowStockShortageScreenState
                                     if (m.casNumber != null &&
                                         m.casNumber!.isNotEmpty)
                                       Text(
-                                        'CAS ${m.casNumber}',
+                                        l10n.casWithNumber(m.casNumber!),
                                         style: AppTypography.caption1(context),
                                       ),
                                   ],
                                 ),
                               ),
                               Text(
-                                '${m.stockGrams.toStringAsFixed(1)} g',
+                                '${m.stockGrams.toStringAsFixed(1)} ${l10n.gramUnitShort}',
                                 style: AppTypography.monoData(
                                   context,
                                   fontSize: 13,

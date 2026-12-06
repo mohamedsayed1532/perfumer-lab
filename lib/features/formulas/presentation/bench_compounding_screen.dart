@@ -116,7 +116,10 @@ class _BenchCompoundingScreenState
             ],
           ),
           content: Text(
-            'This formula contains ${evaluation.violations.length} restricted ingredient(s) exceeding Category 4 skin contact limits at ${formula.targetConcentrationPercent.toStringAsFixed(0)}% EdP concentration.\n\nProceed only if compounding for technical evaluation or blotter testing.',
+            l10n.benchIfraWarningContent(
+              '${evaluation.violations.length}',
+              formula.targetConcentrationPercent.toStringAsFixed(0),
+            ),
           ),
           actions: [
             CupertinoDialogAction(
@@ -245,14 +248,14 @@ class _BenchCompoundingScreenState
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   prefix: Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: const EdgeInsetsDirectional.only(start: 12),
                     child: Text(
-                      "Batch Mass:",
+                      l10n.batchMassColon,
                       style: AppTypography.subheadline(context),
                     ),
                   ),
                   suffix: Padding(
-                    padding: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsetsDirectional.only(end: 12),
                     child: Text(l10n.gramsUnit,
                         style: AppTypography.subheadline(context)),
                   ),
@@ -273,7 +276,7 @@ class _BenchCompoundingScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "REQUIRED MATERIALS (${items.length})",
+                l10n.requiredMaterialsCount('${items.length}'),
                 style: AppTypography.caption1(context).copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.secondaryLabel.resolveFrom(context),
@@ -281,7 +284,7 @@ class _BenchCompoundingScreenState
               ),
               if (shortageCount > 0)
                 Text(
-                  "$shortageCount low stock",
+                  l10n.lowStockCount('$shortageCount'),
                   style: AppTypography.caption1(context).copyWith(
                     fontWeight: FontWeight.w600,
                     color: CupertinoColors.systemOrange,
@@ -332,7 +335,11 @@ class _BenchCompoundingScreenState
                             style: AppTypography.headline(context),
                           ),
                           Text(
-                            "${row.item.specifiedDilutionPercent.toStringAsFixed(0)}% · Stock ${row.material.stockGrams.toStringAsFixed(1)} g",
+                            l10n.dilutionStockLine(
+                              row.item.specifiedDilutionPercent
+                                  .toStringAsFixed(0),
+                              row.material.stockGrams.toStringAsFixed(1),
+                            ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: lowStock
@@ -355,7 +362,7 @@ class _BenchCompoundingScreenState
                           ),
                         ),
                         Text(
-                          "≈ ${reqMl.toStringAsFixed(2)} ml",
+                          l10n.approxMlLine(reqMl.toStringAsFixed(2)),
                           style: AppTypography.caption1(context),
                         ),
                       ],
@@ -376,7 +383,9 @@ class _BenchCompoundingScreenState
                   ? null
                   : () => _startCompounding(items, totalPpt),
               child: Text(
-                "Start Compounding (${_targetBatchGrams.toStringAsFixed(0)}g)",
+                l10n.startCompoundingMass(
+                  _targetBatchGrams.toStringAsFixed(0),
+                ),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -440,7 +449,7 @@ class _BenchCompoundingScreenState
                     Expanded(
                       child: _buildHudMetricTile(
                         context,
-                        label: "Step",
+                        label: l10n.stepLabel,
                         value: "${activeIndex + 1} / ${items.length}",
                         color: AppColors.naturalGreen.resolveFrom(context),
                       ),
@@ -491,7 +500,15 @@ class _BenchCompoundingScreenState
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          "${row.material.pyramidNote.toUpperCase()} NOTE · #${activeIndex + 1}",
+                          l10n.noteStepTag(
+                            (switch (row.material.pyramidNote.toLowerCase()) {
+                              'top' => l10n.topNote,
+                              'heart' || 'middle' => l10n.heartNote,
+                              _ => l10n.baseNote,
+                            })
+                                .toUpperCase(),
+                            '${activeIndex + 1}',
+                          ),
                           style: AppTypography.caption1(context).copyWith(
                             fontWeight: FontWeight.w700,
                             color: accent,
@@ -501,7 +518,7 @@ class _BenchCompoundingScreenState
                       GestureDetector(
                         onTap: () => setState(() => _isCompoundingStarted = false),
                         child: Text(
-                          "Prep List",
+                          l10n.prepListBtn,
                           style: AppTypography.caption1(context).copyWith(
                             fontWeight: FontWeight.w600,
                             color: accent,
@@ -517,7 +534,10 @@ class _BenchCompoundingScreenState
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "${row.item.specifiedDilutionPercent.toStringAsFixed(0)}% dilution · Stock: ${row.material.stockGrams.toStringAsFixed(1)} g",
+                    l10n.dilutionStockDetail(
+                      row.item.specifiedDilutionPercent.toStringAsFixed(0),
+                      row.material.stockGrams.toStringAsFixed(1),
+                    ),
                     style: TextStyle(
                       fontSize: 13,
                       color: lowStock
@@ -543,8 +563,10 @@ class _BenchCompoundingScreenState
                             children: [
                               Text(
                                 _showVolumeMl
-                                    ? "TARGET VOLUME (d=${density.toStringAsFixed(2)})"
-                                    : "TARGET WEIGHT",
+                                    ? l10n.targetVolumeDensity(
+                                        density.toStringAsFixed(2),
+                                      )
+                                    : l10n.targetWeightHeader,
                                 style: AppTypography.caption1(context),
                               ),
                               const SizedBox(height: 4),
@@ -560,7 +582,7 @@ class _BenchCompoundingScreenState
                             ],
                           ),
                           Text(
-                            _showVolumeMl ? "Switch to g" : "Tap for ml",
+                            _showVolumeMl ? l10n.switchToGrams : l10n.tapForMl,
                             style: AppTypography.caption1(context).copyWith(
                               fontWeight: FontWeight.w600,
                               color: accent,
@@ -585,7 +607,7 @@ class _BenchCompoundingScreenState
                             fontSize: 18,
                           ),
                           suffix: Padding(
-                            padding: const EdgeInsets.only(right: 12),
+                            padding: const EdgeInsetsDirectional.only(end: 12),
                             child: Text(l10n.gramsUnit,
                                 style: AppTypography.headline(context)),
                           ),
@@ -638,8 +660,8 @@ class _BenchCompoundingScreenState
                       },
                       child: Text(
                         activeIndex < items.length - 1
-                            ? "Done · Next Material"
-                            : "Done",
+                            ? l10n.doneNextMaterial
+                            : l10n.done,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -661,7 +683,7 @@ class _BenchCompoundingScreenState
                                   _syncStepController(items, totalPpt);
                                 })
                             : null,
-                        child: const Text("← Previous"),
+                        child: Text(l10n.previousStepBtn),
                       ),
                       CupertinoButton(
                         padding: const EdgeInsets.symmetric(
@@ -672,7 +694,7 @@ class _BenchCompoundingScreenState
                                   _syncStepController(items, totalPpt);
                                 })
                             : null,
-                        child: const Text("Skip →"),
+                        child: Text(l10n.skipStepBtn),
                       ),
                     ],
                   ),

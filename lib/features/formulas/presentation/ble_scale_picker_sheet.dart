@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:universal_ble/universal_ble.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -65,19 +66,23 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
       await UniversalBle.startScan();
     } catch (e) {
       if (mounted) {
+        final msg = context.l10n.bluetoothUnavailableError('$e');
         setState(() {
           _scanning = false;
-          _statusMessage = 'Bluetooth unavailable: $e';
+          _statusMessage = msg;
         });
       }
     }
   }
 
   Future<void> _connectDevice(BleDevice device) async {
+    final l10n = context.l10n;
+    final deviceLabel = device.name ?? device.deviceId;
     await UniversalBle.stopScan().catchError((_) {});
+    if (!mounted) return;
     setState(() {
       _scanning = false;
-      _statusMessage = 'Connecting to ${device.name ?? device.deviceId}...';
+      _statusMessage = l10n.connectingToDevice(deviceLabel);
     });
     try {
       await UniversalBle.connect(device.deviceId);
@@ -94,21 +99,23 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
         }
       }
       if (mounted) {
+        final msg = context.l10n.connectedPlaceWeight(deviceLabel);
         setState(() {
           _connectedId = device.deviceId;
-          _statusMessage =
-              'Connected to ${device.name ?? device.deviceId}. Place weight on scale.';
+          _statusMessage = msg;
         });
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _statusMessage = 'Connection failed: $e');
+        final msg = context.l10n.connectionFailedError('$e');
+        setState(() => _statusMessage = msg);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final accent = AppColors.accent.resolveFrom(context);
     final list = _devices.values.toList();
 
@@ -117,7 +124,7 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('BLE Lab Scale'),
+          middle: Text(l10n.bleLabScaleTitle),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _scanning
@@ -126,7 +133,7 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
                     setState(() => _scanning = false);
                   }
                 : _startScan,
-            child: Text(_scanning ? 'Stop' : 'Scan'),
+            child: Text(_scanning ? l10n.stopBtn : l10n.scanBtn),
           ),
         ),
         child: SafeArea(
@@ -143,8 +150,8 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
                         Expanded(
                           child: Text(
                             _latestGrams != null
-                                ? '${_latestGrams!.toStringAsFixed(3)} g'
-                                : 'Waiting for reading...',
+                                ? '${_latestGrams!.toStringAsFixed(3)} ${l10n.gramUnitShort}'
+                                : l10n.waitingForReading,
                             style: AppTypography.precisionNumber(
                               context,
                               fontSize: 22,
@@ -157,7 +164,7 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
                                 horizontal: 14, vertical: 8),
                             onPressed: () =>
                                 Navigator.pop(context, _latestGrams),
-                            child: const Text('Use Weight'),
+                            child: Text(l10n.useWeightBtn),
                           ),
                       ],
                     ),
@@ -176,8 +183,8 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
                     ? Center(
                         child: Text(
                           _scanning
-                              ? 'Scanning for BLE scales...'
-                              : 'No BLE devices found.',
+                              ? l10n.scanningForBleScales
+                              : l10n.noBleDevicesFound,
                           style: AppTypography.subheadline(context),
                         ),
                       )
@@ -208,7 +215,7 @@ class _BleScalePickerScreenState extends State<BleScalePickerScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          d.name ?? 'Unnamed BLE Device',
+                                          d.name ?? l10n.unnamedBleDevice,
                                           style:
                                               AppTypography.headline(context),
                                         ),

@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/accords_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -13,6 +14,7 @@ class AccordsLibraryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final accords = ref.watch(accordsProvider);
     final accent = AppColors.accent.resolveFrom(context);
 
@@ -21,7 +23,7 @@ class AccordsLibraryScreen extends ConsumerWidget {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Saved Accords'),
+          middle: Text(l10n.savedAccordsTitle),
         ),
         child: SafeArea(
           child: accords.isEmpty
@@ -29,7 +31,7 @@ class AccordsLibraryScreen extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'No saved accords yet.\nOpen any formula -> "..." -> "Save as Accord".',
+                      l10n.noSavedAccordsMsg,
                       textAlign: TextAlign.center,
                       style: AppTypography.subheadline(context),
                     ),
@@ -57,7 +59,10 @@ class AccordsLibraryScreen extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                '${accord.ingredients.length} mats · ${accord.totalPpt.toStringAsFixed(0)} ppt',
+                                l10n.accordMatsPpt(
+                                  '${accord.ingredients.length}',
+                                  accord.totalPpt.toStringAsFixed(0),
+                                ),
                                 style: AppTypography.caption1(context)
                                     .copyWith(color: accent),
                               ),
@@ -87,7 +92,7 @@ class AccordsLibraryScreen extends ConsumerWidget {
                                       accord,
                                       targetFormulaId!,
                                     ),
-                                    child: const Text('Insert Accord'),
+                                    child: Text(l10n.insertAccordBtn),
                                   ),
                                 CupertinoButton.filled(
                                   padding: const EdgeInsets.symmetric(
@@ -98,7 +103,7 @@ class AccordsLibraryScreen extends ConsumerWidget {
                                     accord,
                                     targetFormulaId!,
                                   ),
-                                  child: const Text('Insert & Explode'),
+                                  child: Text(l10n.insertAndExplodeBtn),
                                 ),
                               ] else
                                 CupertinoButton(
@@ -107,9 +112,9 @@ class AccordsLibraryScreen extends ConsumerWidget {
                                   onPressed: () => ref
                                       .read(accordsProvider.notifier)
                                       .deleteAccord(accord.id),
-                                  child: const Text(
-                                    'Delete',
-                                    style: TextStyle(
+                                  child: Text(
+                                    l10n.delete,
+                                    style: const TextStyle(
                                         color: CupertinoColors.systemRed),
                                   ),
                                 ),
@@ -175,30 +180,31 @@ class AccordsLibraryScreen extends ConsumerWidget {
   }
 
   Future<double?> _askTargetPpt(BuildContext context, double initial) async {
+    final l10n = context.l10n;
     final ctrl = TextEditingController(text: initial.toStringAsFixed(0));
     return showCupertinoDialog<double>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Target PPT in Formula'),
+        title: Text(l10n.targetPptInFormulaTitle),
         content: Padding(
           padding: const EdgeInsets.only(top: 10),
           child: CupertinoTextField(
             controller: ctrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             suffix: const Padding(
-              padding: EdgeInsets.only(right: 8),
+              padding: EdgeInsetsDirectional.only(end: 8),
               child: Text('ppt'),
             ),
           ),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Insert'),
+            child: Text(l10n.insertBtn),
             onPressed: () {
               final val = double.tryParse(ctrl.text);
               Navigator.pop(ctx, (val != null && val > 0) ? val : null);

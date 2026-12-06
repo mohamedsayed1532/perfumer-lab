@@ -821,7 +821,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get concentrationPercentLabel => 'التركيز (%)';
 
   @override
-  String get distilledWaterLabel => 'الماء المقطر (%)';
+  String get distilledWaterLabel => 'ماء مقطر';
 
   @override
   String get benchScaleRecipe => 'وصفة الوزن على الميزان';
@@ -830,7 +830,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fragranceOilFo => 'الزيت العطري (FO)';
 
   @override
-  String get perfumersAlcohol96 => 'كحول عطور 96°';
+  String get perfumersAlcohol96 => 'كحول العطور 96°';
 
   @override
   String get distilledWater => 'ماء مقطر';
@@ -1482,4 +1482,550 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportFormulaPdf => 'تصدير / طباعة PDF';
+
+  @override
+  String get ifraCat1Desc => 'فئة 1 · الشفاه والفم';
+
+  @override
+  String get ifraCat2Desc => 'فئة 2 · مزيلات العرق';
+
+  @override
+  String get ifraCat3Desc => 'فئة 3 · الوجه / البشرة المحلوقة';
+
+  @override
+  String get ifraCat4Desc => 'فئة 4 · العطور الفاخرة';
+
+  @override
+  String get ifraCat5ADesc => 'فئة 5A · لوشن الجسم';
+
+  @override
+  String get ifraCat9Desc => 'فئة 9 · الصابون / يُشطف';
+
+  @override
+  String get ifraCat10ADesc => 'فئة 10A · الفواحات / المنزل';
+
+  @override
+  String get ifraCat12Desc => 'فئة 12 · الشموع / معطرات الجو';
+
+  @override
+  String get ifra51stProhibited => 'محظور حسب IFRA 51';
+
+  @override
+  String get bottleQrLabel => 'ملصق QR للزجاجة';
+
+  @override
+  String get compareFormulas => 'مقارنة التركيبات';
+
+  @override
+  String get normalizeTo1000Ppt => 'تطبيع إلى 1,000 ppt';
+
+  @override
+  String get smartPasteIngredients => 'لصق ذكي للمكونات';
+
+  @override
+  String get saveAsReusableAccord => 'حفظ كـ Accord قابل لإعادة الاستخدام';
+
+  @override
+  String get insertSavedAccord => 'إدراج Accord محفوظ';
+
+  @override
+  String get blotterLongevityTimer => 'مؤقت ثبات شريط الاختبار';
+
+  @override
+  String accordPartsTitle(String name, String count) {
+    return '$name ($count أجزاء)';
+  }
+
+  @override
+  String get explodeAccordIntoMaterials => 'تفكيك الـ Accord إلى مواد خام';
+
+  @override
+  String get editAccordQuantity => 'تعديل كمية الـ Accord';
+
+  @override
+  String accordSuffix(String name) {
+    return 'أكورد $name';
+  }
+
+  @override
+  String get formulaNamePlaceholder => 'اسم التركيبة';
+
+  @override
+  String get versionModTagPlaceholder => 'الإصدار / وسم التعديل';
+
+  @override
+  String get stabilitySchiffTitle => 'خطر قاعدة شيف واسمرار اللون';
+
+  @override
+  String get stabilitySchiffDetail =>
+      'اجتماع الفانيلين/الألدهيدات مع ميثيل أنثرانيلات أو الإندول قد يسبب تغميقاً ملحوظاً أثناء التعتيق.';
+
+  @override
+  String get stabilityVanillinTitle => 'تغير لوني بسبب ارتفاع الفانيلين';
+
+  @override
+  String get stabilityVanillinDetail =>
+      'تجاوز 8% من الفانيلين الصافي قد يحوّل اللون للعنبري أو البني في الضوء؛ يُحفظ في زجاج داكن.';
+
+  @override
+  String get stabilityAldehydeTitle => 'تنبيه أكسدة الألدهيدات';
+
+  @override
+  String get stabilityAldehydeDetail =>
+      'نسبة ألدهيدات/سيترال مرتفعة دون BHT أو توكوفيرول؛ يُفضّل الحفظ مبرداً وبعيداً عن الأكسجين.';
+
+  @override
+  String get stabilityCloudinessTitle => 'احتمال تعكّر عند التركيز المنخفض';
+
+  @override
+  String get stabilityCloudinessDetail =>
+      'نسبة حمضيات/تربينات (>25%) مع تركيز <12% قد تتعكّر عند إضافة الماء؛ قم بالترشيح البارد قبل التعبئة.';
+
+  @override
+  String benchIfraWarningContent(String violations, String conc) {
+    return 'تحتوي التركيبة على $violations مكوّن(ات) مقيدة تتجاوز الحدود الآمنة عند تركيز $conc%.\n\nتابع فقط إذا كان التحضير للتقييم الفني أو شرائط الاختبار.';
+  }
+
+  @override
+  String get batchMassColon => 'وزن الدفعة:';
+
+  @override
+  String requiredMaterialsCount(String count) {
+    return 'المواد المطلوبة ($count)';
+  }
+
+  @override
+  String lowStockCount(String count) {
+    return '$count مخزون منخفض';
+  }
+
+  @override
+  String dilutionStockLine(String dilution, String stock) {
+    return '‎$dilution% · المخزون ‎$stock g';
+  }
+
+  @override
+  String startCompoundingMass(String grams) {
+    return 'بدء التحضير (‎${grams}g)';
+  }
+
+  @override
+  String get stepLabel => 'الخطوة';
+
+  @override
+  String noteStepTag(String note, String index) {
+    return '$note · #$index';
+  }
+
+  @override
+  String get prepListBtn => 'قائمة التجهيز';
+
+  @override
+  String dilutionStockDetail(String dilution, String stock) {
+    return 'تخفيف ‎$dilution% · المخزون: ‎$stock g';
+  }
+
+  @override
+  String targetVolumeDensity(String density) {
+    return 'الحجم المستهدف (d=$density)';
+  }
+
+  @override
+  String get targetWeightHeader => 'الوزن المستهدف';
+
+  @override
+  String get switchToGrams => 'التبديل إلى جم';
+
+  @override
+  String get tapForMl => 'اضغط للمل';
+
+  @override
+  String get doneNextMaterial => 'تم · المادة التالية';
+
+  @override
+  String get previousStepBtn => '← السابق';
+
+  @override
+  String get skipStepBtn => 'تخطي →';
+
+  @override
+  String batchWithNumber(String batch) {
+    return 'تشغيلة $batch';
+  }
+
+  @override
+  String get yieldWeighedLabel => 'الوزن الفعلي';
+
+  @override
+  String get agingStageLabel => 'مرحلة التعتيق';
+
+  @override
+  String get maturation14dValue => 'تعتيق (14 يوم)';
+
+  @override
+  String get inventoryLabel => 'المخزون';
+
+  @override
+  String deductedCountValue(String count) {
+    return 'تم خصم $count';
+  }
+
+  @override
+  String get stockDeductionSummary => 'ملخص خصم المخزون';
+
+  @override
+  String deductedGramsLine(String grams) {
+    return 'المخصوم: ‎$grams g';
+  }
+
+  @override
+  String gramsLeftShort(String grams) {
+    return 'متبقي ‎$grams g';
+  }
+
+  @override
+  String get depletedDeficit => 'نفاد / عجز بالمخزون';
+
+  @override
+  String get lowStockAlert => 'تنبيه انخفاض المخزون';
+
+  @override
+  String get exportLabBatchSheetBtn =>
+      'تصدير ورقة تشغيلة المختبر (طباعة / مشاركة)';
+
+  @override
+  String get calcMacerationBtn => 'حساب الكحول والماء للتعتيق (بالجرام)';
+
+  @override
+  String get dilutionMakerTitle => 'صانع التخفيفات';
+
+  @override
+  String get dilutionMakerSub => 'تجهيز تخفيفات 10% / 1% وخصم المخزون';
+
+  @override
+  String get macerationDilutionTitle => 'تخفيف التعتيق (بالجرام)';
+
+  @override
+  String get macerationDilutionSub =>
+      'حساب جرامات الكحول والماء بدقة (وزن/وزن%)';
+
+  @override
+  String get blotterTimerTitle => 'مؤقت ثبات شرائط الاختبار';
+
+  @override
+  String get blotterTimerSub =>
+      'تتبع تطور القمة والقلب والقاعدة والثبات الأخير';
+
+  @override
+  String get savedAccordsLibraryTitle => 'مكتبة الـ Accords المحفوظة';
+
+  @override
+  String get savedAccordsLibrarySub =>
+      'إدارة الأكوردات القابلة لإعادة الاستخدام';
+
+  @override
+  String get exportExcelTitle => 'تصدير إكسل (.xlsx)';
+
+  @override
+  String get exportExcelSub => 'ملف جرد المواد الخام والتكاليف';
+
+  @override
+  String get exportZipBackupTitle => 'تصدير نسخة احتياطية ZIP';
+
+  @override
+  String get exportZipBackupSub => 'أرشيف مضغوط لكامل قاعدة البيانات (.zip)';
+
+  @override
+  String get lowStockShoppingListTitle => 'قائمة شراء النواقص';
+
+  @override
+  String get lowStockShoppingListSub =>
+      'عرض ومشاركة المواد الأقل من الحد الأدنى';
+
+  @override
+  String get biometricAppLockTitle => 'قفل التطبيق بالبصمة';
+
+  @override
+  String get biometricsUnavailableTitle => 'المصادقة الحيوية غير متاحة';
+
+  @override
+  String get biometricsUnavailableMsg =>
+      'لا يوجد مستشعر بصمة أو رمز قفل مُعدّ على هذا الجهاز.';
+
+  @override
+  String get enableBiometricLockReason => 'تفعيل قفل التطبيق بالبصمة';
+
+  @override
+  String get noRawMaterialsAvailable => 'لا توجد مواد خام متاحة.';
+
+  @override
+  String sourceMaterialWithDilution(String dilution) {
+    return 'المادة المصدر (‎$dilution%)';
+  }
+
+  @override
+  String stockColonGrams(String grams) {
+    return 'المخزون: ‎$grams g';
+  }
+
+  @override
+  String get targetConcentrationPercentLabel => 'نسبة التركيز المستهدفة %';
+
+  @override
+  String get totalDilutionBatchWeightG => 'إجمالي وزن دفعة التخفيف (جم)';
+
+  @override
+  String get carrierSolventLabel => 'المذيب / الحامل';
+
+  @override
+  String get weighOnScaleHeader => 'للوزن على الميزان';
+
+  @override
+  String get dilutionSavedTitle => 'تم حفظ التخفيف';
+
+  @override
+  String dilutionSavedMsg(
+    String used,
+    String name,
+    String solventGrams,
+    String solvent,
+    String batch,
+  ) {
+    return 'تم استخدام $used جم من $name + $solventGrams جم من $solvent.\nتمت إضافة $batch جم إلى مخزون التخفيف.';
+  }
+
+  @override
+  String get mixDilutionUpdateStockBtn => 'مزج التخفيف وتحديث المخزون';
+
+  @override
+  String get actualConcentrateOnScale =>
+      'الوزن الفعلي للزيت العطري على الميزان (جم)';
+
+  @override
+  String get targetStrengthWw => 'التركيز المستهدف % (وزن/وزن)';
+
+  @override
+  String get distilledWaterWw => 'نسبة الماء المقطر % (وزن/وزن)';
+
+  @override
+  String get addOnScaleGramsHeader => 'الإضافات على الميزان (جرام)';
+
+  @override
+  String get totalFinishedBatch => 'إجمالي الدفعة النهائية';
+
+  @override
+  String get blotterTopNotesStage => 'نوتات القمة (0–15 دقيقة)';
+
+  @override
+  String get blotterHeartNotesStage => 'نوتات القلب (15 د – 4 س)';
+
+  @override
+  String get blotterBaseNotesStage => 'نوتات القاعدة (4 س – 12 س)';
+
+  @override
+  String get blotterDeepDrydownStage => 'الأثر العميق (12+ ساعة)';
+
+  @override
+  String blotterWithName(String name) {
+    return 'اختبار: $name';
+  }
+
+  @override
+  String get pauseLabel => 'إيقاف مؤقت';
+
+  @override
+  String get startStripLabel => 'بدء الاختبار';
+
+  @override
+  String get resetLabel => 'إعادة ضبط';
+
+  @override
+  String get remind30mBtn => 'تذكير بعد 30 د';
+
+  @override
+  String get remind4hBtn => 'تذكير بعد 4 س';
+
+  @override
+  String blotterHeartCheck30m(String name) {
+    return 'فحص قلب $name (30 د)';
+  }
+
+  @override
+  String blotterBaseCheck4h(String name) {
+    return 'فحص قاعدة $name (4 س)';
+  }
+
+  @override
+  String get blotterLogPlaceholder => 'سجّل الفوحان والثبات والطابع العطري...';
+
+  @override
+  String get logBtn => 'تسجيل';
+
+  @override
+  String get blotterGenericName => 'شريط اختبار';
+
+  @override
+  String get savedAccordsTitle => 'الأكوردات المحفوظة';
+
+  @override
+  String get noSavedAccordsMsg =>
+      'لا توجد أكوردات محفوظة بعد.\nافتح أي تركيبة ← \"...\" ← \"حفظ كـ Accord قابل لإعادة الاستخدام\".';
+
+  @override
+  String accordMatsPpt(String count, String ppt) {
+    return '$count مواد · $ppt ppt';
+  }
+
+  @override
+  String get insertAccordBtn => 'إدراج الـ Accord';
+
+  @override
+  String get insertAndExplodeBtn => 'إدراج وتفكيك';
+
+  @override
+  String get targetPptInFormulaTitle => 'النسبة المستهدفة في التركيبة (ppt)';
+
+  @override
+  String get insertBtn => 'إدراج';
+
+  @override
+  String get smartFormulaPasteTitle => 'لصق التركيبة الذكي';
+
+  @override
+  String get smartPasteInstructions =>
+      'الصق الأسطر هكذا: \"Bergamot 120\" أو \"Ambroxan 10%: 45\"';
+
+  @override
+  String get parsedMatchesEmpty => 'ستظهر النتائج المطابقة هنا';
+
+  @override
+  String unmatchedMaterialName(String name) {
+    return 'غير مطابق: $name';
+  }
+
+  @override
+  String smartPasteInputMeta(String name, String dilution) {
+    return 'الإدخال: \"$name\" · ‎$dilution%';
+  }
+
+  @override
+  String addMatchedIngredientsBtn(String count) {
+    return 'إضافة $count مكوّن(ات) مطابقة';
+  }
+
+  @override
+  String get needTwoFormulasToCompare => 'أنشئ تركيبتين على الأقل للمقارنة.';
+
+  @override
+  String get compareBaseBadge => 'الأساس';
+
+  @override
+  String get compareWithDropdown => 'مقارنة مع ▾';
+
+  @override
+  String get topLabel => 'قمة';
+
+  @override
+  String get heartLabel => 'قلب';
+
+  @override
+  String get baseLabel => 'قاعدة';
+
+  @override
+  String get ingredientPptDiffHeader => 'فارق نسب المكونات (PPT)';
+
+  @override
+  String get noCasLabel => 'بدون CAS';
+
+  @override
+  String lowStockShareHeader(String threshold) {
+    return 'Perfumer Lab — نواقص المخزون (≤ $threshold جم)';
+  }
+
+  @override
+  String get rawMaterialsRestockSubject => 'قائمة إعادة تعبئة المواد الخام';
+
+  @override
+  String thresholdLeGrams(String grams) {
+    return '≤ ‎$grams g';
+  }
+
+  @override
+  String allMaterialsAboveThreshold(String grams) {
+    return 'جميع المواد تتجاوز ‎$grams g.';
+  }
+
+  @override
+  String casWithNumber(String cas) {
+    return 'CAS ‎$cas';
+  }
+
+  @override
+  String get printShareLabelPdfBtn => 'طباعة / مشاركة ملصق PDF';
+
+  @override
+  String get scanBottleBatchQrTitle => 'مسح QR الزجاجة / التشغيلة';
+
+  @override
+  String get pointCameraQrHint => 'وجّه الكاميرا نحو ملصق QR أو باركود المادة';
+
+  @override
+  String bluetoothUnavailableError(String error) {
+    return 'البلوتوث غير متاح: $error';
+  }
+
+  @override
+  String connectingToDevice(String device) {
+    return 'جارٍ الاتصال بـ $device...';
+  }
+
+  @override
+  String connectedPlaceWeight(String device) {
+    return 'تم الاتصال بـ $device. ضع الوزن على الميزان.';
+  }
+
+  @override
+  String connectionFailedError(String error) {
+    return 'فشل الاتصال: $error';
+  }
+
+  @override
+  String get bleLabScaleTitle => 'ميزان المختبر البلوتوث (BLE)';
+
+  @override
+  String get stopBtn => 'إيقاف';
+
+  @override
+  String get scanBtn => 'بحث';
+
+  @override
+  String get waitingForReading => 'بانتظار القراءة...';
+
+  @override
+  String get useWeightBtn => 'اعتماد الوزن';
+
+  @override
+  String get scanningForBleScales => 'جارٍ البحث عن موازين BLE...';
+
+  @override
+  String get noBleDevicesFound => 'لم يُعثر على أجهزة BLE.';
+
+  @override
+  String get unnamedBleDevice => 'جهاز BLE بدون اسم';
+
+  @override
+  String get attachBlotterPhotoBtn => 'إرفاق صورة شريط الاختبار';
+
+  @override
+  String get colorPlaceholderHint => 'أصفر قشي باهت، عنبري، شفاف';
+
+  @override
+  String intensityWithScore(String score) {
+    return 'الشدة: $score / 5';
+  }
+
+  @override
+  String approxMlLine(String ml) {
+    return '≈ ‎$ml ml';
+  }
 }

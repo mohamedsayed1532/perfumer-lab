@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
@@ -24,12 +25,13 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Scan Bottle / Batch QR'),
+          middle: Text(l10n.scanBottleBatchQrTitle),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _controller.toggleTorch,
@@ -63,7 +65,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                       vertical: 12,
                     ),
                     child: Text(
-                      'Point camera at a Perfumer Lab QR label or material barcode',
+                      l10n.pointCameraQrHint,
                       textAlign: TextAlign.center,
                       style: AppTypography.subheadline(context),
                     ),

@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/maceration_calculator.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
@@ -45,6 +46,7 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final oil = double.tryParse(_oilController.text) ?? 0.0;
     final conc = double.tryParse(_concController.text) ?? 20.0;
     final water = double.tryParse(_waterController.text) ?? 0.0;
@@ -60,7 +62,7 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: const Text('Maceration Dilution (g)'),
+          middle: Text(l10n.macerationDilutionTitle),
         ),
         child: SafeArea(
           child: ListView(
@@ -72,7 +74,7 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Actual Concentrate Oil on Scale (g)',
+                    Text(l10n.actualConcentrateOnScale,
                         style: AppTypography.subheadline(context)),
                     const SizedBox(height: 6),
                     CupertinoTextField(
@@ -80,14 +82,14 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       padding: const EdgeInsets.all(10),
-                      suffix: const Padding(
-                        padding: EdgeInsets.only(right: 10),
-                        child: Text('g'),
+                      suffix: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 10),
+                        child: Text(l10n.gramUnitShort),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 14),
-                    Text('Target Strength % (w/w)',
+                    Text(l10n.targetStrengthWw,
                         style: AppTypography.subheadline(context)),
                     const SizedBox(height: 8),
                     Row(
@@ -132,13 +134,13 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       padding: const EdgeInsets.all(10),
                       suffix: const Padding(
-                        padding: EdgeInsets.only(right: 10),
+                        padding: EdgeInsetsDirectional.only(end: 10),
                         child: Text('%'),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 14),
-                    Text('Distilled Water % (w/w)',
+                    Text(l10n.distilledWaterWw,
                         style: AppTypography.subheadline(context)),
                     const SizedBox(height: 6),
                     CupertinoTextField(
@@ -147,7 +149,7 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       padding: const EdgeInsets.all(10),
                       suffix: const Padding(
-                        padding: EdgeInsets.only(right: 10),
+                        padding: EdgeInsetsDirectional.only(end: 10),
                         child: Text('%'),
                       ),
                       onChanged: (_) => setState(() {}),
@@ -162,23 +164,23 @@ class _MacerationHelperScreenState extends State<MacerationHelperScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ADD ON SCALE (GRAMS)',
+                    Text(l10n.addOnScaleGramsHeader,
                         style: AppTypography.caption1(context)),
                     const SizedBox(height: 10),
-                    _row(context, 'Perfumer’s Alcohol 96°',
-                        '${res.alcoholGrams.toStringAsFixed(2)} g',
+                    _row(context, l10n.perfumersAlcohol96,
+                        '${res.alcoholGrams.toStringAsFixed(2)} ${l10n.gramUnitShort}',
                         accent: accent),
                     const SizedBox(height: 8),
-                    _row(context, 'Distilled Water',
-                        '${res.waterGrams.toStringAsFixed(2)} g'),
+                    _row(context, l10n.distilledWaterLabel,
+                        '${res.waterGrams.toStringAsFixed(2)} ${l10n.gramUnitShort}'),
                     const SizedBox(height: 10),
                     Container(
                       height: 0.75,
                       color: AppColors.separator.resolveFrom(context),
                     ),
                     const SizedBox(height: 10),
-                    _row(context, 'Total Finished Batch',
-                        '${res.totalBatchGrams.toStringAsFixed(2)} g',
+                    _row(context, l10n.totalFinishedBatch,
+                        '${res.totalBatchGrams.toStringAsFixed(2)} ${l10n.gramUnitShort}',
                         bold: true),
                   ],
                 ),

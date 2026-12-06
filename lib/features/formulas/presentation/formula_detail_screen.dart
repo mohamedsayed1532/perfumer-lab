@@ -297,41 +297,59 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
                               child: Column(
-                                children: advisories
-                                    .map(
-                                      (w) => Container(
-                                        width: double.infinity,
-                                        margin:
-                                            const EdgeInsets.only(bottom: 4),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 7),
-                                        decoration: BoxDecoration(
+                                  children: advisories.map((w) {
+                                    final l = context.l10n;
+                                    final (wTitle, wDetail) = switch (w.kind) {
+                                      StabilityWarningKind.schiffBase => (
+                                        l.stabilitySchiffTitle,
+                                        l.stabilitySchiffDetail,
+                                      ),
+                                      StabilityWarningKind.highVanillin => (
+                                        l.stabilityVanillinTitle,
+                                        l.stabilityVanillinDetail,
+                                      ),
+                                      StabilityWarningKind.aldehydeOxidation => (
+                                        l.stabilityAldehydeTitle,
+                                        l.stabilityAldehydeDetail,
+                                      ),
+                                      StabilityWarningKind
+                                          .lowStrengthCloudiness =>
+                                        (
+                                          l.stabilityCloudinessTitle,
+                                          l.stabilityCloudinessDetail,
+                                        ),
+                                      null => (w.title, w.detail),
+                                    };
+                                    return Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(bottom: 4),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 7),
+                                      decoration: BoxDecoration(
+                                        color: (w.isHighRisk
+                                                ? CupertinoColors.systemRed
+                                                : CupertinoColors.systemOrange)
+                                            .withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
                                           color: (w.isHighRisk
                                                   ? CupertinoColors.systemRed
-                                                  : CupertinoColors.systemOrange)
-                                              .withValues(alpha: 0.14),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: (w.isHighRisk
-                                                    ? CupertinoColors.systemRed
-                                                    : CupertinoColors
-                                                        .systemOrange)
-                                                .withValues(alpha: 0.45),
-                                            width: 0.6,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${w.title}: ${w.detail}',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            color: AppColors.label
-                                                .resolveFrom(context),
-                                          ),
+                                                  : CupertinoColors
+                                                      .systemOrange)
+                                              .withValues(alpha: 0.45),
+                                          width: 0.6,
                                         ),
                                       ),
-                                    )
-                                    .toList(),
+                                      child: Text(
+                                        '$wTitle: $wDetail',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: AppColors.label
+                                              .resolveFrom(context),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                               ),
                             );
                           },
@@ -645,15 +663,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   }
 
   void _pickIfraCategory(BuildContext anchorContext) {
-    const commonCats = [
-      ('Cat 1', 'Cat 1 · Lip & Oral'),
-      ('Cat 2', 'Cat 2 · Deodorants'),
-      ('Cat 3', 'Cat 3 · Face / Shaved Skin'),
-      ('Cat 4', 'Cat 4 · Fine Fragrance'),
-      ('Cat 5A', 'Cat 5A · Body Lotion'),
-      ('Cat 9', 'Cat 9 · Soap / Rinse-Off'),
-      ('Cat 10A', 'Cat 10A · Diffusers / Home'),
-      ('Cat 12', 'Cat 12 · Candles / Air Care'),
+    final l10n = anchorContext.l10n;
+    final commonCats = [
+      ('Cat 1', l10n.ifraCat1Desc),
+      ('Cat 2', l10n.ifraCat2Desc),
+      ('Cat 3', l10n.ifraCat3Desc),
+      ('Cat 4', l10n.ifraCat4Desc),
+      ('Cat 5A', l10n.ifraCat5ADesc),
+      ('Cat 9', l10n.ifraCat9Desc),
+      ('Cat 10A', l10n.ifraCat10ADesc),
+      ('Cat 12', l10n.ifraCat12Desc),
     ];
     showGlassPopoverMenu(
       anchorContext: anchorContext,
@@ -920,7 +939,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                         Flexible(
                           child: Text(
                             isProhibited
-                                ? 'IFRA 51st PROHIBITED'
+                                ? context.l10n.ifra51stProhibited
                                 : (isOverIfra
                                     ? context.l10n.ifraViolationShort(
                                         skinExposure.toStringAsFixed(2),
@@ -1013,7 +1032,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         ),
         GlassPopoverAction(
-          label: 'Bottle QR Label',
+          label: l10n.bottleQrLabel,
           icon: CupertinoIcons.qrcode,
           onTap: () => Navigator.push(
             context,
@@ -1028,7 +1047,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         ),
         GlassPopoverAction(
-          label: 'Compare Formulas',
+          label: l10n.compareFormulas,
           icon: CupertinoIcons.arrow_right_arrow_left,
           dividerBefore: true,
           onTap: () => Navigator.push(
@@ -1039,7 +1058,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         ),
         GlassPopoverAction(
-          label: 'Normalize to 1,000 ppt',
+          label: l10n.normalizeTo1000Ppt,
           icon: CupertinoIcons.slider_horizontal_3,
           onTap: () async {
             await ref
@@ -1049,7 +1068,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           },
         ),
         GlassPopoverAction(
-          label: 'Smart Paste Ingredients',
+          label: l10n.smartPasteIngredients,
           icon: CupertinoIcons.doc_on_clipboard,
           onTap: () => Navigator.push(
             context,
@@ -1059,13 +1078,13 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         ),
         GlassPopoverAction(
-          label: 'Save as Reusable Accord',
+          label: l10n.saveAsReusableAccord,
           icon: CupertinoIcons.layers_alt,
           dividerBefore: true,
           onTap: () => _saveFormulaAsAccord(context, ref, data),
         ),
         GlassPopoverAction(
-          label: 'Insert Saved Accord',
+          label: l10n.insertSavedAccord,
           icon: CupertinoIcons.plus_square_on_square,
           onTap: () => Navigator.push(
             context,
@@ -1075,7 +1094,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         ),
         GlassPopoverAction(
-          label: 'Blotter Longevity Timer',
+          label: l10n.blotterLongevityTimer,
           icon: CupertinoIcons.timer,
           onTap: () => Navigator.push(
             context,
@@ -1106,10 +1125,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     FormulaItemWithMaterial row,
     SavedAccord accord,
   ) {
+    final l10n = context.l10n;
     showCupertinoModalPopup<void>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: Text('${row.material.name} (${accord.ingredients.length} parts)'),
+        title: Text(
+          l10n.accordPartsTitle(
+            row.material.name,
+            '${accord.ingredients.length}',
+          ),
+        ),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () async {
@@ -1133,19 +1158,19 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   );
               await LabHaptics.batchSuccess();
             },
-            child: const Text('Explode Accord into Raw Materials'),
+            child: Text(l10n.explodeAccordIntoMaterials),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
               _openEditIngredientSheet(context, formulaId, row);
             },
-            child: const Text('Edit Accord Quantity'),
+            child: Text(l10n.editAccordQuantity),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
       ),
     );
@@ -1159,7 +1184,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     if (data.items.isEmpty) return;
     final accordId = const Uuid().v4();
     final materialId = const Uuid().v4();
-    final accordName = '${data.formula.name} Accord';
+    final accordName = context.l10n.accordSuffix(data.formula.name);
     final totalPpt = data.totalPpt > 0 ? data.totalPpt : 1000.0;
     final weightedCost = data.items.fold<double>(
           0.0,
@@ -1223,31 +1248,32 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     WidgetRef ref,
     Formula formula,
   ) {
+    final l10n = context.l10n;
     final nameController = TextEditingController(text: '${formula.name} Mod 2');
     final versionController = TextEditingController(text: 'Mod 2');
 
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Duplicate Formula as Mod'),
+        title: Text(l10n.duplicateModTitle),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              const Text(
-                'Branch this formula to test a new iteration while preserving the original.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.duplicateModDesc,
+                style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
               CupertinoTextField(
                 controller: nameController,
-                placeholder: 'Formula Name',
+                placeholder: l10n.formulaNamePlaceholder,
                 style: const TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: versionController,
-                placeholder: 'Version / Mod Tag',
+                placeholder: l10n.versionModTagPlaceholder,
                 style: const TextStyle(fontSize: 14),
               ),
             ],
@@ -1255,12 +1281,12 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Duplicate'),
+            child: Text(l10n.duplicateBtn),
             onPressed: () async {
               final newName = nameController.text.trim();
               if (newName.isEmpty) return;
@@ -1294,21 +1320,20 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     WidgetRef ref,
     Formula formula,
   ) {
+    final l10n = context.l10n;
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete "${formula.name}"?'),
-        content: const Text(
-          'This will permanently delete this formula and all its compounding line items. This cannot be undone.',
-        ),
+        title: Text(l10n.deleteMaterialTitle(formula.name)),
+        content: Text(l10n.deleteFormulaMsg(formula.name)),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(formulasRepositoryProvider);
