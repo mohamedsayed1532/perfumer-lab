@@ -151,7 +151,7 @@ void main() {
     );
     addTearDown(migratedDb.close);
 
-    expect(migratedDb.schemaVersion, 3);
+    expect(migratedDb.schemaVersion, 4);
 
     final formula = await (migratedDb.select(migratedDb.formulas)
           ..where((t) => t.id.equals('form-v2')))
@@ -183,7 +183,7 @@ void main() {
 
   test('v3 nullable costing columns read/write and legacy backup fromJson decoding',
       () async {
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
 
     final savedAt = DateTime.utc(2026, 11, 29, 10, 30);
     await db.into(db.formulas).insert(

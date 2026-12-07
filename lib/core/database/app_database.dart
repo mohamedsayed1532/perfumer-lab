@@ -21,11 +21,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        onCreate: (m) async {
+          await m.createAll();
+          await _createPerformanceIndexes();
+        },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(inventoryLogs);
@@ -47,8 +50,60 @@ class AppDatabase extends _$AppDatabase {
             await _addColumnIfMissing(
                 m, agingBatches, agingBatches.snapshotUnpricedCount);
           }
+          if (from < 4) {
+            await _createPerformanceIndexes();
+          }
+        },
+        beforeOpen: (details) async {
+          // Set busy_timeout first so concurrent opens wait before WAL mode switch.
+          await customStatement('PRAGMA busy_timeout = 5000;');
+          await customStatement('PRAGMA journal_mode = WAL;');
+          await customStatement('PRAGMA synchronous = FULL;');
+          await customStatement('PRAGMA foreign_keys = ON;');
         },
       );
+
+  Future<void> _createPerformanceIndexes() async {
+    const indexes = <({String name, String table, String column})>[
+      (
+        name: 'idx_formula_items_formula_id',
+        table: 'formula_items',
+        column: 'formula_id',
+      ),
+      (
+        name: 'idx_formula_items_material_id',
+        table: 'formula_items',
+        column: 'material_id',
+      ),
+      (
+        name: 'idx_aging_evaluations_batch_id',
+        table: 'aging_evaluations',
+        column: 'batch_id',
+      ),
+      (
+        name: 'idx_aging_batches_status',
+        table: 'aging_batches',
+        column: 'status',
+      ),
+      (
+        name: 'idx_inventory_logs_material_id',
+        table: 'inventory_logs',
+        column: 'material_id',
+      ),
+    ];
+
+    for (final idx in indexes) {
+      final row = await customSelect(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+        variables: [Variable.withString(idx.table)],
+      ).getSingleOrNull();
+      if (row != null) {
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS ${idx.name} ON ${idx.table}(${idx.column});',
+        );
+      }
+    }
+  }
 
   Future<void> _addColumnIfMissing(
     Migrator m,
