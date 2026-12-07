@@ -171,6 +171,360 @@ void main() {
     );
     expect(find.byType(OdorRadarChart), findsOneWidget);
   });
+
+  testWidgets('OdorRadarChart wraps CustomPaint in RepaintBoundary',
+      (tester) async {
+    await tester.pumpWidget(
+      const CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Center(
+            child: OdorRadarChart(
+              axes: [
+                OdorRadarAxis(label: 'Woody', value: 0.9),
+                OdorRadarAxis(label: 'Amber', value: 0.7),
+                OdorRadarAxis(label: 'Citrus', value: 0.4),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final radarRepaintBoundary = find.descendant(
+      of: find.byType(OdorRadarChart),
+      matching: find.byType(RepaintBoundary),
+    );
+    expect(radarRepaintBoundary, findsOneWidget);
+    expect(
+      find.descendant(
+        of: radarRepaintBoundary,
+        matching: find.byType(CustomPaint),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('GlassSkeletonPulse isolates its pulsing subtree in RepaintBoundary',
+      (tester) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: GlassSkeletonPulse(
+            builder: (_, color) => SizedBox(
+              width: 24,
+              height: 24,
+              child: ColoredBox(color: color),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final skeletonRepaintBoundary = find.descendant(
+      of: find.byType(GlassSkeletonPulse),
+      matching: find.byType(RepaintBoundary),
+    );
+    expect(skeletonRepaintBoundary, findsOneWidget);
+    expect(
+      find.descendant(
+        of: skeletonRepaintBoundary,
+        matching: find.byType(AnimatedBuilder),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('GlassSkeletonPulse freezes motion when disableAnimations is true',
+      (tester) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: GlassSkeletonPulse(
+              builder: (_, color) => SizedBox(
+                width: 24,
+                height: 24,
+                child: ColoredBox(color: color),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Controller must not remain ticking endlessly when animations are disabled.
+    await tester.pumpAndSettle();
+
+    final firstBox = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byType(GlassSkeletonPulse),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final secondBox = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byType(GlassSkeletonPulse),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(secondBox.color, equals(firstBox.color));
+    expect(firstBox.color, equals(CupertinoColors.black.withValues(alpha: 0.12)));
+
+    // Re-enabling animations resumes pulsing.
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: MediaQuery(
+            data: const MediaQueryData(disableAnimations: false),
+            child: GlassSkeletonPulse(
+              builder: (_, color) => SizedBox(
+                width: 24,
+                height: 24,
+                child: ColoredBox(color: color),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final beforeTick = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byType(GlassSkeletonPulse),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    final afterTick = tester.widget<ColoredBox>(
+      find.descendant(
+        of: find.byType(GlassSkeletonPulse),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(afterTick.color, isNot(equals(beforeTick.color)));
+  });
+
+  test('OdorRadarAxis implements value equality and hashCode', () {
+    const a1 = OdorRadarAxis(label: 'Woody', value: 0.9);
+    final a2 = OdorRadarAxis(
+      label: String.fromCharCodes('Woody'.codeUnits),
+      value: 0.9,
+    );
+    const diffLabel = OdorRadarAxis(label: 'Amber', value: 0.9);
+    const diffValue = OdorRadarAxis(label: 'Woody', value: 0.4);
+
+    expect(a1, equals(a2));
+    expect(a1.hashCode, equals(a2.hashCode));
+    expect(a1, isNot(equals(diffLabel)));
+    expect(a1, isNot(equals(diffValue)));
+  });
+
+  test(
+      'OdorRadarPainter shouldRepaint checks list equality and all painter properties',
+      () {
+    const accent = Color(0xFF0284C7);
+    const gridColor = Color(0x40475569);
+    const labelStyle = TextStyle(fontSize: 12, color: Color(0xFF0F141A));
+
+    final baseline = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+
+    final sameValuesNewList = OdorRadarChart.createPainter(
+      axes: [
+        OdorRadarAxis(
+          label: String.fromCharCodes('Woody'.codeUnits),
+          value: 0.9,
+        ),
+        OdorRadarAxis(
+          label: String.fromCharCodes('Amber'.codeUnits),
+          value: 0.7,
+        ),
+        OdorRadarAxis(
+          label: String.fromCharCodes('Citrus'.codeUnits),
+          value: 0.4,
+        ),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+    expect(sameValuesNewList.shouldRepaint(baseline), isFalse);
+
+    final changedAxes = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.5),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+    expect(changedAxes.shouldRepaint(baseline), isTrue);
+
+    final changedAxesLength = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+        OdorRadarAxis(label: 'Floral', value: 0.3),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+    expect(changedAxesLength.shouldRepaint(baseline), isTrue);
+
+    final changedAccent = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: const Color(0xFF38BDF8),
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+    expect(changedAccent.shouldRepaint(baseline), isTrue);
+
+    final changedGridColor = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: accent,
+      gridColor: const Color(0x40BDC8D1),
+      labelStyle: labelStyle,
+      textDirection: TextDirection.ltr,
+    );
+    expect(changedGridColor.shouldRepaint(baseline), isTrue);
+
+    final changedLabelStyle = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF0F141A)),
+      textDirection: TextDirection.ltr,
+    );
+    expect(changedLabelStyle.shouldRepaint(baseline), isTrue);
+
+    final changedTextDirection = OdorRadarChart.createPainter(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      accent: accent,
+      gridColor: gridColor,
+      labelStyle: labelStyle,
+      textDirection: TextDirection.rtl,
+    );
+    expect(changedTextDirection.shouldRepaint(baseline), isTrue);
+  });
+
+  testWidgets(
+      'OdorRadarChart widget painter shouldRepaint handles equal lists and direction changes',
+      (tester) async {
+    Future<CustomPainter> pumpRadar({
+      required List<OdorRadarAxis> axes,
+      TextDirection textDirection = TextDirection.ltr,
+      Brightness brightness = Brightness.light,
+    }) async {
+      await tester.pumpWidget(
+        CupertinoApp(
+          theme: CupertinoThemeData(brightness: brightness),
+          home: Directionality(
+            textDirection: textDirection,
+            child: CupertinoPageScaffold(
+              child: Center(child: OdorRadarChart(axes: axes)),
+            ),
+          ),
+        ),
+      );
+      return tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(OdorRadarChart),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+    }
+
+    final p1 = await pumpRadar(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+    );
+    final pEqual = await pumpRadar(
+      axes: [
+        OdorRadarAxis(
+          label: String.fromCharCodes('Woody'.codeUnits),
+          value: 0.9,
+        ),
+        OdorRadarAxis(
+          label: String.fromCharCodes('Amber'.codeUnits),
+          value: 0.7,
+        ),
+        OdorRadarAxis(
+          label: String.fromCharCodes('Citrus'.codeUnits),
+          value: 0.4,
+        ),
+      ],
+    );
+    expect(pEqual.shouldRepaint(p1), isFalse);
+
+    final pChangedAxes = await pumpRadar(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.5),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+    );
+    expect(pChangedAxes.shouldRepaint(p1), isTrue);
+
+    final pRtl = await pumpRadar(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      textDirection: TextDirection.rtl,
+    );
+    expect(pRtl.shouldRepaint(p1), isTrue);
+
+    final pDark = await pumpRadar(
+      axes: const [
+        OdorRadarAxis(label: 'Woody', value: 0.9),
+        OdorRadarAxis(label: 'Amber', value: 0.7),
+        OdorRadarAxis(label: 'Citrus', value: 0.4),
+      ],
+      brightness: Brightness.dark,
+    );
+    expect(pDark.shouldRepaint(p1), isTrue);
+  });
 }
 
 class _TestCupertinoUiLocalizationsDelegate

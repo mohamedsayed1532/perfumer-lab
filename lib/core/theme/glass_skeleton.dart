@@ -22,7 +22,20 @@ class _GlassSkeletonPulseState extends State<GlassSkeletonPulse>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1050),
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (reduceMotion) {
+      if (_controller.isAnimating) {
+        _controller.stop();
+      }
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -41,12 +54,14 @@ class _GlassSkeletonPulseState extends State<GlassSkeletonPulse>
       return widget.builder(context, baseColor.withValues(alpha: 0.12));
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final alpha = 0.07 + (_controller.value * 0.11);
-        return widget.builder(context, baseColor.withValues(alpha: alpha));
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final alpha = 0.07 + (_controller.value * 0.11);
+          return widget.builder(context, baseColor.withValues(alpha: alpha));
+        },
+      ),
     );
   }
 }

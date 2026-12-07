@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 
@@ -7,6 +8,17 @@ class OdorRadarAxis {
   final String label;
   final double value; // 0..1 normalized
   const OdorRadarAxis({required this.label, required this.value});
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is OdorRadarAxis &&
+        other.label == label &&
+        other.value == value;
+  }
+
+  @override
+  int get hashCode => Object.hash(label, value);
 }
 
 /// Lightweight custom-painted Radar Chart for a formula's dominant odor families.
@@ -19,6 +31,23 @@ class OdorRadarChart extends StatelessWidget {
     required this.axes,
     this.size = 210,
   });
+
+  /// Exposes [_OdorRadarPainter] creation to unit tests verifying `shouldRepaint`.
+  @visibleForTesting
+  static CustomPainter createPainter({
+    required List<OdorRadarAxis> axes,
+    required Color accent,
+    required Color gridColor,
+    required TextStyle labelStyle,
+    TextDirection textDirection = TextDirection.ltr,
+  }) =>
+      _OdorRadarPainter(
+        axes: axes,
+        accent: accent,
+        gridColor: gridColor,
+        labelStyle: labelStyle,
+        textDirection: textDirection,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +63,15 @@ class OdorRadarChart extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: size,
-      child: CustomPaint(
-        painter: _OdorRadarPainter(
-          axes: axes,
-          accent: accent,
-          gridColor: gridColor,
-          labelStyle: labelStyle,
-          textDirection: Directionality.of(context),
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _OdorRadarPainter(
+            axes: axes,
+            accent: accent,
+            gridColor: gridColor,
+            labelStyle: labelStyle,
+            textDirection: Directionality.of(context),
+          ),
         ),
       ),
     );
@@ -53,6 +84,9 @@ class _OdorRadarPainter extends CustomPainter {
   final Color gridColor;
   final TextStyle labelStyle;
   final TextDirection textDirection;
+  final Paint _gridPaint;
+  final Paint _fillPaint;
+  final Paint _strokePaint;
 
   _OdorRadarPainter({
     required this.axes,
@@ -60,18 +94,23 @@ class _OdorRadarPainter extends CustomPainter {
     required this.gridColor,
     required this.labelStyle,
     this.textDirection = TextDirection.ltr,
-  });
+  })  : _gridPaint = Paint()
+          ..color = gridColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+        _fillPaint = Paint()
+          ..color = accent.withValues(alpha: 0.28)
+          ..style = PaintingStyle.fill,
+        _strokePaint = Paint()
+          ..color = accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) * 0.28;
     final n = axes.length;
-
-    final gridPaint = Paint()
-      ..color = gridColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
 
     // 3 concentric rings
     for (int ring = 1; ring <= 3; ring++) {
@@ -90,7 +129,7 @@ class _OdorRadarPainter extends CustomPainter {
         }
       }
       path.close();
-      canvas.drawPath(path, gridPaint);
+      canvas.drawPath(path, _gridPaint);
     }
 
     // Spokes & labels
@@ -101,7 +140,7 @@ class _OdorRadarPainter extends CustomPainter {
         center.dx + radius * math.cos(angle),
         center.dy + radius * math.sin(angle),
       );
-      canvas.drawLine(center, outer, gridPaint);
+      canvas.drawLine(center, outer, _gridPaint);
 
       final v = axes[i].value.clamp(0.08, 1.0);
       final dataPt = Offset(
@@ -131,22 +170,15 @@ class _OdorRadarPainter extends CustomPainter {
     }
     dataPath.close();
 
-    canvas.drawPath(
-      dataPath,
-      Paint()
-        ..color = accent.withValues(alpha: 0.28)
-        ..style = PaintingStyle.fill,
-    );
-    canvas.drawPath(
-      dataPath,
-      Paint()
-        ..color = accent
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
+    canvas.drawPath(dataPath, _fillPaint);
+    canvas.drawPath(dataPath, _strokePaint);
   }
 
   @override
   bool shouldRepaint(covariant _OdorRadarPainter oldDelegate) =>
-      oldDelegate.axes != axes || oldDelegate.accent != accent;
+      !listEquals(oldDelegate.axes, axes) ||
+      oldDelegate.accent != accent ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.labelStyle != labelStyle ||
+      oldDelegate.textDirection != textDirection;
 }
