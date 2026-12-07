@@ -275,6 +275,37 @@ class FormulasRepository {
     });
   }
 
+  Future<void> _insertValidFormulaItems(
+    String formulaId,
+    Iterable<({String materialId, double ppt, double dilutionPercent, String? notes})>
+        entries,
+  ) async {
+    final requestedIds =
+        entries.where((e) => e.ppt > 0).map((e) => e.materialId).toSet();
+    if (requestedIds.isEmpty) return;
+
+    final existingMaterials = await (_db.select(_db.materials)
+          ..where((m) => m.id.isIn(requestedIds)))
+        .get();
+    final validMaterialIds = existingMaterials.map((m) => m.id).toSet();
+
+    for (final entry in entries) {
+      if (entry.ppt <= 0 || !validMaterialIds.contains(entry.materialId)) {
+        continue;
+      }
+      await _db.into(_db.formulaItems).insert(
+            FormulaItemsCompanion.insert(
+              id: const Uuid().v4(),
+              formulaId: formulaId,
+              materialId: entry.materialId,
+              partsPerThousand: entry.ppt,
+              specifiedDilutionPercent: Value(entry.dilutionPercent),
+              notes: Value(entry.notes),
+            ),
+          );
+    }
+  }
+
   /// Inserts or adds [entries] into [formulaId] inside a single transaction.
   Future<void> addFormulaItemsBatch(
     String formulaId,
@@ -282,19 +313,7 @@ class FormulasRepository {
         entries,
   ) async {
     await _db.transaction(() async {
-      for (final entry in entries) {
-        if (entry.ppt <= 0) continue;
-        await _db.into(_db.formulaItems).insert(
-              FormulaItemsCompanion.insert(
-                id: const Uuid().v4(),
-                formulaId: formulaId,
-                materialId: entry.materialId,
-                partsPerThousand: entry.ppt,
-                specifiedDilutionPercent: Value(entry.dilutionPercent),
-                notes: Value(entry.notes),
-              ),
-            );
-      }
+      await _insertValidFormulaItems(formulaId, entries);
       await (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
           .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
     });
@@ -311,18 +330,17 @@ class FormulasRepository {
       await (_db.delete(_db.formulaItems)
             ..where((t) => t.id.equals(accordItemId)))
           .go();
-      for (final part in parts) {
-        if (part.ppt <= 0) continue;
-        await _db.into(_db.formulaItems).insert(
-              FormulaItemsCompanion.insert(
-                id: const Uuid().v4(),
-                formulaId: formulaId,
-                materialId: part.materialId,
-                partsPerThousand: part.ppt,
-                specifiedDilutionPercent: Value(part.dilutionPercent),
-              ),
-            );
-      }
+      await _insertValidFormulaItems(
+        formulaId,
+        parts.map(
+          (p) => (
+            materialId: p.materialId,
+            ppt: p.ppt,
+            dilutionPercent: p.dilutionPercent,
+            notes: null,
+          ),
+        ),
+      );
       await (_db.update(_db.formulas)..where((t) => t.id.equals(formulaId)))
           .write(FormulasCompanion(updatedAt: Value(DateTime.now())));
     });

@@ -281,6 +281,49 @@ void main() {
   });
 
   testWidgets(
+      'MaterialsListScreen onSubmitted flushes non-empty search immediately without waiting 180ms',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final db = _createMemoryDb(tester);
+    await _seedTwoMaterials(db);
+
+    await tester.pumpWidget(
+      _wrapApp(home: const MaterialsListScreen(), db: db),
+    );
+    await tester.pumpAndSettle();
+
+    var screenRebuilds = 0;
+    final prevRebuildCallback = debugOnRebuildDirtyWidget;
+    addTearDown(() => debugOnRebuildDirtyWidget = prevRebuildCallback);
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is MaterialsListScreen) {
+        screenRebuilds++;
+      }
+    };
+
+    final searchField = find.byType(CupertinoSearchTextField);
+    await tester.enterText(searchField, 'Berg');
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text('Bergamot Oil'), findsOneWidget);
+    expect(find.text('Ambroxan'), findsOneWidget);
+
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    expect(find.text('Bergamot Oil'), findsOneWidget);
+    expect(find.text('Ambroxan'), findsNothing);
+    expect(screenRebuilds, 0);
+
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Bergamot Oil'), findsOneWidget);
+    expect(find.text('Ambroxan'), findsNothing);
+  });
+
+  testWidgets(
       'MaterialsListScreen cancels pending search debounce timer cleanly when popped mid-debounce',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

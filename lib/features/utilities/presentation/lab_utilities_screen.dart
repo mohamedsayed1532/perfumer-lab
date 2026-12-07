@@ -340,15 +340,25 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       subtitle: l10n.restoreDatabaseSub,
                       onTap: () async {
                         await LabHaptics.selection();
-                        final count =
-                            await backupService.importDatabaseBackup();
-                        if (context.mounted && count > 0) {
-                          _showInfoDialog(
-                            context,
-                            l10n.restoreCompleteTitle,
-                            '$count',
-                          );
-                          LabHaptics.batchSuccess();
+                        try {
+                          final count =
+                              await backupService.importDatabaseBackup();
+                          if (context.mounted && count > 0) {
+                            _showInfoDialog(
+                              context,
+                              l10n.restoreCompleteTitle,
+                              '$count',
+                            );
+                            LabHaptics.batchSuccess();
+                          }
+                        } catch (err) {
+                          if (context.mounted) {
+                            _showInfoDialog(
+                              context,
+                              l10n.restoreFailedTitle,
+                              l10n.errorPrefix('$err'),
+                            );
+                          }
                         }
                       },
                     ),

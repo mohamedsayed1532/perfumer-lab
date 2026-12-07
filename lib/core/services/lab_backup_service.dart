@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -130,10 +131,15 @@ class LabBackupService {
     final bytes = await file.readAsBytes();
     final Map<String, dynamic> data = decodeBackupBytes(bytes);
 
+    return importBackupMap(data);
+  }
+
+  /// Imports parsed backup tables into the database, skipping orphaned child rows.
+  Future<int> importBackupMap(Map<String, dynamic> data) async {
     int restoredCount = 0;
 
     await _db.transaction(() async {
-      // Import materials
+      // Import parent tables first so FK references resolve cleanly.
       if (data['materials'] is List) {
         for (final item in (data['materials'] as List)) {
           final m = Material.fromJson(item as Map<String, dynamic>);
@@ -142,7 +148,6 @@ class LabBackupService {
         }
       }
 
-      // Import formulas
       if (data['formulas'] is List) {
         for (final item in (data['formulas'] as List)) {
           final f = Formula.fromJson(item as Map<String, dynamic>);
@@ -151,15 +156,6 @@ class LabBackupService {
         }
       }
 
-      // Import formula items
-      if (data['formulaItems'] is List) {
-        for (final item in (data['formulaItems'] as List)) {
-          final fi = FormulaItem.fromJson(item as Map<String, dynamic>);
-          await _db.into(_db.formulaItems).insertOnConflictUpdate(fi);
-        }
-      }
-
-      // Import ready oils
       if (data['readyOils'] is List) {
         for (final item in (data['readyOils'] as List)) {
           final ro = ReadyOil.fromJson(item as Map<String, dynamic>);
@@ -168,7 +164,6 @@ class LabBackupService {
         }
       }
 
-      // Import aging batches
       if (data['agingBatches'] is List) {
         for (final item in (data['agingBatches'] as List)) {
           final b = AgingBatche.fromJson(item as Map<String, dynamic>);
@@ -177,16 +172,50 @@ class LabBackupService {
         }
       }
 
-      // Import evaluations
+      // Skip orphaned child rows referencing deleted/missing parents under foreign_keys = ON.
+      if (data['formulaItems'] is List) {
+        final rawItems = data['formulaItems'] as List;
+        if (rawItems.isNotEmpty) {
+          final validFormulaIds =
+              await _existingIds(_db.formulas, _db.formulas.id);
+          final validMaterialIds =
+              await _existingIds(_db.materials, _db.materials.id);
+          for (final item in rawItems) {
+            final fi = FormulaItem.fromJson(item as Map<String, dynamic>);
+            if (!validFormulaIds.contains(fi.formulaId) ||
+                !validMaterialIds.contains(fi.materialId)) {
+              continue;
+            }
+            await _db.into(_db.formulaItems).insertOnConflictUpdate(fi);
+          }
+        }
+      }
+
       if (data['agingEvaluations'] is List) {
-        for (final item in (data['agingEvaluations'] as List)) {
-          final ev = AgingEvaluation.fromJson(item as Map<String, dynamic>);
-          await _db.into(_db.agingEvaluations).insertOnConflictUpdate(ev);
+        final rawEvals = data['agingEvaluations'] as List;
+        if (rawEvals.isNotEmpty) {
+          final validBatchIds =
+              await _existingIds(_db.agingBatches, _db.agingBatches.id);
+          for (final item in rawEvals) {
+            final ev = AgingEvaluation.fromJson(item as Map<String, dynamic>);
+            if (!validBatchIds.contains(ev.batchId)) {
+              continue;
+            }
+            await _db.into(_db.agingEvaluations).insertOnConflictUpdate(ev);
+          }
         }
       }
     });
 
     return restoredCount;
+  }
+
+  Future<Set<String>> _existingIds<T extends Table>(
+    TableInfo<T, dynamic> table,
+    GeneratedColumn<String> idColumn,
+  ) async {
+    final rows = await (_db.selectOnly(table)..addColumns([idColumn])).get();
+    return rows.map((row) => row.read(idColumn)!).toSet();
   }
 
   /// Exports all Raw Materials as CSV.

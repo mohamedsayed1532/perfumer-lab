@@ -144,7 +144,9 @@ class _BiometricGateState extends ConsumerState<_BiometricGate> {
 
   @override
   Widget build(BuildContext context) {
-    final lockEnabled = ref.watch(appPreferencesProvider).biometricLockEnabled;
+    final lockEnabled = ref.watch(
+      appPreferencesProvider.select((p) => p.biometricLockEnabled),
+    );
     if (!lockEnabled || _unlocked) return widget.child;
 
     return CupertinoPageScaffold(

@@ -43,6 +43,11 @@ class _MaterialsListScreenState extends State<MaterialsListScreen> {
     super.dispose();
   }
 
+  void _applySearchImmediate(String val) {
+    _searchDebounce?.cancel();
+    _searchQuery.value = val.toLowerCase();
+  }
+
   void _onSearchChanged(String val) {
     _searchDebounce?.cancel();
     final normalized = val.toLowerCase();
@@ -97,6 +102,7 @@ class _MaterialsListScreenState extends State<MaterialsListScreen> {
                       focusNode: _searchFocusNode,
                       placeholder: l10n.searchRawMaterials,
                       onChanged: _onSearchChanged,
+                      onSubmitted: _applySearchImmediate,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -113,8 +119,7 @@ class _MaterialsListScreenState extends State<MaterialsListScreen> {
                       final clean = code.startsWith('perflab:material:')
                           ? code.replaceFirst('perflab:material:', '')
                           : code;
-                      _searchDebounce?.cancel();
-                      _searchQuery.value = clean.toLowerCase();
+                      _applySearchImmediate(clean);
                     },
                     child: Icon(
                       CupertinoIcons.qrcode_viewfinder,

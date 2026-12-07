@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/core/services/lab_backup_service.dart';
+import 'package:perfumery_lab/features/formulas/data/formulas_repository.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 
 void _createV3SchemaAndSeed(dynamic rawDb) {
@@ -631,6 +633,306 @@ void main() {
           .getSingleOrNull(),
       isNotNull,
     );
+
+    final fkErrors = await db.customSelect('PRAGMA foreign_key_check;').get();
+    expect(fkErrors, isEmpty);
+  });
+
+  test(
+      'LabBackupService.importBackupMap restores valid rows and skips orphaned formula_items and aging_evaluations under foreign_keys = ON',
+      () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final backupService = LabBackupService(db);
+
+    final fk = await db.customSelect('PRAGMA foreign_keys;').getSingle();
+    expect(fk.read<int>('foreign_keys'), 1);
+
+    final now = DateTime.utc(2026, 12, 7, 12, 0);
+
+    // Pre-seed parent rows to verify child backup rows referencing existing DB parents are kept.
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(id: 'mat-pre', name: 'Pre-existing Oakmoss'),
+        );
+    await db.into(db.formulas).insert(
+          FormulasCompanion.insert(id: 'form-pre', name: 'Pre-existing Chypre'),
+        );
+    await db.into(db.agingBatches).insert(
+          AgingBatchesCompanion.insert(
+            id: 'batch-pre',
+            batchNumber: 'B-PRE-1',
+            name: 'Pre-existing Batch',
+            sourceType: 'formula',
+            sourceId: 'form-pre',
+            stage: 'maceration',
+            totalWeightGrams: 100.0,
+            concentrationPercent: 20.0,
+            startDate: now,
+          ),
+        );
+
+    final backupData = <String, dynamic>{
+      'version': 1,
+      'materials': [
+        Material(
+          id: 'mat-bak',
+          name: 'Backup Bergamot',
+          pyramidNote: 'top',
+          categoriesJson: '[]',
+          odorProfilesJson: '[]',
+          dilutionPercent: 100.0,
+          intensity: 3,
+          hazardPictogramsJson: '[]',
+          stockGrams: 50.0,
+          costPerGram: 1.2,
+          createdAt: now,
+          updatedAt: now,
+        ).toJson(),
+      ],
+      'formulas': [
+        Formula(
+          id: 'form-bak',
+          name: 'Backup Cologne',
+          version: '1.0',
+          targetConcentrationPercent: 15.0,
+          createdAt: now,
+          updatedAt: now,
+        ).toJson(),
+      ],
+      'readyOils': [
+        ReadyOil(
+          id: 'ro-bak',
+          name: 'Backup Ready Oil',
+          stockGrams: 25.0,
+          costPerGram: 0.8,
+          createdAt: now,
+          updatedAt: now,
+        ).toJson(),
+      ],
+      'agingBatches': [
+        AgingBatche(
+          id: 'batch-bak',
+          batchNumber: 'B-BAK-1',
+          name: 'Backup Batch',
+          sourceType: 'formula',
+          sourceId: 'form-bak',
+          stage: 'maceration',
+          totalWeightGrams: 50.0,
+          concentrationPercent: 15.0,
+          waterPercent: 0.0,
+          startDate: now,
+          targetAgingDays: 30,
+          status: 'active',
+          createdAt: now,
+        ).toJson(),
+      ],
+      'formulaItems': [
+        const FormulaItem(
+          id: 'fi-valid-new',
+          formulaId: 'form-bak',
+          materialId: 'mat-bak',
+          partsPerThousand: 200.0,
+          specifiedDilutionPercent: 100.0,
+        ).toJson(),
+        const FormulaItem(
+          id: 'fi-valid-pre',
+          formulaId: 'form-pre',
+          materialId: 'mat-pre',
+          partsPerThousand: 300.0,
+          specifiedDilutionPercent: 100.0,
+        ).toJson(),
+        const FormulaItem(
+          id: 'fi-orphan-formula',
+          formulaId: 'missing-formula',
+          materialId: 'mat-bak',
+          partsPerThousand: 50.0,
+          specifiedDilutionPercent: 100.0,
+        ).toJson(),
+        const FormulaItem(
+          id: 'fi-orphan-material',
+          formulaId: 'form-bak',
+          materialId: 'missing-material',
+          partsPerThousand: 75.0,
+          specifiedDilutionPercent: 100.0,
+        ).toJson(),
+      ],
+      'agingEvaluations': [
+        AgingEvaluation(
+          id: 'ev-valid-new',
+          batchId: 'batch-bak',
+          evaluationDate: now,
+          dayNumber: 7,
+          clarity: 'crystal_clear',
+          colorDescription: 'Pale Straw',
+          alcoholSoftness: 4,
+          harmonyScore: 4,
+          isChillFiltered: false,
+        ).toJson(),
+        AgingEvaluation(
+          id: 'ev-valid-pre',
+          batchId: 'batch-pre',
+          evaluationDate: now,
+          dayNumber: 14,
+          clarity: 'crystal_clear',
+          colorDescription: 'Amber',
+          alcoholSoftness: 5,
+          harmonyScore: 5,
+          isChillFiltered: true,
+        ).toJson(),
+        AgingEvaluation(
+          id: 'ev-orphan-batch',
+          batchId: 'missing-batch',
+          evaluationDate: now,
+          dayNumber: 21,
+          clarity: 'hazy',
+          colorDescription: 'Cloudy',
+          alcoholSoftness: 2,
+          harmonyScore: 2,
+          isChillFiltered: false,
+        ).toJson(),
+      ],
+    };
+
+    final restoredCount = await backupService.importBackupMap(backupData);
+    expect(restoredCount, 4);
+
+    expect(
+      (await db.select(db.materials).get()).map((e) => e.id).toSet(),
+      equals({'mat-pre', 'mat-bak'}),
+    );
+    expect(
+      (await db.select(db.formulas).get()).map((e) => e.id).toSet(),
+      equals({'form-pre', 'form-bak'}),
+    );
+    expect(
+      (await db.select(db.readyOils).get()).map((e) => e.id).toSet(),
+      equals({'ro-bak'}),
+    );
+    expect(
+      (await db.select(db.agingBatches).get()).map((e) => e.id).toSet(),
+      equals({'batch-pre', 'batch-bak'}),
+    );
+    expect(
+      (await db.select(db.formulaItems).get()).map((e) => e.id).toSet(),
+      equals({'fi-valid-new', 'fi-valid-pre'}),
+    );
+    expect(
+      (await db.select(db.agingEvaluations).get()).map((e) => e.id).toSet(),
+      equals({'ev-valid-new', 'ev-valid-pre'}),
+    );
+
+    final fkErrors = await db.customSelect('PRAGMA foreign_key_check;').get();
+    expect(fkErrors, isEmpty);
+  });
+
+  test(
+      'FormulasRepository.addFormulaItemsBatch and explodeAccordInFormula skip stale materialIds cleanly under foreign_keys = ON',
+      () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final formRepo = FormulasRepository(db);
+
+    final fk = await db.customSelect('PRAGMA foreign_keys;').getSingle();
+    expect(fk.read<int>('foreign_keys'), 1);
+
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(id: 'mat-live-1', name: 'Bergamot'),
+        );
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(id: 'mat-live-2', name: 'Ambroxan'),
+        );
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(id: 'mat-accord', name: 'Citrus Accord'),
+        );
+    await db.into(db.formulas).insert(
+          FormulasCompanion.insert(id: 'form-acc', name: 'Accord Test Formula'),
+        );
+    await db.into(db.formulaItems).insert(
+          FormulaItemsCompanion.insert(
+            id: 'accord-item-1',
+            formulaId: 'form-acc',
+            materialId: 'mat-accord',
+            partsPerThousand: 100.0,
+            notes: const Value('Accord:a1'),
+          ),
+        );
+
+    // Batch with a mix of valid, deleted/stale, and zero-ppt entries.
+    await formRepo.addFormulaItemsBatch('form-acc', [
+      (
+        materialId: 'mat-live-1',
+        ppt: 120.0,
+        dilutionPercent: 100.0,
+        notes: 'Valid',
+      ),
+      (
+        materialId: 'mat-deleted-stale',
+        ppt: 80.0,
+        dilutionPercent: 100.0,
+        notes: 'Stale',
+      ),
+      (
+        materialId: 'mat-live-2',
+        ppt: 0.0,
+        dilutionPercent: 100.0,
+        notes: 'Zero',
+      ),
+    ]);
+
+    // Single stale accord insertion also succeeds cleanly with 0 inserted rows.
+    await formRepo.addFormulaItemsBatch('form-acc', [
+      (
+        materialId: 'mat-deleted-accord-link',
+        ppt: 50.0,
+        dilutionPercent: 100.0,
+        notes: 'Accord:stale',
+      ),
+    ]);
+
+    var items = await (db.select(db.formulaItems)
+          ..where((t) => t.formulaId.equals('form-acc')))
+        .get();
+    expect(items.map((e) => e.materialId).toSet(), {'mat-accord', 'mat-live-1'});
+
+    // Exploding accord deletes accord-item-1, skips stale mat-deleted-part, and inserts surviving mat-live-2.
+    await formRepo.explodeAccordInFormula(
+      formulaId: 'form-acc',
+      accordItemId: 'accord-item-1',
+      parts: [
+        (materialId: 'mat-live-2', ppt: 60.0, dilutionPercent: 100.0),
+        (materialId: 'mat-deleted-part', ppt: 40.0, dilutionPercent: 100.0),
+      ],
+    );
+
+    items = await (db.select(db.formulaItems)
+          ..where((t) => t.formulaId.equals('form-acc')))
+        .get();
+    expect(items.any((e) => e.id == 'accord-item-1'), isFalse);
+    expect(items.map((e) => e.materialId).toSet(), {'mat-live-1', 'mat-live-2'});
+
+    // Exploding an accord when all parts are stale still deletes the accord row cleanly.
+    await db.into(db.formulaItems).insert(
+          FormulaItemsCompanion.insert(
+            id: 'accord-item-2',
+            formulaId: 'form-acc',
+            materialId: 'mat-accord',
+            partsPerThousand: 25.0,
+            notes: const Value('Accord:a2'),
+          ),
+        );
+    await formRepo.explodeAccordInFormula(
+      formulaId: 'form-acc',
+      accordItemId: 'accord-item-2',
+      parts: [
+        (materialId: 'mat-deleted-all', ppt: 25.0, dilutionPercent: 100.0),
+      ],
+    );
+
+    items = await (db.select(db.formulaItems)
+          ..where((t) => t.formulaId.equals('form-acc')))
+        .get();
+    expect(items.any((e) => e.id == 'accord-item-2'), isFalse);
+    expect(items.map((e) => e.materialId).toSet(), {'mat-live-1', 'mat-live-2'});
 
     final fkErrors = await db.customSelect('PRAGMA foreign_key_check;').get();
     expect(fkErrors, isEmpty);
