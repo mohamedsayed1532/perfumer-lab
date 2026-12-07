@@ -589,7 +589,26 @@ class MaterialDetailSheet extends ConsumerWidget {
             onPressed: () async {
               Navigator.pop(ctx);
               final repo = ref.read(materialsRepositoryProvider);
-              await repo.deleteMaterial(material.id);
+              try {
+                await repo.deleteMaterial(material.id);
+              } catch (err) {
+                if (context.mounted) {
+                  showCupertinoDialog<void>(
+                    context: context,
+                    builder: (errCtx) => CupertinoAlertDialog(
+                      title: Text(l10n.deleteMaterial),
+                      content: Text(l10n.errorPrefix('$err')),
+                      actions: [
+                        CupertinoDialogAction(
+                          child: Text(l10n.ok),
+                          onPressed: () => Navigator.pop(errCtx),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return;
+              }
               await LabHaptics.batchSuccess();
               if (context.mounted) {
                 Navigator.pop(context);

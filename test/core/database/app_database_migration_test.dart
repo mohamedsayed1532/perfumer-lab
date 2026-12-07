@@ -1,10 +1,11 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:perfumery_lab/core/database/app_database.dart';
+import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 
 void _createV3SchemaAndSeed(dynamic rawDb) {
   rawDb.execute('''
@@ -485,5 +486,153 @@ void main() {
       indexes.map((r) => r.read<String>('name')).toSet(),
       equals({'idx_aging_batches_status'}),
     );
+  });
+
+  test(
+      'MaterialsRepository.deleteMaterial removes referenced formula_items and inventory_logs atomically under foreign_keys = ON',
+      () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = MaterialsRepository(db);
+
+    final fk = await db.customSelect('PRAGMA foreign_keys;').getSingle();
+    expect(fk.read<int>('foreign_keys'), 1);
+
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(
+            id: 'mat-del',
+            name: 'Bergamot Del',
+            stockGrams: const Value(100.0),
+          ),
+        );
+    await db.into(db.materials).insert(
+          MaterialsCompanion.insert(
+            id: 'mat-keep',
+            name: 'Sandalwood Keep',
+            stockGrams: const Value(100.0),
+          ),
+        );
+
+    await db.into(db.formulas).insert(
+          FormulasCompanion.insert(id: 'form-1', name: 'Citrus Accord'),
+        );
+    await db.into(db.formulas).insert(
+          FormulasCompanion.insert(id: 'form-2', name: 'Woody Base'),
+        );
+
+    await db.into(db.formulaItems).insert(
+          FormulaItemsCompanion.insert(
+            id: 'fi-del-1',
+            formulaId: 'form-1',
+            materialId: 'mat-del',
+            partsPerThousand: 150.0,
+          ),
+        );
+    await db.into(db.formulaItems).insert(
+          FormulaItemsCompanion.insert(
+            id: 'fi-del-2',
+            formulaId: 'form-2',
+            materialId: 'mat-del',
+            partsPerThousand: 50.0,
+          ),
+        );
+    await db.into(db.formulaItems).insert(
+          FormulaItemsCompanion.insert(
+            id: 'fi-keep',
+            formulaId: 'form-1',
+            materialId: 'mat-keep',
+            partsPerThousand: 200.0,
+          ),
+        );
+
+    await db.into(db.inventoryLogs).insert(
+          InventoryLogsCompanion.insert(
+            id: 'log-del-1',
+            materialId: 'mat-del',
+            deltaGrams: -5.0,
+            remainingStockGrams: 95.0,
+            reason: 'compounding',
+            referenceBatchId: const Value('batch-1'),
+          ),
+        );
+    await db.into(db.inventoryLogs).insert(
+          InventoryLogsCompanion.insert(
+            id: 'log-keep',
+            materialId: 'mat-keep',
+            deltaGrams: 10.0,
+            remainingStockGrams: 110.0,
+            reason: 'restock',
+          ),
+        );
+
+    final deletedCount = await repo.deleteMaterial('mat-del');
+    expect(deletedCount, 1);
+
+    expect(await repo.getMaterialById('mat-del'), isNull);
+    expect(await repo.getMaterialById('mat-keep'), isNotNull);
+
+    final remainingDelItems = await (db.select(db.formulaItems)
+          ..where((t) => t.materialId.equals('mat-del')))
+        .get();
+    expect(remainingDelItems, isEmpty);
+
+    final remainingKeepItems = await (db.select(db.formulaItems)
+          ..where((t) => t.materialId.equals('mat-keep')))
+        .get();
+    expect(remainingKeepItems.map((e) => e.id).toList(), ['fi-keep']);
+
+    final remainingDelLogs = await (db.select(db.inventoryLogs)
+          ..where((t) => t.materialId.equals('mat-del')))
+        .get();
+    expect(remainingDelLogs, isEmpty);
+
+    final remainingKeepLogs = await (db.select(db.inventoryLogs)
+          ..where((t) => t.materialId.equals('mat-keep')))
+        .get();
+    expect(remainingKeepLogs.map((e) => e.id).toList(), ['log-keep']);
+
+    final remainingFormulas = await db.select(db.formulas).get();
+    expect(
+      remainingFormulas.map((f) => f.id).toSet(),
+      equals({'form-1', 'form-2'}),
+    );
+
+    final fkErrors = await db.customSelect('PRAGMA foreign_key_check;').get();
+    expect(fkErrors, isEmpty);
+  });
+
+  test(
+      'MaterialsRepository.deleteMaterial succeeds on v3 to v4 upgraded database with FK references',
+      () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(setup: _createV3SchemaAndSeed),
+    );
+    addTearDown(db.close);
+    final repo = MaterialsRepository(db);
+
+    final deletedCount = await repo.deleteMaterial('mat-v3');
+    expect(deletedCount, 1);
+
+    expect(await repo.getMaterialById('mat-v3'), isNull);
+    expect(
+      await (db.select(db.formulaItems)
+            ..where((t) => t.materialId.equals('mat-v3')))
+          .get(),
+      isEmpty,
+    );
+    expect(
+      await (db.select(db.inventoryLogs)
+            ..where((t) => t.materialId.equals('mat-v3')))
+          .get(),
+      isEmpty,
+    );
+    expect(
+      await (db.select(db.formulas)..where((t) => t.id.equals('form-v3')))
+          .getSingleOrNull(),
+      isNotNull,
+    );
+
+    final fkErrors = await db.customSelect('PRAGMA foreign_key_check;').get();
+    expect(fkErrors, isEmpty);
   });
 }

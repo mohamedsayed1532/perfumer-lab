@@ -41,7 +41,15 @@ class MaterialsRepository {
   }
 
   Future<int> deleteMaterial(String id) {
-    return (_db.delete(_db.materials)..where((t) => t.id.equals(id))).go();
+    return _db.transaction(() async {
+      await (_db.delete(_db.formulaItems)
+            ..where((t) => t.materialId.equals(id)))
+          .go();
+      await (_db.delete(_db.inventoryLogs)
+            ..where((t) => t.materialId.equals(id)))
+          .go();
+      return (_db.delete(_db.materials)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   /// Creates (or tops up) a diluted bottle from [source], deducting [sourceGrams]
