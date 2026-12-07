@@ -1,4 +1,6 @@
 import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,7 +75,8 @@ class IfraStandard {
       contributions: json['contributions'] as String? ?? '',
       notes: json['notes'] as String? ?? '',
       categories: Map<String, dynamic>.from(
-          json['categories'] as Map? ?? const {}),
+        json['categories'] as Map? ?? const {},
+      ),
     );
   }
 
@@ -164,21 +167,56 @@ class IfraNcsEntry {
   }
 }
 
+IfraCatalogData _parseFromStringsRecord((String, String) jsonPair) =>
+    IfraCatalogData.parseFromStrings(jsonPair.$1, jsonPair.$2);
+
 class IfraCatalogData {
+  static final _pctSuffixRe = RegExp(r'\s*\d+%.*$');
+  static final _nonAlphaNumRe = RegExp(r'[^a-z0-9]+');
+
   final List<IfraStandard> standards;
   final List<IfraNcsEntry> ncsEntries;
+  final Map<String, IfraStandard>? _stdByCas;
+  final Map<String, IfraStandard>? _stdByName;
+  final List<String>? _stdNormalizedNames;
+  final Map<String, IfraNcsEntry>? _ncsByCas;
+  final Map<String, IfraNcsEntry>? _ncsByName;
+  final List<String>? _ncsNormalizedNames;
 
-  const IfraCatalogData({
-    required this.standards,
-    required this.ncsEntries,
-  });
+  const IfraCatalogData({required this.standards, required this.ncsEntries})
+    : _stdByCas = null,
+      _stdByName = null,
+      _stdNormalizedNames = null,
+      _ncsByCas = null,
+      _ncsByName = null,
+      _ncsNormalizedNames = null;
+
+  const IfraCatalogData._indexed(
+    this.standards,
+    this.ncsEntries,
+    this._stdByCas,
+    this._stdByName,
+    this._stdNormalizedNames,
+    this._ncsByCas,
+    this._ncsByName,
+    this._ncsNormalizedNames,
+  );
+
+  @visibleForTesting
+  bool get hasPrecomputedIndex =>
+      _stdByCas != null &&
+      _stdByName != null &&
+      _stdNormalizedNames != null &&
+      _ncsByCas != null &&
+      _ncsByName != null &&
+      _ncsNormalizedNames != null;
 
   static Future<IfraCatalogData> loadFromAssets() async {
-    final stdJson =
-        await rootBundle.loadString('assets/data/ifra_51_standards.json');
-    final ncsJson =
-        await rootBundle.loadString('assets/data/ifra_51_ncs_annex.json');
-    return parseFromStrings(stdJson, ncsJson);
+    final results = await Future.wait([
+      rootBundle.loadString('assets/data/ifra_51_standards.json'),
+      rootBundle.loadString('assets/data/ifra_51_ncs_annex.json'),
+    ]);
+    return compute(_parseFromStringsRecord, (results[0], results[1]));
   }
 
   static IfraCatalogData parseFromStrings(String stdJson, String ncsJson) {
@@ -188,36 +226,89 @@ class IfraCatalogData {
     final ncsList = (jsonDecode(ncsJson) as List)
         .map((e) => IfraNcsEntry.fromJson(e as Map<String, dynamic>))
         .toList();
-    return IfraCatalogData(standards: stdList, ncsEntries: ncsList);
+
+    final stdByCas = <String, IfraStandard>{};
+    final stdByName = <String, IfraStandard>{};
+    final stdNormalizedNames = <String>[];
+    for (final s in stdList) {
+      for (final c in s.cas) {
+        final clean = _cleanCas(c);
+        if (clean.isNotEmpty) {
+          stdByCas.putIfAbsent(clean, () => s);
+        }
+      }
+      final normName = _normName(s.name);
+      stdNormalizedNames.add(normName);
+      if (normName.isNotEmpty) {
+        stdByName.putIfAbsent(normName, () => s);
+      }
+      for (final syn in s.synonyms) {
+        final normSyn = _normName(syn);
+        if (normSyn.isNotEmpty) {
+          stdByName.putIfAbsent(normSyn, () => s);
+        }
+      }
+    }
+
+    final ncsByCas = <String, IfraNcsEntry>{};
+    final ncsByName = <String, IfraNcsEntry>{};
+    final ncsNormalizedNames = <String>[];
+    for (final n in ncsList) {
+      for (final c in n.cas) {
+        final clean = _cleanCas(c);
+        if (clean.isNotEmpty) {
+          ncsByCas.putIfAbsent(clean, () => n);
+        }
+      }
+      final normName = _normName(n.name);
+      ncsNormalizedNames.add(normName);
+      if (normName.isNotEmpty) {
+        ncsByName.putIfAbsent(normName, () => n);
+      }
+    }
+
+    return IfraCatalogData._indexed(
+      stdList,
+      ncsList,
+      stdByCas,
+      stdByName,
+      stdNormalizedNames,
+      ncsByCas,
+      ncsByName,
+      ncsNormalizedNames,
+    );
   }
 
   /// Matches an official IFRA standard by CAS number first, then name/synonym.
   IfraStandard? findStandardForMaterial({String? casNumber, String? name}) {
     final cleanCas = _cleanCas(casNumber);
     if (cleanCas.isNotEmpty) {
-      for (final s in standards) {
-        if (s.cas.any((c) => _cleanCas(c) == cleanCas)) {
-          return s;
-        }
-      }
+      final match = _findByCas(cleanCas, standards, _stdByCas, (s) => s.cas);
+      if (match != null) return match;
     }
     final cleanName = _normName(name);
     if (cleanName.isEmpty) return null;
 
     // Exact normalized name or synonym match
-    for (final s in standards) {
-      if (_normName(s.name) == cleanName) return s;
-      if (s.synonyms.any((syn) => _normName(syn) == cleanName)) return s;
+    final stdByName = _stdByName;
+    if (stdByName != null) {
+      final match = stdByName[cleanName];
+      if (match != null) return match;
+    } else {
+      for (final s in standards) {
+        if (_normName(s.name) == cleanName) return s;
+        if (s.synonyms.any((syn) => _normName(syn) == cleanName)) return s;
+      }
     }
 
     // Fallback substring match for closely named materials (min length 5)
     if (cleanName.length >= 5) {
-      for (final s in standards) {
-        final sName = _normName(s.name);
-        if (sName.contains(cleanName) || cleanName.contains(sName)) {
-          return s;
-        }
-      }
+      return _findSubstringMatch(
+        cleanName,
+        standards,
+        _stdNormalizedNames,
+        (s) => s.name,
+      );
     }
     return null;
   }
@@ -226,21 +317,60 @@ class IfraCatalogData {
   IfraNcsEntry? findNcsForMaterial({String? casNumber, String? name}) {
     final cleanCas = _cleanCas(casNumber);
     if (cleanCas.isNotEmpty) {
-      for (final n in ncsEntries) {
-        if (n.cas.any((c) => _cleanCas(c) == cleanCas)) {
-          return n;
-        }
-      }
+      final match = _findByCas(cleanCas, ncsEntries, _ncsByCas, (n) => n.cas);
+      if (match != null) return match;
     }
     final cleanName = _normName(name);
     if (cleanName.isEmpty) return null;
 
-    for (final n in ncsEntries) {
-      final nName = _normName(n.name);
-      if (nName == cleanName ||
-          (cleanName.length >= 5 &&
-              (nName.contains(cleanName) || cleanName.contains(nName)))) {
-        return n;
+    final ncsByName = _ncsByName;
+    if (ncsByName != null) {
+      final match = ncsByName[cleanName];
+      if (match != null) return match;
+    } else {
+      for (final n in ncsEntries) {
+        if (_normName(n.name) == cleanName) return n;
+      }
+    }
+
+    // Fallback substring match for closely named materials (min length 5)
+    if (cleanName.length >= 5) {
+      return _findSubstringMatch(
+        cleanName,
+        ncsEntries,
+        _ncsNormalizedNames,
+        (n) => n.name,
+      );
+    }
+    return null;
+  }
+
+  static T? _findByCas<T>(
+    String cleanCas,
+    List<T> items,
+    Map<String, T>? index,
+    List<String> Function(T) getCas,
+  ) {
+    if (index != null) return index[cleanCas];
+    for (final item in items) {
+      if (getCas(item).any((c) => _cleanCas(c) == cleanCas)) return item;
+    }
+    return null;
+  }
+
+  static T? _findSubstringMatch<T>(
+    String cleanName,
+    List<T> items,
+    List<String>? normalizedNames,
+    String Function(T) getName,
+  ) {
+    for (var i = 0; i < items.length; i++) {
+      final entryName = normalizedNames != null
+          ? normalizedNames[i]
+          : _normName(getName(items[i]));
+      if (entryName.isNotEmpty &&
+          (entryName.contains(cleanName) || cleanName.contains(entryName))) {
+        return items[i];
       }
     }
     return null;
@@ -248,15 +378,17 @@ class IfraCatalogData {
 
   static String _cleanCas(String? cas) {
     if (cas == null) return '';
-    return cas.trim().split('*').first.trim();
+    final trimmed = cas.trim();
+    final starIdx = trimmed.indexOf('*');
+    return starIdx == -1 ? trimmed : trimmed.substring(0, starIdx).trim();
   }
 
   static String _normName(String? val) {
     if (val == null) return '';
     return val
         .toLowerCase()
-        .replaceAll(RegExp(r'\s*\d+%.*$'), '')
-        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .replaceAll(_pctSuffixRe, '')
+        .replaceAll(_nonAlphaNumRe, ' ')
         .trim();
   }
 }
