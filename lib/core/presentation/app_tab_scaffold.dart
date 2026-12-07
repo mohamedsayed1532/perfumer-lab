@@ -19,6 +19,7 @@ class AppTabScaffold extends StatefulWidget {
 
 class _AppTabScaffoldState extends State<AppTabScaffold> {
   int _currentIndex = 0;
+  final List<bool> _visited = [true, false, false, false, false, false];
 
   static const List<Widget> _screens = [
     FormulasListScreen(),
@@ -82,11 +83,17 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
       resizeToAvoidBottomInset: false,
       child: Stack(
         children: [
-          // Screen content with IndexedStack for preserving state
+          // Screen content with lazy-mounted IndexedStack and paused background tickers
           Positioned.fill(
             child: IndexedStack(
               index: _currentIndex,
-              children: _screens,
+              children: List.generate(_screens.length, (i) {
+                if (!_visited[i]) return const SizedBox.shrink();
+                return TickerMode(
+                  enabled: _currentIndex == i,
+                  child: _screens[i],
+                );
+              }),
             ),
           ),
 
@@ -117,7 +124,10 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
       onTabSelected: (index) {
         if (_currentIndex != index) {
           LabHaptics.selection();
-          setState(() => _currentIndex = index);
+          setState(() {
+            _currentIndex = index;
+            _visited[index] = true;
+          });
         }
       },
       horizontalPadding: 10,

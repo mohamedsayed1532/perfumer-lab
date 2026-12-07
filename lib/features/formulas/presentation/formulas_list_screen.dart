@@ -12,6 +12,62 @@ import 'bench_compounding_screen.dart';
 import 'create_formula_sheet.dart';
 import 'formula_detail_screen.dart';
 
+IfraFormulaEvaluation _evaluateFormulaIfra(
+  IfraSafetyService service,
+  FormulaWithMaterials data,
+  IfraCatalogData? catalog,
+) {
+  final inputs = data.items.map((i) {
+    final std = catalog?.findStandardForMaterial(
+      casNumber: i.material.casNumber,
+      name: i.material.name,
+    );
+    final officialLimit = std?.numericLimitFor('Cat 4');
+    final isProhibited = std?.type == 'PROHIBITION';
+    return FormulaItemSafetyInput(
+      id: i.item.id,
+      name: i.material.name,
+      partsPerThousand: i.item.partsPerThousand,
+      specifiedDilutionPercent: i.item.specifiedDilutionPercent,
+      idealMaxPercent: officialLimit ?? i.material.idealMaxPercent,
+      isProhibited: isProhibited,
+    );
+  }).toList();
+  return service.evaluateFormulaSafety(
+    targetConcentrationPercent: data.formula.targetConcentrationPercent,
+    items: inputs,
+  );
+}
+
+/// Caches per-formula IFRA compliance across formula list and catalog updates
+/// so filter taps and scroll rebuilds do O(1) map lookups.
+final formulasIfraComplianceProvider =
+    Provider<({int compliantCount, Map<String, bool> byFormulaId})>((ref) {
+  final allFormulas = ref.watch(
+    formulasWithItemsStreamProvider.select((v) => v.value),
+  );
+  final catalog = ref.watch(
+    ifraCatalogProvider.select((v) => v.value),
+  );
+  if (allFormulas == null || allFormulas.isEmpty) {
+    return const (compliantCount: 0, byFormulaId: <String, bool>{});
+  }
+
+  const ifraService = IfraSafetyService();
+  var compliantCount = 0;
+  final byFormulaId = <String, bool>{};
+  for (final f in allFormulas) {
+    final isCompliant =
+        _evaluateFormulaIfra(ifraService, f, catalog).isCompliant;
+    byFormulaId[f.formula.id] = isCompliant;
+    if (isCompliant) compliantCount++;
+  }
+  return (
+    compliantCount: compliantCount,
+    byFormulaId: Map<String, bool>.unmodifiable(byFormulaId),
+  );
+});
+
 class FormulasListScreen extends ConsumerStatefulWidget {
   const FormulasListScreen({super.key});
 
@@ -26,7 +82,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final formulasAsync = ref.watch(formulasWithItemsStreamProvider);
-    final catalog = ref.watch(ifraCatalogProvider).value;
+    final compliance = ref.watch(formulasIfraComplianceProvider);
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
@@ -102,13 +158,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   );
                 }
 
-                const ifraService = IfraSafetyService();
-                int compliantCount = 0;
-                for (final f in allFormulas) {
-                  final eval = _evaluateIfra(ifraService, f, catalog);
-                  if (eval.isCompliant) compliantCount++;
-                }
-
                 final filtered = allFormulas.where((data) {
                   final conc = data.formula.targetConcentrationPercent;
                   switch (_filter) {
@@ -149,7 +198,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                                 child: _buildTelemetryTile(
                                   context,
                                   label: l10n.ifra51st,
-                                  value: '$compliantCount/${allFormulas.length}',
+                                  value: '${compliance.compliantCount}/${allFormulas.length}',
                                   sub: l10n.compliantSub,
                                   valueColor: AppColors.naturalGreen
                                       .resolveFrom(context),
@@ -203,13 +252,14 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final data = filtered[index];
-                            final eval = _evaluateIfra(ifraService, data, catalog);
+                            final isCompliant =
+                                compliance.byFormulaId[data.formula.id] ?? true;
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: _buildFormulaCard(
                                 context,
                                 data: data,
-                                isCompliant: eval.isCompliant,
+                                isCompliant: isCompliant,
                               ),
                             );
                           },
@@ -229,30 +279,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  IfraFormulaEvaluation _evaluateIfra(IfraSafetyService service,
-      FormulaWithMaterials data, IfraCatalogData? catalog) {
-    final inputs = data.items.map((i) {
-      final std = catalog?.findStandardForMaterial(
-        casNumber: i.material.casNumber,
-        name: i.material.name,
-      );
-      final officialLimit = std?.numericLimitFor('Cat 4');
-      final isProhibited = std?.type == 'PROHIBITION';
-      return FormulaItemSafetyInput(
-        id: i.item.id,
-        name: i.material.name,
-        partsPerThousand: i.item.partsPerThousand,
-        specifiedDilutionPercent: i.item.specifiedDilutionPercent,
-        idealMaxPercent: officialLimit ?? i.material.idealMaxPercent,
-        isProhibited: isProhibited,
-      );
-    }).toList();
-    return service.evaluateFormulaSafety(
-      targetConcentrationPercent: data.formula.targetConcentrationPercent,
-      items: inputs,
     );
   }
 

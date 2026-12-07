@@ -45,8 +45,9 @@ class _DilutionMakerScreenState extends ConsumerState<DilutionMakerScreen> {
     final l10n = context.l10n;
     final materialsAsync = ref.watch(materialsStreamProvider);
     final accent = AppColors.accent.resolveFrom(context);
-    final solventCost =
-        ref.watch(appPreferencesProvider).pricingDefaults.solventCostPerGram;
+    final solventCost = ref.watch(
+      appPreferencesProvider.select((p) => p.pricingDefaults.solventCostPerGram),
+    );
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(

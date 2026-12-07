@@ -28,12 +28,16 @@ class LabUtilitiesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final backupService = ref.watch(labBackupServiceProvider);
-    final prefs = ref.watch(appPreferencesProvider);
+    final (localeCode, themeMode, biometricLockEnabled) = ref.watch(
+      appPreferencesProvider.select(
+        (p) => (p.localeCode, p.themeMode, p.biometricLockEnabled),
+      ),
+    );
     final prefsNotifier = ref.read(appPreferencesProvider.notifier);
 
     final currentLanguageLabel = kSupportedAppLanguages
         .firstWhere(
-          (e) => e.$1 == prefs.localeCode,
+          (e) => e.$1 == localeCode,
           orElse: () => kSupportedAppLanguages.first,
         )
         .$2;
@@ -95,22 +99,22 @@ class LabUtilitiesScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 10),
                           LiquidGlassSegmentedControl<AppThemeMode>(
-                            groupValue: prefs.themeMode,
+                            groupValue: themeMode,
                             children: {
                               AppThemeMode.system: _buildThemeLabel(
                                 context,
                                 l10n.themeSystem,
-                                prefs.themeMode == AppThemeMode.system,
+                                themeMode == AppThemeMode.system,
                               ),
                               AppThemeMode.light: _buildThemeLabel(
                                 context,
                                 l10n.themeLight,
-                                prefs.themeMode == AppThemeMode.light,
+                                themeMode == AppThemeMode.light,
                               ),
                               AppThemeMode.dark: _buildThemeLabel(
                                 context,
                                 l10n.themeDark,
-                                prefs.themeMode == AppThemeMode.dark,
+                                themeMode == AppThemeMode.dark,
                               ),
                             },
                             onValueChanged: (mode) {
@@ -424,7 +428,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                             ),
                           ),
                           CupertinoSwitch(
-                            value: prefs.biometricLockEnabled,
+                            value: biometricLockEnabled,
                             onChanged: (next) async {
                               if (!next) {
                                 await prefsNotifier

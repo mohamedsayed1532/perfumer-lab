@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
@@ -13,18 +16,18 @@ import '../data/materials_repository.dart';
 import 'create_material_sheet.dart';
 import 'material_detail_sheet.dart';
 
-class MaterialsListScreen extends ConsumerStatefulWidget {
+class MaterialsListScreen extends StatefulWidget {
   const MaterialsListScreen({super.key});
 
   @override
-  ConsumerState<MaterialsListScreen> createState() =>
-      _MaterialsListScreenState();
+  State<MaterialsListScreen> createState() => _MaterialsListScreenState();
 }
 
-class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
-  String _searchQuery = '';
+class _MaterialsListScreenState extends State<MaterialsListScreen> {
+  final ValueNotifier<String> _searchQuery = ValueNotifier<String>('');
   String _selectedFilter = 'all';
   late final FocusNode _searchFocusNode;
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -34,14 +37,28 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
+    _searchQuery.dispose();
     _searchFocusNode.dispose();
     super.dispose();
+  }
+
+  void _onSearchChanged(String val) {
+    _searchDebounce?.cancel();
+    final normalized = val.toLowerCase();
+    if (normalized.isEmpty) {
+      _searchQuery.value = '';
+      return;
+    }
+    _searchDebounce = Timer(const Duration(milliseconds: 180), () {
+      if (!mounted) return;
+      _searchQuery.value = normalized;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final materialsAsync = ref.watch(materialsStreamProvider);
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
@@ -79,8 +96,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                     child: LiquidGlassSearchField(
                       focusNode: _searchFocusNode,
                       placeholder: l10n.searchRawMaterials,
-                      onChanged: (val) =>
-                          setState(() => _searchQuery = val.toLowerCase()),
+                      onChanged: _onSearchChanged,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -97,7 +113,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                       final clean = code.startsWith('perflab:material:')
                           ? code.replaceFirst('perflab:material:', '')
                           : code;
-                      setState(() => _searchQuery = clean.toLowerCase());
+                      _searchDebounce?.cancel();
+                      _searchQuery.value = clean.toLowerCase();
                     },
                     child: Icon(
                       CupertinoIcons.qrcode_viewfinder,
@@ -129,127 +146,9 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
               ),
             ),
           ),
-          materialsAsync.when(
-            data: (materials) {
-              final lowStockCount =
-                  materials.where((m) => m.stockGrams <= 0.5).length;
-              final inStockCount = materials.length - lowStockCount;
-              final byNote = _selectedFilter == 'all'
-                  ? materials
-                  : materials
-                      .where((m) => m.pyramidNote.toLowerCase() == _selectedFilter)
-                      .toList();
-              final filtered = fuzzyFilter<Material>(
-                items: byNote,
-                query: _searchQuery,
-                getters: [
-                  (m) => m.name,
-                  (m) => m.casNumber ?? '',
-                  (m) => m.botanicalName ?? '',
-                  (m) => m.odorProfilesJson,
-                ],
-              );
-
-              if (filtered.isEmpty) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.square_stack_3d_up_slash,
-                          size: 48,
-                          color: AppColors.tertiaryLabel.resolveFrom(context),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          materials.isEmpty
-                              ? l10n.noRawMaterialsYet
-                              : l10n.noMatchingMaterials,
-                          style: AppTypography.headline(context),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          materials.isEmpty
-                              ? l10n.tapPlusMaterial
-                              : l10n.tryAdjustingSearch,
-                          style: AppTypography.subheadline(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              return SliverMainAxisGroup(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                      child: LiquidGlass(
-                        padding: const EdgeInsets.all(12),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _buildOrganStatTile(
-                                context,
-                                label: l10n.vessels,
-                                value: '${materials.length}',
-                                color: AppColors.label.resolveFrom(context),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildOrganStatTile(
-                                context,
-                                label: l10n.inStock,
-                                value: '$inStockCount',
-                                color:
-                                    AppColors.naturalGreen.resolveFrom(context),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildOrganStatTile(
-                                context,
-                                label: l10n.lowStock,
-                                value: '$lowStockCount',
-                                color: lowStockCount > 0
-                                    ? CupertinoColors.systemRed
-                                    : AppColors.secondaryLabel
-                                        .resolveFrom(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final item = filtered[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: _buildMaterialCard(context, item),
-                          );
-                        },
-                        childCount: filtered.length,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-            loading: () => const MaterialsSkeletonSliver(),
-            error: (err, _) => SliverFillRemaining(
-              child: Center(child: Text('Error: $err')),
-            ),
+          _MaterialsSliverBody(
+            searchQueryListenable: _searchQuery,
+            selectedFilter: _selectedFilter,
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
@@ -270,6 +169,151 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
               ? AppColors.onAccent(context)
               : AppColors.label.resolveFrom(context),
         ),
+      ),
+    );
+  }
+}
+
+class _MaterialsSliverBody extends ConsumerWidget {
+  final ValueListenable<String> searchQueryListenable;
+  final String selectedFilter;
+
+  const _MaterialsSliverBody({
+    required this.searchQueryListenable,
+    required this.selectedFilter,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final materialsAsync = ref.watch(materialsStreamProvider);
+
+    return materialsAsync.when(
+      data: (materials) {
+        final lowStockCount =
+            materials.where((m) => m.stockGrams <= 0.5).length;
+        final inStockCount = materials.length - lowStockCount;
+        final byNote = selectedFilter == 'all'
+            ? materials
+            : materials
+                .where((m) => m.pyramidNote.toLowerCase() == selectedFilter)
+                .toList();
+
+        return ValueListenableBuilder<String>(
+          valueListenable: searchQueryListenable,
+          builder: (context, searchQuery, _) {
+            final filtered = fuzzyFilter<Material>(
+              items: byNote,
+              query: searchQuery,
+              getters: [
+                (m) => m.name,
+                (m) => m.casNumber ?? '',
+                (m) => m.botanicalName ?? '',
+                (m) => m.odorProfilesJson,
+              ],
+            );
+
+            if (filtered.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        CupertinoIcons.square_stack_3d_up_slash,
+                        size: 48,
+                        color: AppColors.tertiaryLabel.resolveFrom(context),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        materials.isEmpty
+                            ? l10n.noRawMaterialsYet
+                            : l10n.noMatchingMaterials,
+                        style: AppTypography.headline(context),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        materials.isEmpty
+                            ? l10n.tapPlusMaterial
+                            : l10n.tryAdjustingSearch,
+                        style: AppTypography.subheadline(context),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                    child: LiquidGlass(
+                      padding: const EdgeInsets.all(12),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _buildOrganStatTile(
+                              context,
+                              label: l10n.vessels,
+                              value: '${materials.length}',
+                              color: AppColors.label.resolveFrom(context),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _buildOrganStatTile(
+                              context,
+                              label: l10n.inStock,
+                              value: '$inStockCount',
+                              color:
+                                  AppColors.naturalGreen.resolveFrom(context),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _buildOrganStatTile(
+                              context,
+                              label: l10n.lowStock,
+                              value: '$lowStockCount',
+                              color: lowStockCount > 0
+                                  ? CupertinoColors.systemRed
+                                  : AppColors.secondaryLabel
+                                      .resolveFrom(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final item = filtered[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _buildMaterialCard(context, item),
+                        );
+                      },
+                      childCount: filtered.length,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      loading: () => const MaterialsSkeletonSliver(),
+      error: (err, _) => SliverFillRemaining(
+        child: Center(child: Text('Error: $err')),
       ),
     );
   }
