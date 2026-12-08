@@ -36,6 +36,44 @@ Future<({int statusCode, HttpHeaders headers, String body})> _sendHttp(
   }
 }
 
+Future<({int statusCode, HttpHeaders headers, Uint8List bytes})> _sendHttpBytes(
+  String method,
+  Uri uri, {
+  Map<String, String>? headers,
+  List<int>? bodyBytes,
+}) async {
+  final client = HttpClient();
+  try {
+    final req = await client.openUrl(method, uri);
+    headers?.forEach(req.headers.set);
+    if (bodyBytes != null) {
+      req.add(bodyBytes);
+    }
+    final res = await req.close();
+    final chunks = <int>[];
+    await for (final chunk in res) {
+      chunks.addAll(chunk);
+    }
+    return (
+      statusCode: res.statusCode,
+      headers: res.headers,
+      bytes: Uint8List.fromList(chunks),
+    );
+  } finally {
+    client.close(force: true);
+  }
+}
+
+Future<String> _authenticateBridge(LabWebBridgeService bridge) async {
+  final authRes = await _sendHttp(
+    'POST',
+    Uri.parse('${bridge.state.urls.first}/api/auth'),
+    body: jsonEncode({'pin': bridge.state.pin}),
+  );
+  expect(authRes.statusCode, 200);
+  return (jsonDecode(authRes.body) as Map<String, dynamic>)['token'] as String;
+}
+
 void main() {
   late AppDatabase db;
   late MaterialsRepository materialsRepo;
@@ -535,5 +573,323 @@ void main() {
       expect(url, startsWith('http://'));
       expect(url, endsWith(':${bridge.state.port}'));
     }
+  });
+
+  test('materials REST CRUD validates inputs, returns 404 on missing ID, and mutates DB', () async {
+    await bridge.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      preferredPort: 0,
+      htmlLoader: () async => '<html></html>',
+      clock: () => fakeNow,
+    );
+    final baseUrl = bridge.state.urls.first;
+    final token = await _authenticateBridge(bridge);
+    final auth = {'Authorization': 'Bearer $token'};
+
+    final badCreate = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/materials'),
+      headers: auth,
+      body: jsonEncode({'category': 'Citrus'}),
+    );
+    expect(badCreate.statusCode, 400);
+
+    final createRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/materials'),
+      headers: auth,
+      body: jsonEncode({
+        'name': 'Bergamot Calabrian',
+        'category': 'Citrus',
+        'pyramidNote': 'Top',
+        'costPerGram': 1.25,
+        'stockGrams': 50.0,
+        'dilutionPercent': 100.0,
+      }),
+    );
+    expect(createRes.statusCode, 201);
+    final created = jsonDecode(createRes.body) as Map<String, dynamic>;
+    final matId = created['id'] as String;
+    expect(created['name'], 'Bergamot Calabrian');
+
+    final updateRes = await _sendHttp(
+      'PUT',
+      Uri.parse('$baseUrl/api/materials/$matId'),
+      headers: auth,
+      body: jsonEncode({'stockGrams': 75.5, 'costPerGram': 1.5}),
+    );
+    expect(updateRes.statusCode, 200);
+    final updated = jsonDecode(updateRes.body) as Map<String, dynamic>;
+    expect(updated['stockGrams'], 75.5);
+    expect(updated['costPerGram'], 1.5);
+
+    final missingUpdate = await _sendHttp(
+      'PUT',
+      Uri.parse('$baseUrl/api/materials/non-existent'),
+      headers: auth,
+      body: jsonEncode({'stockGrams': 10}),
+    );
+    expect(missingUpdate.statusCode, 404);
+
+    final deleteRes = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/materials/$matId'),
+      headers: auth,
+    );
+    expect(deleteRes.statusCode, 200);
+    expect(
+      await (db.select(db.materials)..where((t) => t.id.equals(matId)))
+          .getSingleOrNull(),
+      isNull,
+    );
+
+    final missingDelete = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/materials/$matId'),
+      headers: auth,
+    );
+    expect(missingDelete.statusCode, 404);
+  });
+
+  test('formulas REST CRUD, items, and smart-paste work end-to-end', () async {
+    await materialsRepo.createOrUpdateMaterial(
+      MaterialsCompanion.insert(id: 'm_berg', name: 'Bergamot'),
+    );
+    await bridge.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      preferredPort: 0,
+      htmlLoader: () async => '<html></html>',
+      clock: () => fakeNow,
+    );
+    final baseUrl = bridge.state.urls.first;
+    final token = await _authenticateBridge(bridge);
+    final auth = {'Authorization': 'Bearer $token'};
+
+    final createRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/formulas'),
+      headers: auth,
+      body: jsonEncode({
+        'name': 'Citrus Cologne',
+        'notes': 'Fresh trial',
+        'targetConcentration': 15.0,
+      }),
+    );
+    expect(createRes.statusCode, 201);
+    final formulaId =
+        (jsonDecode(createRes.body) as Map<String, dynamic>)['id'] as String;
+
+    final updateRes = await _sendHttp(
+      'PUT',
+      Uri.parse('$baseUrl/api/formulas/$formulaId'),
+      headers: auth,
+      body: jsonEncode({'name': 'Citrus Cologne v2', 'targetConcentration': 18.0}),
+    );
+    expect(updateRes.statusCode, 200);
+    expect((jsonDecode(updateRes.body) as Map<String, dynamic>)['name'], 'Citrus Cologne v2');
+
+    final addItemRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/formulas/$formulaId/items'),
+      headers: auth,
+      body: jsonEncode({
+        'materialId': 'm_berg',
+        'partsPerThousand': 250.0,
+        'specifiedDilutionPercent': 100.0,
+      }),
+    );
+    expect(addItemRes.statusCode, 201);
+    final itemId =
+        (jsonDecode(addItemRes.body) as Map<String, dynamic>)['id'] as String;
+
+    final smartPasteRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/formulas/$formulaId/smart-paste'),
+      headers: auth,
+      body: jsonEncode({'text': 'Bergamot 10%: 40'}),
+    );
+    expect(smartPasteRes.statusCode, 200);
+    final pasteBody = jsonDecode(smartPasteRes.body) as Map<String, dynamic>;
+    expect(pasteBody['addedCount'], 1);
+
+    final delItemRes = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/formula-items/$itemId'),
+      headers: auth,
+    );
+    expect(delItemRes.statusCode, 200);
+
+    final missingItemDel = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/formula-items/missing-item'),
+      headers: auth,
+    );
+    expect(missingItemDel.statusCode, 404);
+
+    final delFormulaRes = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/formulas/$formulaId'),
+      headers: auth,
+    );
+    expect(delFormulaRes.statusCode, 200);
+
+    final missingFormulaRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/formulas/missing/items'),
+      headers: auth,
+      body: jsonEncode({'materialId': 'm_berg', 'partsPerThousand': 10}),
+    );
+    expect(missingFormulaRes.statusCode, 404);
+  });
+
+  test('ready oils, aging batches, evaluations, and pricing defaults REST endpoints work', () async {
+    await bridge.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      preferredPort: 0,
+      htmlLoader: () async => '<html></html>',
+      clock: () => fakeNow,
+    );
+    final baseUrl = bridge.state.urls.first;
+    final token = await _authenticateBridge(bridge);
+    final auth = {'Authorization': 'Bearer $token'};
+
+    // Ready Oils
+    final roCreate = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/ready-oils'),
+      headers: auth,
+      body: jsonEncode({'name': 'Aventus Type', 'costPerGram': 0.9, 'stockGrams': 120.0}),
+    );
+    expect(roCreate.statusCode, 201);
+    final roId = (jsonDecode(roCreate.body) as Map<String, dynamic>)['id'] as String;
+
+    final roUpdate = await _sendHttp(
+      'PUT',
+      Uri.parse('$baseUrl/api/ready-oils/$roId'),
+      headers: auth,
+      body: jsonEncode({'stockGrams': 95.0}),
+    );
+    expect(roUpdate.statusCode, 200);
+    expect((jsonDecode(roUpdate.body) as Map<String, dynamic>)['stockGrams'], 95.0);
+
+    final roDelete = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/ready-oils/$roId'),
+      headers: auth,
+    );
+    expect(roDelete.statusCode, 200);
+
+    // Aging Batches
+    final batchCreate = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/aging-batches'),
+      headers: auth,
+      body: jsonEncode({'batchName': 'Oud Trial 1', 'targetDays': 21, 'batchWeightGrams': 50.0}),
+    );
+    expect(batchCreate.statusCode, 201);
+    final batchId = (jsonDecode(batchCreate.body) as Map<String, dynamic>)['id'] as String;
+
+    final evalCreate = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/aging-batches/$batchId/evaluations'),
+      headers: auth,
+      body: jsonEncode({'dayNumber': 7, 'notes': 'Rounding nicely', 'rating': 4}),
+    );
+    expect(evalCreate.statusCode, 201);
+
+    final completeRes = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/aging-batches/$batchId/complete'),
+      headers: auth,
+    );
+    expect(completeRes.statusCode, 200);
+    expect((jsonDecode(completeRes.body) as Map<String, dynamic>)['status'], 'completed');
+
+    final batchDelete = await _sendHttp(
+      'DELETE',
+      Uri.parse('$baseUrl/api/aging-batches/$batchId'),
+      headers: auth,
+    );
+    expect(batchDelete.statusCode, 200);
+
+    final missingEval = await _sendHttp(
+      'POST',
+      Uri.parse('$baseUrl/api/aging-batches/missing/evaluations'),
+      headers: auth,
+      body: jsonEncode({'dayNumber': 1, 'notes': 'test'}),
+    );
+    expect(missingEval.statusCode, 404);
+
+    // Pricing Defaults
+    final pricingRes = await _sendHttp(
+      'PUT',
+      Uri.parse('$baseUrl/api/pricing-defaults'),
+      headers: auth,
+      body: jsonEncode({
+        'currencyCode': 'SAR',
+        'alcoholCostPerLiter': 250.0,
+        'defaultMultiplier': 3.2,
+      }),
+    );
+    expect(pricingRes.statusCode, 200);
+    expect(currentPricing.currencyCode, 'SAR');
+    expect(currentPricing.alcoholCostPerLiter, 250.0);
+    expect(currentPricing.defaultMultiplier, 3.2);
+  });
+
+  test('backup json/zip download and restore endpoints round-trip and reject corrupt payloads', () async {
+    await materialsRepo.createOrUpdateMaterial(
+      MaterialsCompanion.insert(id: 'm_bkp', name: 'Sandalwood', stockGrams: const Value(33.0)),
+    );
+    await bridge.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      preferredPort: 0,
+      htmlLoader: () async => '<html></html>',
+      clock: () => fakeNow,
+    );
+    final baseUrl = bridge.state.urls.first;
+    final token = await _authenticateBridge(bridge);
+    final auth = {'Authorization': 'Bearer $token'};
+
+    final jsonRes = await _sendHttp('GET', Uri.parse('$baseUrl/api/backup/json'), headers: auth);
+    expect(jsonRes.statusCode, 200);
+    final jsonMap = jsonDecode(jsonRes.body) as Map<String, dynamic>;
+    expect((jsonMap['materials'] as List).length, 1);
+
+    final zipRes = await _sendHttpBytes('GET', Uri.parse('$baseUrl/api/backup/zip'), headers: auth);
+    expect(zipRes.statusCode, 200);
+    expect(zipRes.bytes.length, greaterThan(4));
+
+    // Delete material, then restore from the downloaded ZIP.
+    await materialsRepo.deleteMaterial('m_bkp');
+    expect(
+      await (db.select(db.materials)..where((t) => t.id.equals('m_bkp')))
+          .getSingleOrNull(),
+      isNull,
+    );
+
+    final restoreRes = await _sendHttpBytes(
+      'POST',
+      Uri.parse('$baseUrl/api/backup/restore'),
+      headers: auth,
+      bodyBytes: zipRes.bytes,
+    );
+    expect(restoreRes.statusCode, 200);
+    final restoreBody = jsonDecode(utf8.decode(restoreRes.bytes)) as Map<String, dynamic>;
+    expect(restoreBody['restoredCount'], greaterThanOrEqualTo(1));
+    expect(
+      (await (db.select(db.materials)..where((t) => t.id.equals('m_bkp')))
+              .getSingleOrNull())
+          ?.name,
+      'Sandalwood',
+    );
+
+    final badRestore = await _sendHttpBytes(
+      'POST',
+      Uri.parse('$baseUrl/api/backup/restore'),
+      headers: auth,
+      bodyBytes: utf8.encode('not-valid-backup'),
+    );
+    expect(badRestore.statusCode, 400);
   });
 }
