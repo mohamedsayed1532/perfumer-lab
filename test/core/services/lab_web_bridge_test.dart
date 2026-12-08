@@ -892,4 +892,42 @@ void main() {
     );
     expect(badRestore.statusCode, 400);
   });
+
+  test('offline SPA asset serves 200 text/html with zero external CDN links and full 5-tab controls', () async {
+    final prevHttpOverrides = HttpOverrides.current;
+    TestWidgetsFlutterBinding.ensureInitialized();
+    HttpOverrides.global = prevHttpOverrides;
+    addTearDown(() => HttpOverrides.global = prevHttpOverrides);
+
+    await bridge.start(
+      bindAddress: InternetAddress.loopbackIPv4,
+      preferredPort: 0,
+      clock: () => fakeNow,
+    );
+
+    final res = await _sendHttp('GET', Uri.parse('${bridge.state.urls.first}/'));
+    expect(res.statusCode, 200);
+    expect(res.headers.contentType?.mimeType, 'text/html');
+
+    final html = res.body;
+    expect(
+      RegExp(r'<(script|link)[^>]+(src|href)\s*=\s*["\x27]https?://', caseSensitive: false)
+          .hasMatch(html),
+      isFalse,
+      reason: 'Offline SPA must have zero external CDN script or link tags',
+    );
+    expect(html, contains('/api/auth'));
+    expect(html, contains('/api/snapshot'));
+    expect(html, contains('/ws'));
+    expect(html, contains('dir="auto"'));
+    expect(html, contains('/api/materials'));
+    expect(html, contains('/api/formulas'));
+    expect(html, contains('smart-paste'));
+    expect(html, contains('/api/ready-oils'));
+    expect(html, contains('/api/aging-batches'));
+    expect(html, contains('/api/pricing-defaults'));
+    expect(html, contains('/api/backup/json'));
+    expect(html, contains('/api/backup/zip'));
+    expect(html, contains('/api/backup/restore'));
+  });
 }
