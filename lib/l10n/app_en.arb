@@ -1273,5 +1273,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "wifiBridgeTitle": "Wi-Fi Lab Bridge",
+  "wifiBridgeSub": "Full two-way desktop browser sync over local Wi-Fi",
+  "wifiBridgeStartBtn": "Start Wi-Fi Bridge",
+  "wifiBridgeStopBtn": "Stop Bridge",
+  "wifiBridgePinLabel": "Pairing PIN",
+  "wifiBridgeUrlLabel": "Local Address",
+  "wifiBridgeClientsConnected": "{count} connected",
+  "@wifiBridgeClientsConnected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wifiBridgeOfflineNote": "100% local Wi-Fi — no internet or cloud server used.",
+  "wifiBridgeCopyUrlBtn": "Copy URL",
+  "wifiBridgeUrlCopied": "URL copied to clipboard"
 }

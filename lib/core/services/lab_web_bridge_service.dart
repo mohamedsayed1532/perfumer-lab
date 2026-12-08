@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
@@ -1428,3 +1429,49 @@ class LabWebBridgeService {
     return 3;
   }
 }
+
+/// Riverpod controller managing the local [LabWebBridgeService] lifecycle.
+class LabWebBridgeNotifier extends Notifier<LabWebBridgeState> {
+  LabWebBridgeService? _service;
+  StreamSubscription<LabWebBridgeState>? _sub;
+
+  @override
+  LabWebBridgeState build() {
+    final service = LabWebBridgeService(
+      db: ref.read(databaseProvider),
+      materialsRepository: ref.read(materialsRepositoryProvider),
+      formulasRepository: ref.read(formulasRepositoryProvider),
+      readyOilsRepository: ref.read(readyOilsRepositoryProvider),
+      agingRepository: ref.read(agingRepositoryProvider),
+      backupService: ref.read(labBackupServiceProvider),
+      readPricingDefaults: () =>
+          ref.read(appPreferencesProvider).pricingDefaults,
+      writePricingDefaults: (next) =>
+          ref.read(appPreferencesProvider.notifier).setPricingDefaults(next),
+    );
+    _service = service;
+    _sub = service.stateStream.listen((next) {
+      state = next;
+    });
+    ref.onDispose(() {
+      unawaited(_sub?.cancel() ?? Future<void>.value());
+      unawaited(service.dispose());
+    });
+    return service.state;
+  }
+
+  /// Starts the local Wi-Fi Lab Bridge server on the default LAN port.
+  Future<void> start() async {
+    await _service?.start();
+  }
+
+  /// Stops the local Wi-Fi Lab Bridge server and closes active clients.
+  Future<void> stop() async {
+    await _service?.stop();
+  }
+}
+
+final labWebBridgeProvider =
+    NotifierProvider<LabWebBridgeNotifier, LabWebBridgeState>(
+  LabWebBridgeNotifier.new,
+);

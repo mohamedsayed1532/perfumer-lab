@@ -2040,4 +2040,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String approxMlLine(String ml) {
     return '≈ $ml ml';
   }
+
+  @override
+  String get wifiBridgeTitle => 'Pont Labo Wi-Fi';
+
+  @override
+  String get wifiBridgeSub =>
+      'Synchronisation complète bidirectionnelle via navigateur sur Wi-Fi local';
+
+  @override
+  String get wifiBridgeStartBtn => 'Démarrer le pont Wi-Fi';
+
+  @override
+  String get wifiBridgeStopBtn => 'Arrêter le pont';
+
+  @override
+  String get wifiBridgePinLabel => 'Code PIN';
+
+  @override
+  String get wifiBridgeUrlLabel => 'Adresse locale';
+
+  @override
+  String wifiBridgeClientsConnected(int count) {
+    return '$count connecté(s)';
+  }
+
+  @override
+  String get wifiBridgeOfflineNote =>
+      'Wi-Fi 100 % local — sans Internet ni serveur cloud.';
+
+  @override
+  String get wifiBridgeCopyUrlBtn => 'Copier l\'URL';
+
+  @override
+  String get wifiBridgeUrlCopied => 'URL copiée dans le presse-papiers';
 }

@@ -600,5 +600,15 @@
   "attachBlotterPhotoBtn": "Joindre une photo de touche",
   "colorPlaceholderHint": "Paille pâle, ambre, incolore",
   "intensityWithScore": "Intensité : {score} / 5",
-  "approxMlLine": "≈ {ml} ml"
+  "approxMlLine": "≈ {ml} ml",
+  "wifiBridgeTitle": "Pont Labo Wi-Fi",
+  "wifiBridgeSub": "Synchronisation complète bidirectionnelle via navigateur sur Wi-Fi local",
+  "wifiBridgeStartBtn": "Démarrer le pont Wi-Fi",
+  "wifiBridgeStopBtn": "Arrêter le pont",
+  "wifiBridgePinLabel": "Code PIN",
+  "wifiBridgeUrlLabel": "Adresse locale",
+  "wifiBridgeClientsConnected": "{count} connecté(s)",
+  "wifiBridgeOfflineNote": "Wi-Fi 100 % local — sans Internet ni serveur cloud.",
+  "wifiBridgeCopyUrlBtn": "Copier l'URL",
+  "wifiBridgeUrlCopied": "URL copiée dans le presse-papiers"
 }
