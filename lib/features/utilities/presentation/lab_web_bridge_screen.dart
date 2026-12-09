@@ -22,20 +22,9 @@ class LabWebBridgeScreen extends ConsumerStatefulWidget {
 class _LabWebBridgeScreenState extends ConsumerState<LabWebBridgeScreen> {
   bool _busy = false;
   bool _copied = false;
-  LabWebBridgeNotifier? _bridgeNotifier;
-
-  @override
-  void initState() {
-    super.initState();
-    _bridgeNotifier = ref.read(labWebBridgeProvider.notifier);
-  }
 
   @override
   void dispose() {
-    final notifier = _bridgeNotifier;
-    if (notifier != null) {
-      unawaited(notifier.stop());
-    }
     unawaited(_setWakelock(false));
     super.dispose();
   }

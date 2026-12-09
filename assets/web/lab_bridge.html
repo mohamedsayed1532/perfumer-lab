@@ -149,14 +149,16 @@
           <h2>Add Material</h2>
           <form id="material-create-form" class="row">
             <input name="name" placeholder="Material name" dir="auto" required>
-            <select name="pyramidNote">
+            <select name="pyramidNote" title="Pyramid note">
               <option value="top">Top</option>
               <option value="heart" selected>Heart</option>
               <option value="base">Base</option>
             </select>
-            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)">
-            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g">
-            <input name="dilutionPercent" type="number" step="0.1" value="100" placeholder="Dilution %">
+            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)" style="width:110px">
+            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g" style="width:110px">
+            <label class="row muted" style="gap:6px;">Dil %
+              <input name="dilutionPercent" type="number" step="0.1" value="100" placeholder="Dilution %" style="width:88px">
+            </label>
             <button type="submit" class="primary">Add</button>
           </form>
         </div>
@@ -247,9 +249,15 @@
           <h2>Start Aging Batch</h2>
           <form id="aging-create-form" class="row">
             <input name="name" placeholder="Batch name" dir="auto" required>
-            <input name="totalWeightGrams" type="number" step="0.1" value="50" placeholder="Weight (g)">
-            <input name="targetAgingDays" type="number" value="30" placeholder="Target days">
-            <input name="concentrationPercent" type="number" step="0.1" value="20" placeholder="Conc %">
+            <label class="row muted" style="gap:6px;">Weight (g)
+              <input name="totalWeightGrams" type="number" step="0.1" value="50" style="width:88px">
+            </label>
+            <label class="row muted" style="gap:6px;">Days
+              <input name="targetAgingDays" type="number" value="30" style="width:82px">
+            </label>
+            <label class="row muted" style="gap:6px;">Conc %
+              <input name="concentrationPercent" type="number" step="0.1" value="20" style="width:82px">
+            </label>
             <button type="submit" class="primary">Create Batch</button>
           </form>
         </div>
@@ -417,8 +425,8 @@
           <tr>
             <td dir="auto"><strong>${esc(m.name)}</strong></td>
             <td>${esc(m.pyramidNote)}</td>
-            <td><input data-mat-stock="${esc(m.id)}" type="number" step="0.01" value="${esc(m.stockGrams)}" style="width:92px"></td>
-            <td><input data-mat-cost="${esc(m.id)}" type="number" step="0.001" value="${esc(m.costPerGram)}" style="width:92px"></td>
+            <td><input data-mat-stock="${esc(m.id)}" type="number" step="0.01" value="${esc(m.stockGrams)}" style="width:104px"></td>
+            <td><input data-mat-cost="${esc(m.id)}" type="number" step="0.001" value="${esc(m.costPerGram)}" style="width:116px"></td>
             <td class="row">
               <button type="button" data-save-mat="${esc(m.id)}">Save</button>
               <button type="button" class="danger" data-del-mat="${esc(m.id)}">Delete</button>
@@ -472,8 +480,8 @@
           <tr>
             <td dir="auto"><strong>${esc(o.name)}</strong></td>
             <td dir="auto">${esc(o.supplier || '-')}</td>
-            <td><input data-ro-stock="${esc(o.id)}" type="number" step="0.01" value="${esc(o.stockGrams)}" style="width:92px"></td>
-            <td><input data-ro-cost="${esc(o.id)}" type="number" step="0.001" value="${esc(o.costPerGram)}" style="width:92px"></td>
+            <td><input data-ro-stock="${esc(o.id)}" type="number" step="0.01" value="${esc(o.stockGrams)}" style="width:104px"></td>
+            <td><input data-ro-cost="${esc(o.id)}" type="number" step="0.001" value="${esc(o.costPerGram)}" style="width:116px"></td>
             <td class="row">
               <button type="button" data-save-ro="${esc(o.id)}">Save</button>
               <button type="button" class="danger" data-del-ro="${esc(o.id)}">Delete</button>
@@ -500,8 +508,8 @@
                 </div>
               </div>
               <form class="row eval-form" data-eval-batch="${esc(b.id)}" style="margin-top:10px;">
-                <input name="dayNumber" type="number" placeholder="Day #" style="width:78px">
-                <input name="harmonyScore" type="number" min="1" max="5" value="4" placeholder="Score 1-5" style="width:90px">
+                <input name="dayNumber" type="number" placeholder="Day #" style="width:96px">
+                <input name="harmonyScore" type="number" min="1" max="5" value="4" title="Harmony score (1-5)" placeholder="1-5" style="width:82px">
                 <input name="perfumerNotes" placeholder="Evaluation notes" dir="auto" style="flex:1">
                 <button type="submit">Log Eval</button>
               </form>
