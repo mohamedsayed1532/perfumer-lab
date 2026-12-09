@@ -6,166 +6,335 @@
   <title>Perfumer Lab Bridge</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: rgba(255, 255, 255, 0.05);
-      --surface-strong: rgba(255, 255, 255, 0.09);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f3f5f8;
-      --muted: #98a2b3;
-      --accent: #d4a359;
+      --bg: #080a0f;
+      --glass: rgba(255, 255, 255, 0.045);
+      --glass-strong: rgba(255, 255, 255, 0.085);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f4f6fa;
+      --muted: #8b95a7;
+      --accent: #e0a958;
+      --accent-soft: rgba(224, 169, 88, 0.16);
+      --top-note: #38bdf8;
+      --heart-note: #f472b6;
+      --base-note: #e0a958;
       --ok: #34d399;
       --danger: #f87171;
       --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #1b2232 0%, var(--bg) 55%);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 520px at 85% -10%, rgba(224, 169, 88, 0.14), transparent 60%),
+        radial-gradient(700px 460px at 10% 100%, rgba(56, 189, 248, 0.09), transparent 60%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
-    .card {
-      background: var(--surface);
+    /* Hide browser number spinners for clean Swiss inputs */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; font-family: var(--mono); }
+
+    .glass {
+      background: var(--glass);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      backdrop-filter: blur(12px);
-      margin-bottom: 14px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .between { justify-content: space-between; }
-    h1, h2, h3 { margin: 0 0 10px; font-weight: 600; }
-    h1 { font-size: 1.25rem; }
-    h2 { font-size: 1.05rem; }
-    input, select, textarea, button {
-      font: inherit;
-      color: var(--text);
-      background: rgba(15, 19, 28, 0.85);
-      border: 1px solid var(--border);
+
+    /* Auth Gate */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .auth-box { width: 100%; max-width: 390px; padding: 28px; }
+    .swiss-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    h3 { margin: 14px 0 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+    /* Dashboard Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      border-inline-end: 1px solid var(--border);
+      background: rgba(10, 13, 19, 0.72);
+      backdrop-filter: blur(20px);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { padding: 4px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .brand-title { font-size: 1.02rem; font-weight: 650; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: start;
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 8px 11px;
-    }
-    textarea { width: 100%; min-height: 84px; resize: vertical; }
-    button {
-      cursor: pointer;
-      background: var(--surface-strong);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
       font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    button.primary {
-      background: var(--accent);
-      color: #14110b;
-      border-color: transparent;
-      font-weight: 600;
-    }
-    button.danger {
-      color: var(--danger);
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-    button:disabled { opacity: 0.55; cursor: default; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab:hover { background: var(--glass); color: var(--text); }
     .tab.active {
-      background: var(--accent);
-      color: #14110b;
-      border-color: transparent;
+      background: var(--accent-soft);
+      border-color: rgba(224, 169, 88, 0.35);
+      color: var(--accent);
       font-weight: 600;
+    }
+    .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      gap: 7px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--glass);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-    .dot.live { background: var(--ok); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td {
-      text-align: start;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+    .main { padding: 22px 24px 48px; max-width: 1280px; width: 100%; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    th { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
-    .muted { color: var(--muted); font-size: 0.86rem; }
-    .error { color: var(--danger); font-size: 0.9rem; margin-top: 8px; }
-    .ok { color: var(--ok); font-size: 0.9rem; margin-top: 8px; }
+    .kpi { padding: 14px 16px; }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .kpi-val { font-size: 1.45rem; font-weight: 650; font-family: var(--mono); margin-top: 4px; }
+
+    .card { padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: rgba(12, 16, 24, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(16, 21, 32, 0.92);
+    }
+    textarea { width: 100%; min-height: 82px; resize: vertical; }
+    button { cursor: pointer; background: var(--glass-strong); font-weight: 500; transition: 0.15s ease; }
+    button:hover { border-color: var(--border-strong); }
+    button.primary { background: var(--accent); color: #14110b; border-color: transparent; font-weight: 600; }
+    button.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.32); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    th, td { text-align: start; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+    .cell-input {
+      background: transparent;
+      border-color: transparent;
+      padding: 5px 7px;
+      width: 102px;
+    }
+    .cell-input:hover, .cell-input:focus {
+      background: rgba(12, 16, 24, 0.85);
+      border-color: var(--border-strong);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
+    }
+    .badge-top { color: var(--top-note); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.10); }
+    .badge-heart { color: var(--heart-note); border-color: rgba(244, 114, 182, 0.35); background: rgba(244, 114, 182, 0.10); }
+    .badge-base { color: var(--base-note); border-color: rgba(224, 169, 88, 0.35); background: rgba(224, 169, 88, 0.10); }
+
+    .formulas-split { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .pyramid-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 8px 0 12px;
+    }
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-end: 20px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      z-index: 50;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 19, 28, 0.92);
+      backdrop-filter: blur(14px);
+    }
+    .toast.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    .toast.error { border-color: rgba(248, 113, 113, 0.45); color: var(--danger); }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .error { color: var(--danger); font-size: 0.86rem; margin-top: 8px; }
     .hidden { display: none !important; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .auth-box { max-width: 380px; margin: 12vh auto 0; }
-    @media (max-width: 680px) {
-      table, thead, tbody, tr, th, td { display: block; }
-      thead { display: none; }
-      tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
-      td { border: none; padding: 4px 0; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; border-inline-end: none; border-bottom: 1px solid var(--border); }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .tab { width: auto; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .formulas-split { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div id="auth-view" class="card auth-box">
+  <div id="auth-view" class="auth-wrap">
+    <div class="glass auth-box">
+      <div class="swiss-kicker">Local Wi-Fi Lab</div>
       <h1>Perfumer Lab Bridge</h1>
-      <p class="muted">Enter the 4-digit pairing PIN shown on your phone.</p>
+      <p class="muted" style="margin-bottom:16px;">Enter the 4-digit pairing PIN shown on your phone.</p>
       <form id="auth-form" class="row">
         <input id="pin-input" type="password" inputmode="numeric" maxlength="4"
-               placeholder="4-digit PIN" dir="ltr" required style="flex:1">
+               placeholder="4-digit PIN" dir="ltr" required style="flex:1; font-family:var(--mono); letter-spacing:4px;">
         <button type="submit" class="primary">Connect</button>
       </form>
       <div id="auth-error" class="error hidden"></div>
     </div>
+  </div>
 
-    <div id="app-view" class="hidden">
-      <div class="card row between">
-        <div class="row">
-          <h1>Perfumer Lab Bridge</h1>
-          <span class="pill">
-            <span id="ws-dot" class="dot"></span>
-            <span id="ws-status">Connecting...</span>
-          </span>
-          <span id="app-version" class="muted"></span>
+  <div id="app-view" class="shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="swiss-kicker">Lab Control</div>
+          <div class="brand-title">Perfumer Bridge</div>
+          <div id="app-version" class="brand-sub">v1.0.3</div>
+        </div>
+        <nav class="nav" role="tablist">
+          <button class="tab active" data-tab="materials" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+            <span>Materials</span>
+          </button>
+          <button class="tab" data-tab="formulas" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+            <span>Formulas</span>
+          </button>
+          <button class="tab" data-tab="ready-oils" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.7l5.7 6.3a7.5 7.5 0 1 1-11.4 0L12 2.7z"/></svg>
+            <span>Ready Oils</span>
+          </button>
+          <button class="tab" data-tab="aging" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Aging</span>
+          </button>
+          <button class="tab" data-tab="pricing" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Pricing &amp; Backups</span>
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div class="pill">
+          <span id="ws-dot" class="dot"></span>
+          <span id="ws-status">Connecting...</span>
         </div>
         <div class="row">
-          <button id="refresh-btn" type="button">Refresh</button>
+          <button id="refresh-btn" type="button" style="flex:1">Refresh</button>
           <button id="logout-btn" type="button">Lock</button>
         </div>
       </div>
+    </aside>
 
-      <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="materials" type="button">Materials</button>
-        <button class="tab" data-tab="formulas" type="button">Formulas</button>
-        <button class="tab" data-tab="ready-oils" type="button">Ready Oils</button>
-        <button class="tab" data-tab="aging" type="button">Aging</button>
-        <button class="tab" data-tab="pricing" type="button">Pricing &amp; Backups</button>
+    <main class="main">
+      <div class="kpi-grid">
+        <div class="glass kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div></div>
+        <div class="glass kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div></div>
+        <div class="glass kpi"><div class="kpi-label">Ready Oils</div><div id="kpi-oils" class="kpi-val">0</div></div>
+        <div class="glass kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div></div>
       </div>
 
-      <div id="status-banner" class="ok hidden" style="margin-bottom: 12px;"></div>
-
       <section id="tab-materials" class="tab-panel">
-        <div class="card">
+        <div class="glass card">
           <h2>Add Material</h2>
           <form id="material-create-form" class="row">
-            <input name="name" placeholder="Material name" dir="auto" required>
+            <input name="name" placeholder="Material name" dir="auto" required style="flex:1; min-width:180px;">
             <select name="pyramidNote" title="Pyramid note">
               <option value="top">Top</option>
               <option value="heart" selected>Heart</option>
               <option value="base">Base</option>
             </select>
-            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)" style="width:110px">
-            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g" style="width:110px">
+            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)" style="width:105px">
+            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g" style="width:105px">
             <label class="row muted" style="gap:6px;">Dil %
-              <input name="dilutionPercent" type="number" step="0.1" value="100" placeholder="Dilution %" style="width:88px">
+              <input name="dilutionPercent" type="number" step="0.1" value="100" style="width:76px">
             </label>
             <button type="submit" class="primary">Add</button>
           </form>
         </div>
-        <div class="card">
+        <div class="glass card">
           <div class="row between" style="margin-bottom:10px;">
-            <h2>Materials</h2>
-            <input id="materials-search" placeholder="Search materials..." dir="auto">
+            <h2>Materials Catalog</h2>
+            <input id="materials-search" placeholder="Search materials..." dir="auto" style="width:240px;">
           </div>
           <table>
             <thead>
@@ -177,26 +346,31 @@
       </section>
 
       <section id="tab-formulas" class="tab-panel hidden">
-        <div class="card">
+        <div class="glass card">
           <h2>New Formula</h2>
           <form id="formula-create-form" class="row">
-            <input name="name" placeholder="Formula name" dir="auto" required>
-            <input name="targetConcentrationPercent" type="number" step="0.1" value="20" placeholder="Target %">
+            <input name="name" placeholder="Formula name" dir="auto" required style="min-width:200px;">
+            <input name="targetConcentrationPercent" type="number" step="0.1" value="20" placeholder="Target %" style="width:92px">
             <input name="description" placeholder="Notes" dir="auto" style="flex:1">
             <button type="submit" class="primary">Create</button>
           </form>
         </div>
-        <div class="grid-2">
-          <div class="card">
+        <div class="formulas-split">
+          <div class="glass card">
             <h2>Formulas</h2>
             <div id="formulas-list"></div>
           </div>
-          <div class="card">
+          <div class="glass card">
             <div id="formula-empty" class="muted">Select a formula to inspect or edit.</div>
             <div id="formula-editor" class="hidden">
+              <div class="row between">
+                <span class="swiss-kicker">Formula Summary</span>
+                <span id="formula-ppt-total" class="muted" style="font-family:var(--mono);">0 ppt</span>
+              </div>
+              <div id="formula-pyramid-bar" class="pyramid-bar"></div>
               <form id="formula-meta-form" class="row" style="margin-bottom:12px;">
                 <input id="f-name" placeholder="Formula name" dir="auto" required style="flex:1">
-                <input id="f-conc" type="number" step="0.1" placeholder="Target %" style="width:96px">
+                <input id="f-conc" type="number" step="0.1" placeholder="Target %" style="width:88px">
                 <input id="f-desc" placeholder="Notes" dir="auto" style="flex:1">
                 <button type="submit" class="primary">Save</button>
                 <button id="f-delete" type="button" class="danger">Delete</button>
@@ -204,8 +378,8 @@
               <h3>Add Ingredient</h3>
               <form id="formula-item-form" class="row" style="margin-bottom:12px;">
                 <select id="fi-material" style="flex:1"></select>
-                <input id="fi-ppt" type="number" step="0.01" placeholder="PPT / g" required style="width:100px">
-                <input id="fi-dil" type="number" step="0.1" value="100" placeholder="Dil %" style="width:84px">
+                <input id="fi-ppt" type="number" step="0.01" placeholder="PPT / g" required style="width:96px">
+                <input id="fi-dil" type="number" step="0.1" value="100" placeholder="Dil %" style="width:80px">
                 <button type="submit" class="primary">Add Item</button>
               </form>
               <h3>Smart Paste</h3>
@@ -225,17 +399,17 @@
       </section>
 
       <section id="tab-ready-oils" class="tab-panel hidden">
-        <div class="card">
+        <div class="glass card">
           <h2>Add Ready Oil</h2>
           <form id="ready-oil-create-form" class="row">
-            <input name="name" placeholder="Oil name" dir="auto" required>
+            <input name="name" placeholder="Oil name" dir="auto" required style="flex:1">
             <input name="supplier" placeholder="Supplier" dir="auto">
-            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)">
-            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g">
+            <input name="stockGrams" type="number" step="0.01" placeholder="Stock (g)" style="width:105px">
+            <input name="costPerGram" type="number" step="0.001" placeholder="Cost / g" style="width:105px">
             <button type="submit" class="primary">Add</button>
           </form>
         </div>
-        <div class="card">
+        <div class="glass card">
           <h2>Ready Oils</h2>
           <table>
             <thead><tr><th>Name</th><th>Supplier</th><th>Stock (g)</th><th>Cost / g</th><th>Actions</th></tr></thead>
@@ -245,18 +419,18 @@
       </section>
 
       <section id="tab-aging" class="tab-panel hidden">
-        <div class="card">
+        <div class="glass card">
           <h2>Start Aging Batch</h2>
           <form id="aging-create-form" class="row">
-            <input name="name" placeholder="Batch name" dir="auto" required>
+            <input name="name" placeholder="Batch name" dir="auto" required style="flex:1; min-width:180px;">
             <label class="row muted" style="gap:6px;">Weight (g)
-              <input name="totalWeightGrams" type="number" step="0.1" value="50" style="width:88px">
+              <input name="totalWeightGrams" type="number" step="0.1" value="50" style="width:82px">
             </label>
             <label class="row muted" style="gap:6px;">Days
-              <input name="targetAgingDays" type="number" value="30" style="width:82px">
+              <input name="targetAgingDays" type="number" value="30" style="width:76px">
             </label>
             <label class="row muted" style="gap:6px;">Conc %
-              <input name="concentrationPercent" type="number" step="0.1" value="20" style="width:82px">
+              <input name="concentrationPercent" type="number" step="0.1" value="20" style="width:76px">
             </label>
             <button type="submit" class="primary">Create Batch</button>
           </form>
@@ -266,11 +440,11 @@
 
       <section id="tab-pricing" class="tab-panel hidden">
         <div class="grid-2">
-          <div class="card">
+          <div class="glass card">
             <h2>Pricing Defaults</h2>
             <form id="pricing-form" class="grid-2">
               <label>Currency
-                <select id="p-currency">
+                <select id="p-currency" style="width:100%; margin-top:4px;">
                   <option value="USD">USD</option>
                   <option value="EGP">EGP</option>
                   <option value="SAR">SAR</option>
@@ -279,35 +453,35 @@
                 </select>
               </label>
               <label>Alcohol Cost / Liter
-                <input id="p-alcohol-cost" type="number" step="0.01">
+                <input id="p-alcohol-cost" type="number" step="0.01" style="width:100%; margin-top:4px;">
               </label>
               <label>Alcohol Density
-                <input id="p-alcohol-density" type="number" step="0.001">
+                <input id="p-alcohol-density" type="number" step="0.001" style="width:100%; margin-top:4px;">
               </label>
               <label>Oil Density Fallback
-                <input id="p-oil-density" type="number" step="0.001">
+                <input id="p-oil-density" type="number" step="0.001" style="width:100%; margin-top:4px;">
               </label>
               <label>Solvent Cost / g
-                <input id="p-solvent-cost" type="number" step="0.001">
+                <input id="p-solvent-cost" type="number" step="0.001" style="width:100%; margin-top:4px;">
               </label>
               <label>Pricing Mode
-                <select id="p-mode">
+                <select id="p-mode" style="width:100%; margin-top:4px;">
                   <option value="multiplier">Multiplier</option>
                   <option value="marginPercent">Margin %</option>
                 </select>
               </label>
               <label>Default Multiplier
-                <input id="p-multiplier" type="number" step="0.1">
+                <input id="p-multiplier" type="number" step="0.1" style="width:100%; margin-top:4px;">
               </label>
               <label>Default Margin %
-                <input id="p-margin" type="number" step="0.5">
+                <input id="p-margin" type="number" step="0.5" style="width:100%; margin-top:4px;">
               </label>
               <div style="grid-column: 1 / -1;">
                 <button type="submit" class="primary">Save Pricing Defaults</button>
               </div>
             </form>
           </div>
-          <div class="card">
+          <div class="glass card">
             <h2>Backups &amp; Restore</h2>
             <div class="row" style="margin-bottom:14px;">
               <button id="dl-json-btn" type="button">Download JSON</button>
@@ -320,8 +494,10 @@
           </div>
         </div>
       </section>
-    </div>
+    </main>
   </div>
+
+  <div id="status-banner" class="toast ok hidden"></div>
 
   <script>
     (() => {
@@ -340,9 +516,9 @@
       function setBanner(msg, isError = false) {
         const el = $('status-banner');
         el.textContent = msg;
-        el.className = isError ? 'error' : 'ok';
+        el.className = isError ? 'toast error' : 'toast ok';
         el.classList.remove('hidden');
-        setTimeout(() => el.classList.add('hidden'), 3500);
+        setTimeout(() => el.classList.add('hidden'), 3200);
       }
 
       async function api(path, options = {}) {
@@ -403,17 +579,27 @@
 
       async function loadSnapshot() {
         snapshot = await api('/api/snapshot');
-        $('app-version').textContent = snapshot.appVersion ? 'v' + snapshot.appVersion : '';
+        $('app-version').textContent = snapshot.appVersion ? 'v' + snapshot.appVersion : 'v1.0.3';
         renderAll();
       }
 
       function renderAll() {
         if (!snapshot) return;
+        $('kpi-materials').textContent = (snapshot.materials || []).length;
+        $('kpi-formulas').textContent = (snapshot.formulas || []).length;
+        $('kpi-oils').textContent = (snapshot.readyOils || []).length;
+        $('kpi-aging').textContent = (snapshot.agingBatches || []).filter((b) => b.status === 'active').length;
         renderMaterials();
         renderFormulas();
         renderReadyOils();
         renderAging();
         renderPricing();
+      }
+
+      function noteBadge(note) {
+        const n = (note || 'heart').toLowerCase();
+        const cls = n === 'top' ? 'badge-top' : n === 'base' ? 'badge-base' : 'badge-heart';
+        return `<span class="badge ${cls}">${esc(n)}</span>`;
       }
 
       function renderMaterials() {
@@ -424,9 +610,9 @@
         $('materials-body').innerHTML = rows.map((m) => `
           <tr>
             <td dir="auto"><strong>${esc(m.name)}</strong></td>
-            <td>${esc(m.pyramidNote)}</td>
-            <td><input data-mat-stock="${esc(m.id)}" type="number" step="0.01" value="${esc(m.stockGrams)}" style="width:104px"></td>
-            <td><input data-mat-cost="${esc(m.id)}" type="number" step="0.001" value="${esc(m.costPerGram)}" style="width:116px"></td>
+            <td>${noteBadge(m.pyramidNote)}</td>
+            <td><input class="cell-input" data-mat-stock="${esc(m.id)}" type="number" step="0.01" value="${esc(m.stockGrams)}"></td>
+            <td><input class="cell-input" data-mat-cost="${esc(m.id)}" type="number" step="0.001" value="${esc(m.costPerGram)}"></td>
             <td class="row">
               <button type="button" data-save-mat="${esc(m.id)}">Save</button>
               <button type="button" class="danger" data-del-mat="${esc(m.id)}">Delete</button>
@@ -438,11 +624,11 @@
       function renderFormulas() {
         const formulas = snapshot.formulas || [];
         $('formulas-list').innerHTML = formulas.map((f) => `
-          <div class="row between" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div style="padding:4px 0;">
             <button type="button" data-sel-formula="${esc(f.id)}"
-              style="flex:1; text-align:start; ${f.id === selectedFormulaId ? 'border-color:var(--accent);' : ''}">
+              style="width:100%; text-align:start; display:flex; justify-content:space-between; ${f.id === selectedFormulaId ? 'border-color:var(--accent); color:var(--accent);' : ''}">
               <span dir="auto">${esc(f.name)}</span>
-              <span class="muted"> (${(f.items || []).length} items)</span>
+              <span class="muted" style="font-family:var(--mono);">${(f.items || []).length}</span>
             </button>
           </div>
         `).join('') || '<div class="muted">No formulas yet.</div>';
@@ -464,12 +650,30 @@
         $('f-conc').value = active.targetConcentrationPercent ?? 20;
         $('f-desc').value = active.description || '';
 
-        const matNames = new Map(mats.map((m) => [m.id, m.name]));
-        $('formula-items-body').innerHTML = (active.items || []).map((it) => `
+        const matMap = new Map(mats.map((m) => [m.id, m]));
+        const items = active.items || [];
+        let totalPpt = 0, topPpt = 0, heartPpt = 0, basePpt = 0;
+        for (const it of items) {
+          const ppt = Number(it.partsPerThousand || 0);
+          totalPpt += ppt;
+          const note = (matMap.get(it.materialId)?.pyramidNote || 'heart').toLowerCase();
+          if (note === 'top') topPpt += ppt;
+          else if (note === 'base') basePpt += ppt;
+          else heartPpt += ppt;
+        }
+        $('formula-ppt-total').textContent = `${totalPpt.toFixed(1)} ppt`;
+        const denom = totalPpt > 0 ? totalPpt : 1;
+        $('formula-pyramid-bar').innerHTML = `
+          <div style="width:${(topPpt / denom) * 100}%; background:var(--top-note)"></div>
+          <div style="width:${(heartPpt / denom) * 100}%; background:var(--heart-note)"></div>
+          <div style="width:${(basePpt / denom) * 100}%; background:var(--base-note)"></div>
+        `;
+
+        $('formula-items-body').innerHTML = items.map((it) => `
           <tr>
-            <td dir="auto">${esc(matNames.get(it.materialId) || it.materialId)}</td>
-            <td>${esc(it.partsPerThousand)}</td>
-            <td>${esc(it.specifiedDilutionPercent)}%</td>
+            <td dir="auto">${esc(matMap.get(it.materialId)?.name || it.materialId)}</td>
+            <td style="font-family:var(--mono);">${esc(it.partsPerThousand)}</td>
+            <td style="font-family:var(--mono);">${esc(it.specifiedDilutionPercent)}%</td>
             <td><button type="button" class="danger" data-del-fi="${esc(it.id)}">Remove</button></td>
           </tr>
         `).join('');
@@ -479,9 +683,9 @@
         $('ready-oils-body').innerHTML = (snapshot.readyOils || []).map((o) => `
           <tr>
             <td dir="auto"><strong>${esc(o.name)}</strong></td>
-            <td dir="auto">${esc(o.supplier || '-')}</td>
-            <td><input data-ro-stock="${esc(o.id)}" type="number" step="0.01" value="${esc(o.stockGrams)}" style="width:104px"></td>
-            <td><input data-ro-cost="${esc(o.id)}" type="number" step="0.001" value="${esc(o.costPerGram)}" style="width:116px"></td>
+            <td dir="auto" class="muted">${esc(o.supplier || '-')}</td>
+            <td><input class="cell-input" data-ro-stock="${esc(o.id)}" type="number" step="0.01" value="${esc(o.stockGrams)}"></td>
+            <td><input class="cell-input" data-ro-cost="${esc(o.id)}" type="number" step="0.001" value="${esc(o.costPerGram)}"></td>
             <td class="row">
               <button type="button" data-save-ro="${esc(o.id)}">Save</button>
               <button type="button" class="danger" data-del-ro="${esc(o.id)}">Delete</button>
@@ -494,22 +698,27 @@
         const evals = snapshot.agingEvaluations || [];
         $('aging-list').innerHTML = (snapshot.agingBatches || []).map((b) => {
           const bEvals = evals.filter((e) => e.batchId === b.id);
+          const startMs = Date.parse(b.startDate || '') || Date.now();
+          const elapsed = Math.max(0, Math.floor((Date.now() - startMs) / 86400000));
+          const target = Math.max(1, Number(b.targetAgingDays || 30));
+          const pct = b.status === 'completed' ? 100 : Math.min(100, Math.round((elapsed / target) * 100));
           return `
-            <div class="card">
+            <div class="glass card">
               <div class="row between">
                 <div>
                   <strong dir="auto">${esc(b.name)}</strong>
-                  <span class="pill">${esc(b.status)}</span>
-                  <span class="muted">${esc(b.totalWeightGrams)}g · ${esc(b.targetAgingDays)}d</span>
+                  <span class="badge">${esc(b.status)}</span>
+                  <span class="muted" style="font-family:var(--mono);">${esc(b.totalWeightGrams)}g · ${elapsed}/${target}d</span>
                 </div>
                 <div class="row">
                   ${b.status === 'active' ? `<button type="button" data-complete-batch="${esc(b.id)}">Complete</button>` : ''}
                   <button type="button" class="danger" data-del-batch="${esc(b.id)}">Delete</button>
                 </div>
               </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
               <form class="row eval-form" data-eval-batch="${esc(b.id)}" style="margin-top:10px;">
-                <input name="dayNumber" type="number" placeholder="Day #" style="width:96px">
-                <input name="harmonyScore" type="number" min="1" max="5" value="4" title="Harmony score (1-5)" placeholder="1-5" style="width:82px">
+                <input name="dayNumber" type="number" placeholder="Day #" style="width:84px">
+                <input name="harmonyScore" type="number" min="1" max="5" value="4" title="Score 1-5" style="width:72px">
                 <input name="perfumerNotes" placeholder="Evaluation notes" dir="auto" style="flex:1">
                 <button type="submit">Log Eval</button>
               </form>
@@ -518,7 +727,7 @@
               </div>
             </div>
           `;
-        }).join('') || '<div class="card muted">No aging batches.</div>';
+        }).join('') || '<div class="glass card muted">No aging batches.</div>';
       }
 
       function renderPricing() {
