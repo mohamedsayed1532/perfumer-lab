@@ -13,7 +13,8 @@
         #0b1017;
       --glass-panel: rgba(24, 30, 40, 0.56);
       --glass-elevated: rgba(34, 42, 56, 0.64);
-      --glass-well: rgba(10, 14, 21, 0.52);
+      --data-surface: rgba(19, 25, 34, 0.92);
+      --glass-well: rgba(10, 14, 21, 0.62);
       --glass-border-hi: rgba(255, 255, 255, 0.24);
       --glass-border-lo: rgba(255, 255, 255, 0.08);
       --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -40,7 +41,8 @@
         #e6edf5;
       --glass-panel: rgba(255, 255, 255, 0.62);
       --glass-elevated: rgba(255, 255, 255, 0.78);
-      --glass-well: rgba(241, 245, 249, 0.70);
+      --data-surface: rgba(255, 255, 255, 0.94);
+      --glass-well: rgba(241, 245, 249, 0.78);
       --glass-border-hi: rgba(255, 255, 255, 0.90);
       --glass-border-lo: rgba(15, 23, 42, 0.08);
       --glass-shadow: 0 16px 38px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -89,6 +91,44 @@
 
     @media (prefers-reduced-transparency: reduce) {
       .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--glass-elevated); }
+    }
+
+    /* High-contrast near-opaque containers for tables, charts, and small numbers */
+    .data-surface {
+      background: var(--data-surface);
+      border: 1px solid var(--separator);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-kpi {
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(86, 229, 169, 0.08)),
+        var(--glass-panel);
+    }
+
+    .seg-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-well);
+      border: 1px solid var(--separator);
+    }
+    .seg-btn {
+      min-height: 28px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .seg-btn.active {
+      background: var(--glass-elevated);
+      color: var(--text);
+      font-weight: 600;
     }
 
     .card { padding: 20px; margin-bottom: 16px; }
@@ -393,20 +433,20 @@
       <main class="main">
         <section id="tab-overview" class="tab-panel">
           <div class="kpi-grid">
-            <div class="glass-panel kpi"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-val">0</div><div class="kpi-sub">Materials and ready oils</div></div>
-            <div class="glass-panel kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div><div id="kpi-low-sub" class="kpi-sub">0 low stock</div></div>
-            <div class="glass-panel kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div><div class="kpi-sub">Active trials and accords</div></div>
-            <div class="glass-panel kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div><div id="kpi-ready-sub" class="kpi-sub">0 ready</div></div>
+            <div class="glass-panel hero-kpi kpi"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-val" style="color:var(--accent);">0</div><div class="kpi-sub">Materials and ready oils</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div><div id="kpi-low-sub" class="kpi-sub">0 low stock</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div><div class="kpi-sub">Active trials and accords</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div><div id="kpi-ready-sub" class="kpi-sub">0 ready</div></div>
           </div>
           <div class="grid-2">
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <h2>Catalog Olfactory Balance</h2>
               <div id="overview-pyramid-bar" class="pyramid-bar"></div>
               <div id="overview-pyramid-legend" class="muted num" style="margin-bottom:14px;"></div>
               <h3>Low-Stock Watchlist (5 g or less)</h3>
               <div id="overview-low-stock" class="muted">All materials stocked.</div>
             </div>
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <h2>Aging Readiness</h2>
               <div id="overview-aging" class="muted">No active aging batches.</div>
             </div>
@@ -414,22 +454,27 @@
         </section>
 
         <section id="tab-materials" class="tab-panel hidden">
-          <div class="glass-panel card">
-            <div class="row between" style="margin-bottom:12px;">
-              <div class="row">
-                <h2 style="margin:0;">Materials Catalog</h2>
-                <select id="materials-note-filter">
-                  <option value="">All Notes</option>
-                  <option value="top">Top</option>
-                  <option value="heart">Heart</option>
-                  <option value="base">Base</option>
-                </select>
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <div class="row">
+              <div class="seg-pills" id="materials-note-pills">
+                <button type="button" class="seg-btn active" data-note="">All</button>
+                <button type="button" class="seg-btn" data-note="top">Top</button>
+                <button type="button" class="seg-btn" data-note="heart">Heart</button>
+                <button type="button" class="seg-btn" data-note="base">Base</button>
               </div>
-              <div class="row">
-                <input id="materials-search" placeholder="Search name, CAS, botanical…" dir="auto" style="width:230px;">
-                <button id="new-material-btn" type="button" class="primary">+ New Material</button>
-              </div>
+              <select id="materials-note-filter" class="hidden">
+                <option value="">All Notes</option>
+                <option value="top">Top</option>
+                <option value="heart">Heart</option>
+                <option value="base">Base</option>
+              </select>
             </div>
+            <div class="row">
+              <input id="materials-search" placeholder="Search name, CAS, botanical…" dir="auto" style="width:240px;">
+              <button id="new-material-btn" type="button" class="primary">+ New Material</button>
+            </div>
+          </div>
+          <div class="data-surface card">
             <table>
               <thead>
                 <tr><th>Name</th><th>CAS / Botanical</th><th>Note</th><th>Dilution</th><th>Solvent</th><th>IFRA Max</th><th>Stock (g)</th><th>Cost / g</th><th></th></tr>
@@ -451,11 +496,11 @@
             </form>
           </div>
           <div class="formulas-split">
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <h2>Formulas</h2>
               <div id="formulas-list"></div>
             </div>
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <div id="formula-empty" class="muted">Select a formula to inspect or edit.</div>
               <div id="formula-editor" class="hidden">
                 <div class="row between">
@@ -497,7 +542,7 @@
         </section>
 
         <section id="tab-ready-oils" class="tab-panel hidden">
-          <div class="glass-panel card">
+          <div class="data-surface card">
             <div class="row between" style="margin-bottom:12px;">
               <h2 style="margin:0;">Ready Oils</h2>
               <button id="new-oil-btn" type="button" class="primary">+ New Ready Oil</button>
@@ -1157,6 +1202,14 @@
       $('logout-btn').addEventListener('click', logout);
       $('materials-search').addEventListener('input', renderMaterials);
       $('materials-note-filter').addEventListener('change', renderMaterials);
+      $('materials-note-pills').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-note]');
+        if (!btn) return;
+        document.querySelectorAll('#materials-note-pills .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        $('materials-note-filter').value = btn.dataset.note;
+        renderMaterials();
+      });
       $('new-material-btn').addEventListener('click', () => openMaterialDrawer(null));
       $('new-oil-btn').addEventListener('click', () => openReadyOilDrawer(null));
       $('aging-source-type').addEventListener('change', renderAgingSources);
