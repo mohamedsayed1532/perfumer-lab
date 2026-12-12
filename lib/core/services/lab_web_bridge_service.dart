@@ -571,19 +571,27 @@ class LabWebBridgeService {
         (body['category'] is String && (body['category'] as String).trim().isNotEmpty
             ? jsonEncode([(body['category'] as String).trim()])
             : null);
+    final hazards = _encodeStringList(body['hazardPictograms']);
 
     await materialsRepository.createOrUpdateMaterial(
       MaterialsCompanion.insert(
         id: id,
         name: name,
         casNumber: _optString(body['casNumber']),
+        botanicalName: _optString(body['botanicalName']),
+        iupacName: _optString(body['iupacName']),
         description: _optString(body['description']),
         pyramidNote: _optRequiredString(body['pyramidNote']),
         categoriesJson: categories != null ? Value(categories) : const Value.absent(),
+        hazardPictogramsJson:
+            hazards != null ? Value(hazards) : const Value.absent(),
+        density: _optNullableDouble(body['density']),
         dilutionPercent:
             _optDouble(body['dilutionPercent']) ?? const Value.absent(),
         defaultSolvent: _optString(body['defaultSolvent']),
         intensity: _optInt(body['intensity']) ?? const Value.absent(),
+        odorLife: _optString(body['odorLife']),
+        tgscUrl: _optString(body['tgscUrl']),
         stockGrams: _optDouble(body['stockGrams']) ?? const Value.absent(),
         costPerGram: _optDouble(body['costPerGram']) ?? const Value.absent(),
         idealMaxPercent: _optNullableDouble(body['idealMaxPercent']),
@@ -614,6 +622,8 @@ class LabWebBridgeService {
         (body['category'] is String && (body['category'] as String).trim().isNotEmpty
             ? jsonEncode([(body['category'] as String).trim()])
             : existing.categoriesJson);
+    final hazards = _encodeStringList(body['hazardPictograms']) ??
+        existing.hazardPictogramsJson;
 
     await materialsRepository.createOrUpdateMaterial(
       MaterialsCompanion(
@@ -622,17 +632,33 @@ class LabWebBridgeService {
         casNumber: body.containsKey('casNumber')
             ? _optString(body['casNumber'], allowNull: true)
             : Value(existing.casNumber),
+        botanicalName: body.containsKey('botanicalName')
+            ? _optString(body['botanicalName'], allowNull: true)
+            : Value(existing.botanicalName),
+        iupacName: body.containsKey('iupacName')
+            ? _optString(body['iupacName'], allowNull: true)
+            : Value(existing.iupacName),
         description: body.containsKey('description')
             ? _optString(body['description'], allowNull: true)
             : Value(existing.description),
         pyramidNote: Value(_readNonEmptyString(body['pyramidNote']) ?? existing.pyramidNote),
         categoriesJson: Value(categories),
+        hazardPictogramsJson: Value(hazards),
+        density: body.containsKey('density')
+            ? Value(_readDouble(body['density']))
+            : Value(existing.density),
         dilutionPercent:
             Value(_readDouble(body['dilutionPercent']) ?? existing.dilutionPercent),
         defaultSolvent: body.containsKey('defaultSolvent')
             ? _optString(body['defaultSolvent'], allowNull: true)
             : Value(existing.defaultSolvent),
         intensity: Value(_readInt(body['intensity']) ?? existing.intensity),
+        odorLife: body.containsKey('odorLife')
+            ? _optString(body['odorLife'], allowNull: true)
+            : Value(existing.odorLife),
+        tgscUrl: body.containsKey('tgscUrl')
+            ? _optString(body['tgscUrl'], allowNull: true)
+            : Value(existing.tgscUrl),
         stockGrams: Value(_readDouble(body['stockGrams']) ?? existing.stockGrams),
         costPerGram: Value(_readDouble(body['costPerGram']) ?? existing.costPerGram),
         idealMaxPercent: body.containsKey('idealMaxPercent')
