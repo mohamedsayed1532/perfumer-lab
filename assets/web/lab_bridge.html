@@ -5,43 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perfumer Lab Bridge</title>
   <style>
-    /* Matches lib/core/theme/app_colors.dart (Stitch Analytical Lab + Apple HIG) */
     :root {
-      --bg: #0f141a;
-      --surface-1: #181c23;
-      --surface-2: #1c2027;
-      --surface-3: #262a32;
-      --well: #0a0e15;
-      --glass-bg: rgba(9, 16, 28, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --separator: #2a313a;
-      --text: #dfe2ec;
-      --text-secondary: #bdc8d1;
-      --text-tertiary: #87929a;
+      --bg-canvas:
+        radial-gradient(1100px 680px at 12% 8%, rgba(56, 189, 248, 0.20), transparent 58%),
+        radial-gradient(900px 620px at 88% 18%, rgba(86, 229, 169, 0.14), transparent 56%),
+        radial-gradient(800px 560px at 50% 96%, rgba(99, 102, 241, 0.16), transparent 60%),
+        #0b1017;
+      --glass-panel: rgba(24, 30, 40, 0.56);
+      --glass-elevated: rgba(34, 42, 56, 0.64);
+      --glass-well: rgba(10, 14, 21, 0.52);
+      --glass-border-hi: rgba(255, 255, 255, 0.24);
+      --glass-border-lo: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --separator: rgba(255, 255, 255, 0.10);
+      --text: #eef2f7;
+      --text-secondary: rgba(226, 232, 240, 0.72);
+      --text-tertiary: rgba(226, 232, 240, 0.45);
       --accent: #38bdf8;
-      --on-accent: #001e2c;
+      --on-accent: #032030;
       --ok: #56e5a9;
       --warn: #fbbf24;
-      --danger: #ffb4ab;
+      --danger: #ff7b72;
       --top-note: #38bdf8;
       --heart-note: #a78bfa;
       --base-note: #56e5a9;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 8px;
       --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     body.light {
-      --bg: #f2f5f8;
-      --surface-1: #ffffff;
-      --surface-2: #e9eff5;
-      --surface-3: #dce4ed;
-      --well: #e5ecf2;
-      --glass-bg: rgba(235, 243, 250, 0.78);
-      --glass-border: rgba(15, 20, 26, 0.12);
-      --separator: #d0d8e0;
-      --text: #0f141a;
+      --bg-canvas:
+        radial-gradient(1050px 640px at 14% 8%, rgba(56, 189, 248, 0.26), transparent 58%),
+        radial-gradient(880px 580px at 86% 18%, rgba(52, 211, 153, 0.20), transparent 56%),
+        radial-gradient(760px 540px at 50% 96%, rgba(129, 140, 248, 0.18), transparent 60%),
+        #e6edf5;
+      --glass-panel: rgba(255, 255, 255, 0.62);
+      --glass-elevated: rgba(255, 255, 255, 0.78);
+      --glass-well: rgba(241, 245, 249, 0.70);
+      --glass-border-hi: rgba(255, 255, 255, 0.90);
+      --glass-border-lo: rgba(15, 23, 42, 0.08);
+      --glass-shadow: 0 16px 38px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --separator: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
       --text-secondary: #475569;
       --text-tertiary: #64748b;
       --accent: #0284c7;
@@ -57,8 +61,9 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       font-size: 14px;
@@ -70,53 +75,57 @@
     input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
 
-    /* Apple Liquid Glass strictly on functional layer (sidebar, topbar, sheets, toast) */
-    .liquid-glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid var(--glass-border);
+    /* Apple Liquid Glass Material */
+    .glass-panel {
+      background: var(--glass-panel);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border-lo);
+      border-top-color: var(--glass-border-hi);
+      border-inline-start-color: var(--glass-border-hi);
+      box-shadow: var(--glass-shadow);
+      border-radius: 20px;
     }
 
     @media (prefers-reduced-transparency: reduce) {
-      .liquid-glass { background: var(--surface-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+      .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--glass-elevated); }
     }
 
-    .surface-card {
-      background: var(--surface-2);
-      border: 1px solid var(--separator);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
+    .card { padding: 20px; margin-bottom: 16px; }
 
     h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+    h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
     h3 { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
     .muted { color: var(--text-secondary); font-size: 13px; }
     .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
     .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    .auth-sheet { width: 100%; max-width: 380px; border-radius: 18px; padding: 28px; }
+    .auth-sheet { width: 100%; max-width: 390px; padding: 30px; border-radius: 24px; }
 
-    .shell { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+    /* Floating Sidebar + Main Canvas Layout */
+    .shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      gap: 18px;
+      padding: 16px;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
 
     .sidebar {
       position: sticky;
-      top: 0;
-      height: 100vh;
-      padding: 16px;
+      top: 16px;
+      height: calc(100vh - 32px);
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-inline-end: 1px solid var(--separator);
-      border-top: 0;
-      border-bottom: 0;
-      border-inline-start: 0;
+      border-radius: 24px;
     }
 
-    .brand { padding: 4px 8px 16px; }
-    .brand-title { font-size: 16px; font-weight: 600; }
+    .brand { padding: 4px 10px 16px; border-bottom: 1px solid var(--separator); margin-bottom: 12px; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
     .brand-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; }
@@ -125,19 +134,26 @@
       align-items: center;
       gap: 10px;
       width: 100%;
-      height: 36px;
-      padding: 0 10px;
-      border-radius: var(--radius-md);
-      border: none;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
       font-size: 14px;
       font-weight: 500;
       text-align: start;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .tab:hover { background: var(--surface-3); color: var(--text); }
-    .tab.active { background: var(--surface-3); color: var(--text); font-weight: 600; }
+    .tab:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .tab.active {
+      background: var(--glass-elevated);
+      border-color: var(--glass-border-hi);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
     .tab.active svg { color: var(--accent); }
     .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
 
@@ -153,35 +169,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 4px;
+      padding: 0 6px;
       font-size: 12px;
       color: var(--text-secondary);
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); display: inline-block; margin-inline-end: 6px; }
     .dot.live { background: var(--ok); }
 
-    .content-col { display: flex; flex-direction: column; min-width: 0; }
+    .content-col { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
     .topbar {
       position: sticky;
-      top: 0;
+      top: 16px;
       z-index: 20;
       height: 58px;
-      padding: 0 24px;
+      padding: 0 20px;
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--separator);
-      border-top: 0;
-      border-inline: 0;
     }
 
-    .main { padding: 24px; max-width: 1280px; width: 100%; }
+    .main { width: 100%; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { padding: 16px 20px; margin-bottom: 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi { padding: 18px 20px; margin-bottom: 0; }
     .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
-    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--accent); }
-    .kpi-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .formulas-split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
@@ -191,49 +205,54 @@
     input, select, textarea, button {
       font: inherit;
       color: var(--text);
-      background: var(--well);
+      background: var(--glass-well);
       border: 1px solid var(--separator);
-      border-radius: var(--radius-sm);
-      min-height: 34px;
-      padding: 6px 10px;
+      border-radius: 12px;
+      min-height: 36px;
+      padding: 6px 12px;
       font-size: 13px;
     }
-    input[type="checkbox"] { min-height: auto; width: 16px; height: 16px; padding: 0; }
+    input[type="checkbox"] { min-height: auto; width: 16px; height: 16px; padding: 0; border-radius: 4px; }
     input::placeholder, textarea::placeholder { color: var(--text-tertiary); }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    textarea { width: 100%; min-height: 76px; resize: vertical; padding: 10px; }
+    textarea { width: 100%; min-height: 78px; resize: vertical; padding: 10px 12px; }
 
     button {
       cursor: pointer;
       font-weight: 500;
-      background: var(--surface-3);
+      background: var(--glass-elevated);
+      border-color: var(--glass-border-lo);
+      border-top-color: var(--glass-border-hi);
+      border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    button:hover { border-color: var(--accent); }
+    button:hover { opacity: 0.92; }
     button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
-    button.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    button.danger { background: rgba(255, 123, 114, 0.14); color: var(--danger); border-color: rgba(255, 123, 114, 0.30); }
     button.ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
-    button.ghost:hover { background: var(--surface-3); color: var(--text); border-color: transparent; }
+    button.ghost:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
 
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { text-align: start; padding: 10px 8px; border-bottom: 1px solid var(--separator); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     th { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
 
-    .cell-input { background: transparent; border-color: transparent; padding: 4px 8px; width: 92px; min-height: 32px; font-family: var(--mono); }
-    .cell-input:hover, .cell-input:focus { background: var(--well); border-color: var(--separator); }
+    .cell-input { background: transparent; border-color: transparent; padding: 4px 8px; width: 92px; min-height: 32px; font-family: var(--mono); border-radius: 8px; }
+    .cell-input:hover, .cell-input:focus { background: var(--glass-well); border-color: var(--separator); }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
-      background: var(--surface-3);
+      background: var(--glass-well);
+      border: 1px solid var(--separator);
       color: var(--text-secondary);
     }
     .badge-top { color: var(--top-note); }
@@ -246,25 +265,27 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--separator);
-      background: var(--well);
+      background: var(--glass-well);
       font-size: 12px;
       cursor: pointer;
     }
 
-    .pyramid-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: var(--well); margin: 8px 0; }
-    .progress-track { height: 4px; border-radius: 999px; background: var(--well); overflow: hidden; margin-top: 8px; }
+    .pyramid-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--glass-well); margin: 10px 0; }
+    .progress-track { height: 5px; border-radius: 999px; background: var(--glass-well); overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
       z-index: 40;
       display: flex;
       justify-content: flex-end;
+      padding: 14px;
     }
     .drawer {
       width: 100%;
@@ -272,10 +293,7 @@
       height: 100%;
       padding: 24px;
       overflow-y: auto;
-      border-inline-start: 1px solid var(--glass-border);
-      border-top: 0;
-      border-bottom: 0;
-      border-inline-end: 0;
+      border-radius: 24px;
     }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
@@ -284,8 +302,8 @@
       position: fixed;
       bottom: 20px;
       inset-inline-end: 20px;
-      padding: 10px 16px;
-      border-radius: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
       z-index: 60;
@@ -296,8 +314,8 @@
     .hidden { display: none !important; }
 
     @media (max-width: 920px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { height: auto; position: static; border-inline-end: none; border-bottom: 1px solid var(--separator); }
+      .shell { grid-template-columns: 1fr; padding: 10px; }
+      .sidebar { height: auto; position: static; }
       .nav { flex-direction: row; flex-wrap: wrap; }
       .tab { width: auto; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -307,7 +325,7 @@
 </head>
 <body>
   <div id="auth-view" class="auth-wrap">
-    <div class="liquid-glass auth-sheet">
+    <div class="glass-panel auth-sheet">
       <div class="muted" style="margin-bottom:4px;">Local Wi-Fi Lab</div>
       <h1>Perfumer Lab Bridge</h1>
       <p class="muted" style="margin:8px 0 18px;">Enter the 4-digit pairing PIN shown on your phone.</p>
@@ -321,7 +339,7 @@
   </div>
 
   <div id="app-view" class="shell hidden">
-    <aside class="sidebar liquid-glass">
+    <aside class="sidebar glass-panel">
       <div>
         <div class="brand">
           <div class="brand-title">Perfumer Bridge</div>
@@ -357,7 +375,7 @@
       <div class="sidebar-foot">
         <div class="status-row">
           <span><span id="ws-dot" class="dot"></span><span id="ws-status">Connecting…</span></span>
-          <button id="theme-btn" type="button" class="ghost" style="min-height:26px; padding:2px 6px; font-size:12px;">Theme</button>
+          <button id="theme-btn" type="button" class="ghost" style="min-height:26px; padding:2px 8px; font-size:12px;">Light / Dark</button>
         </div>
         <div class="row">
           <button id="refresh-btn" type="button" style="flex:1">Refresh</button>
@@ -367,7 +385,7 @@
     </aside>
 
     <div class="content-col">
-      <header class="topbar liquid-glass">
+      <header class="topbar glass-panel">
         <h1 id="page-title">Overview</h1>
         <span id="currency-pill" class="badge">USD</span>
       </header>
@@ -375,17 +393,20 @@
       <main class="main">
         <section id="tab-overview" class="tab-panel">
           <div class="kpi-grid">
-            <div class="surface-card kpi"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-val">0</div><div class="kpi-sub">Materials and ready oils</div></div>
-            <div class="surface-card kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div><div id="kpi-low-sub" class="kpi-sub">0 low stock</div></div>
-            <div class="surface-card kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div><div class="kpi-sub">Active trials and accords</div></div>
-            <div class="surface-card kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div><div id="kpi-ready-sub" class="kpi-sub">0 ready</div></div>
+            <div class="glass-panel kpi"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-val">0</div><div class="kpi-sub">Materials and ready oils</div></div>
+            <div class="glass-panel kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div><div id="kpi-low-sub" class="kpi-sub">0 low stock</div></div>
+            <div class="glass-panel kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div><div class="kpi-sub">Active trials and accords</div></div>
+            <div class="glass-panel kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div><div id="kpi-ready-sub" class="kpi-sub">0 ready</div></div>
           </div>
           <div class="grid-2">
-            <div class="surface-card">
-              <h2>Low-Stock Watchlist (5 g or less)</h2>
+            <div class="glass-panel card">
+              <h2>Catalog Olfactory Balance</h2>
+              <div id="overview-pyramid-bar" class="pyramid-bar"></div>
+              <div id="overview-pyramid-legend" class="muted num" style="margin-bottom:14px;"></div>
+              <h3>Low-Stock Watchlist (5 g or less)</h3>
               <div id="overview-low-stock" class="muted">All materials stocked.</div>
             </div>
-            <div class="surface-card">
+            <div class="glass-panel card">
               <h2>Aging Readiness</h2>
               <div id="overview-aging" class="muted">No active aging batches.</div>
             </div>
@@ -393,7 +414,7 @@
         </section>
 
         <section id="tab-materials" class="tab-panel hidden">
-          <div class="surface-card">
+          <div class="glass-panel card">
             <div class="row between" style="margin-bottom:12px;">
               <div class="row">
                 <h2 style="margin:0;">Materials Catalog</h2>
@@ -419,7 +440,7 @@
         </section>
 
         <section id="tab-formulas" class="tab-panel hidden">
-          <div class="surface-card">
+          <div class="glass-panel card">
             <h2>New Formula</h2>
             <form id="formula-create-form" class="row">
               <input name="name" placeholder="Formula name" dir="auto" required style="min-width:190px;">
@@ -430,11 +451,11 @@
             </form>
           </div>
           <div class="formulas-split">
-            <div class="surface-card">
+            <div class="glass-panel card">
               <h2>Formulas</h2>
               <div id="formulas-list"></div>
             </div>
-            <div class="surface-card">
+            <div class="glass-panel card">
               <div id="formula-empty" class="muted">Select a formula to inspect or edit.</div>
               <div id="formula-editor" class="hidden">
                 <div class="row between">
@@ -476,7 +497,7 @@
         </section>
 
         <section id="tab-ready-oils" class="tab-panel hidden">
-          <div class="surface-card">
+          <div class="glass-panel card">
             <div class="row between" style="margin-bottom:12px;">
               <h2 style="margin:0;">Ready Oils</h2>
               <button id="new-oil-btn" type="button" class="primary">+ New Ready Oil</button>
@@ -489,7 +510,7 @@
         </section>
 
         <section id="tab-aging" class="tab-panel hidden">
-          <div class="surface-card">
+          <div class="glass-panel card">
             <h2>Start Aging Batch</h2>
             <form id="aging-create-form" class="row">
               <input name="name" placeholder="Batch name" dir="auto" required style="flex:1; min-width:160px;">
@@ -524,7 +545,7 @@
 
         <section id="tab-pricing" class="tab-panel hidden">
           <div class="grid-2">
-            <div class="surface-card">
+            <div class="glass-panel card">
               <h2>Pricing Defaults</h2>
               <form id="pricing-form" class="grid-2">
                 <div class="field"><label>Currency</label>
@@ -551,7 +572,7 @@
                 <div style="grid-column: 1 / -1;"><button type="submit" class="primary">Save Defaults</button></div>
               </form>
             </div>
-            <div class="surface-card">
+            <div class="glass-panel card">
               <h2>Backups &amp; Restore</h2>
               <div class="row" style="margin-bottom:16px;">
                 <button id="dl-json-btn" type="button">Download JSON</button>
@@ -569,7 +590,7 @@
   </div>
 
   <div id="drawer-backdrop" class="drawer-backdrop hidden">
-    <div class="drawer liquid-glass">
+    <div class="drawer glass-panel">
       <div class="row between" style="margin-bottom:16px;">
         <h2 id="drawer-title" style="margin:0;">Details</h2>
         <button id="drawer-close" type="button" class="ghost">Done</button>
@@ -578,7 +599,7 @@
     </div>
   </div>
 
-  <div id="status-banner" class="toast liquid-glass ok hidden"></div>
+  <div id="status-banner" class="toast glass-panel ok hidden"></div>
 
   <script>
     (() => {
@@ -611,7 +632,7 @@
       function setBanner(msg, isError = false) {
         const el = $('status-banner');
         el.textContent = msg;
-        el.className = isError ? 'toast liquid-glass error' : 'toast liquid-glass ok';
+        el.className = isError ? 'toast glass-panel error' : 'toast glass-panel ok';
         el.classList.remove('hidden');
         setTimeout(() => el.classList.add('hidden'), 3200);
       }
@@ -715,7 +736,18 @@
         $('kpi-aging').textContent = activeBatches.length;
         $('kpi-ready-sub').textContent = `${readyBatches.length} ready`;
 
-        $('overview-low-stock').innerHTML = lowMats.slice(0, 8).map((m) => `
+        const topC = mats.filter((m) => m.pyramidNote === 'top').length;
+        const heartC = mats.filter((m) => (m.pyramidNote || 'heart') === 'heart').length;
+        const baseC = mats.filter((m) => m.pyramidNote === 'base').length;
+        const totalC = Math.max(1, mats.length);
+        $('overview-pyramid-bar').innerHTML = `
+          <div style="width:${(topC / totalC) * 100}%; background:var(--top-note)"></div>
+          <div style="width:${(heartC / totalC) * 100}%; background:var(--heart-note)"></div>
+          <div style="width:${(baseC / totalC) * 100}%; background:var(--base-note)"></div>
+        `;
+        $('overview-pyramid-legend').textContent = `Top ${topC} · Heart ${heartC} · Base ${baseC}`;
+
+        $('overview-low-stock').innerHTML = lowMats.slice(0, 6).map((m) => `
           <div class="row between" style="padding:10px 0; border-bottom:1px solid var(--separator);">
             <span dir="auto">${esc(m.name)}</span>
             <span class="badge badge-warn num">${esc(m.stockGrams)} g</span>
@@ -776,7 +808,7 @@
         $('formulas-list').innerHTML = formulas.map((f) => `
           <div style="padding:3px 0;">
             <button type="button" data-sel-formula="${esc(f.id)}"
-              style="width:100%; text-align:start; justify-content:space-between; ${f.id === selectedFormulaId ? 'background:var(--surface-3); color:var(--accent); border-color:var(--accent);' : 'background:transparent; border-color:transparent;'}">
+              style="width:100%; text-align:start; justify-content:space-between; ${f.id === selectedFormulaId ? 'background:var(--glass-elevated); color:var(--accent); border-color:var(--accent);' : 'background:transparent; border-color:transparent;'}">
               <span dir="auto">${esc(f.name)} <span class="muted">v${esc(f.version || '1.0')}</span></span>
               <span class="muted num">${(f.items || []).length}</span>
             </button>
@@ -874,7 +906,7 @@
           const pct = b.status === 'completed' ? 100 : Math.min(100, Math.round((elapsed / target) * 100));
           const stageLabel = b.stage === 'maturation' ? 'Maturation' : 'Maceration';
           return `
-            <div class="surface-card">
+            <div class="glass-panel card">
               <div class="row between">
                 <div class="row">
                   <strong dir="auto">${esc(b.name)}</strong>
@@ -907,7 +939,7 @@
               </div>
             </div>
           `;
-        }).join('') || '<div class="surface-card muted">No aging batches.</div>';
+        }).join('') || '<div class="glass-panel card muted">No aging batches.</div>';
       }
 
       function renderPricing() {
