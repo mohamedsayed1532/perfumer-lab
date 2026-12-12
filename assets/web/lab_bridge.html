@@ -172,6 +172,7 @@
     .tab {
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       gap: 10px;
       width: 100%;
       height: 38px;
@@ -238,6 +239,7 @@
     .kpi-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
     .formulas-split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
@@ -270,6 +272,7 @@
       gap: 6px;
       transition: transform 0.12s ease, opacity 0.12s ease;
     }
+    .tab { justify-content: flex-start; }
     button:hover { opacity: 0.92; }
     button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
     button.danger { background: rgba(255, 123, 114, 0.14); color: var(--danger); border-color: rgba(255, 123, 114, 0.30); }
@@ -555,42 +558,19 @@
         </section>
 
         <section id="tab-aging" class="tab-panel hidden">
-          <div class="glass-panel card">
-            <h2>Start Aging Batch</h2>
-            <form id="aging-create-form" class="row">
-              <input name="name" placeholder="Batch name" dir="auto" required style="flex:1; min-width:160px;">
-              <input name="batchNumber" placeholder="Batch #" dir="ltr" style="width:110px;">
-              <select name="stage" title="Stage">
-                <option value="maceration" selected>Maceration</option>
-                <option value="maturation">Maturation</option>
-              </select>
-              <select name="sourceType" id="aging-source-type" title="Source type">
-                <option value="formula">Formula</option>
-                <option value="ready_oil">Ready Oil</option>
-              </select>
-              <select name="sourceId" id="aging-source-id" style="min-width:150px;"></select>
-              <label class="row muted" style="gap:5px;">Weight (g)
-                <input name="totalWeightGrams" type="number" step="0.1" value="50" style="width:72px">
-              </label>
-              <label class="row muted" style="gap:5px;">Days
-                <input name="targetAgingDays" type="number" value="30" style="width:64px">
-              </label>
-              <label class="row muted" style="gap:5px;">Conc %
-                <input name="concentrationPercent" type="number" step="0.1" value="20" style="width:64px">
-              </label>
-              <input name="alcoholType" placeholder="Alcohol (e.g. 96% Ethanol)" dir="auto" style="width:155px;">
-              <label class="row muted" style="gap:5px;">Water %
-                <input name="waterPercent" type="number" step="0.1" value="0" style="width:62px">
-              </label>
-              <button type="submit" class="primary">Create Batch</button>
-            </form>
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <div>
+              <h2 style="margin:0;">Aging &amp; Maceration</h2>
+              <div class="muted">Track maturation, maceration progress, and sensory check-ins</div>
+            </div>
+            <button id="new-batch-btn" type="button" class="primary">+ New Batch</button>
           </div>
           <div id="aging-list"></div>
         </section>
 
         <section id="tab-pricing" class="tab-panel hidden">
           <div class="grid-2">
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <h2>Pricing Defaults</h2>
               <form id="pricing-form" class="grid-2">
                 <div class="field"><label>Currency</label>
@@ -617,7 +597,7 @@
                 <div style="grid-column: 1 / -1;"><button type="submit" class="primary">Save Defaults</button></div>
               </form>
             </div>
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <h2>Backups &amp; Restore</h2>
               <div class="row" style="margin-bottom:16px;">
                 <button id="dl-json-btn" type="button">Download JSON</button>
@@ -936,9 +916,12 @@
       }
 
       function renderAgingSources() {
-        const type = $('aging-source-type').value;
+        const sel = $('aging-source-type');
+        const idSel = $('aging-source-id');
+        if (!sel || !idSel) return;
+        const type = sel.value;
         const list = type === 'ready_oil' ? (snapshot.readyOils || []) : (snapshot.formulas || []);
-        $('aging-source-id').innerHTML = list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('') || '<option value="web">Manual</option>';
+        idSel.innerHTML = list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('') || '<option value="web">Manual</option>';
       }
 
       function renderAging() {
@@ -951,10 +934,10 @@
           const pct = b.status === 'completed' ? 100 : Math.min(100, Math.round((elapsed / target) * 100));
           const stageLabel = b.stage === 'maturation' ? 'Maturation' : 'Maceration';
           return `
-            <div class="glass-panel card">
+            <div class="data-surface card">
               <div class="row between">
                 <div class="row">
-                  <strong dir="auto">${esc(b.name)}</strong>
+                  <strong dir="auto" style="font-size:15px;">${esc(b.name)}</strong>
                   <span class="badge">${stageLabel}</span>
                   <span class="muted num">${esc(b.batchNumber || '')} · ${esc(b.totalWeightGrams)}g · ${esc(b.concentrationPercent ?? 20)}% · ${elapsed}/${target}d</span>
                 </div>
@@ -964,27 +947,66 @@
                 </div>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-              <form class="row eval-form" data-eval-batch="${esc(b.id)}" style="margin-top:12px;">
-                <input name="dayNumber" type="number" placeholder="Day #" style="width:74px">
-                <select name="clarity" title="Clarity">
-                  <option value="crystal_clear">Crystal Clear</option>
-                  <option value="slightly_hazy">Slightly Hazy</option>
-                  <option value="hazy">Hazy</option>
-                  <option value="sediment">Sediment</option>
-                </select>
-                <input name="colorDescription" placeholder="Color (e.g. Pale Straw)" dir="auto" style="width:140px">
-                <input name="alcoholSoftness" type="number" min="1" max="5" value="4" title="Alcohol Softness 1-5" style="width:58px">
-                <input name="harmonyScore" type="number" min="1" max="5" value="4" title="Harmony 1-5" style="width:58px">
-                <label class="row muted" style="gap:5px;"><input name="isChillFiltered" type="checkbox"> Chill-filtered</label>
-                <input name="perfumerNotes" placeholder="Evaluation notes" dir="auto" style="flex:1; min-width:140px;">
-                <button type="submit">Log Eval</button>
+              <form class="form-grid eval-form" data-eval-batch="${esc(b.id)}" style="margin-top:14px;">
+                <div class="field" style="margin:0;"><label>Day #</label><input name="dayNumber" type="number" placeholder="Auto"></div>
+                <div class="field" style="margin:0;"><label>Clarity</label>
+                  <select name="clarity">
+                    <option value="crystal_clear">Crystal Clear</option>
+                    <option value="slightly_hazy">Slightly Hazy</option>
+                    <option value="hazy">Hazy</option>
+                    <option value="sediment">Sediment</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0;"><label>Color</label><input name="colorDescription" placeholder="Pale Straw" dir="auto"></div>
+                <div class="field" style="margin:0;"><label>Softness (1-5)</label><input name="alcoholSoftness" type="number" min="1" max="5" value="4"></div>
+                <div class="field" style="margin:0;"><label>Harmony (1-5)</label><input name="harmonyScore" type="number" min="1" max="5" value="4"></div>
+                <div class="field" style="margin:0; grid-column: span 2;"><label>Evaluation Notes</label><input name="perfumerNotes" placeholder="Sensory notes…" dir="auto"></div>
+                <div class="row" style="justify-content:space-between;">
+                  <label class="row muted" style="gap:6px;"><input name="isChillFiltered" type="checkbox"> Chill-filtered</label>
+                  <button type="submit">Log Eval</button>
+                </div>
               </form>
-              <div class="muted" style="margin-top:8px;">
+              <div class="muted" style="margin-top:10px;">
                 ${bEvals.map((e) => `Day ${esc(e.dayNumber)} (${esc(e.harmonyScore)}/5 · ${esc(e.clarity)}${e.colorDescription ? ' · ' + esc(e.colorDescription) : ''}): <span dir="auto">${esc(e.perfumerNotes || '')}</span>`).join(' · ') || 'No evaluations yet.'}
               </div>
             </div>
           `;
-        }).join('') || '<div class="glass-panel card muted">No aging batches.</div>';
+        }).join('') || '<div class="data-surface card muted">No aging batches.</div>';
+      }
+
+      function openAgingBatchDrawer() {
+        drawerContext = { type: 'agingBatch', id: null };
+        $('drawer-title').textContent = 'New Aging Batch';
+        const formulas = snapshot.formulas || [];
+        const oils = snapshot.readyOils || [];
+        $('drawer-form').innerHTML = `
+          <div class="field"><label>Batch Name</label><input name="name" dir="auto" required placeholder="e.g. Velvet Amber 20% EdP"></div>
+          <div class="grid-2">
+            <div class="field"><label>Batch Number</label><input name="batchNumber" dir="ltr" placeholder="Auto"></div>
+            <div class="field"><label>Stage</label>
+              <select name="stage">
+                <option value="maceration" selected>Maceration</option>
+                <option value="maturation">Maturation</option>
+              </select>
+            </div>
+            <div class="field"><label>Source Type</label>
+              <select name="sourceType" id="aging-source-type">
+                <option value="formula">Formula</option>
+                <option value="ready_oil">Ready Oil</option>
+              </select>
+            </div>
+            <div class="field"><label>Source</label><select name="sourceId" id="aging-source-id"></select></div>
+            <div class="field"><label>Total Weight (g)</label><input name="totalWeightGrams" type="number" step="0.1" value="50"></div>
+            <div class="field"><label>Target Aging Days</label><input name="targetAgingDays" type="number" value="30"></div>
+            <div class="field"><label>Concentration %</label><input name="concentrationPercent" type="number" step="0.1" value="20"></div>
+            <div class="field"><label>Water %</label><input name="waterPercent" type="number" step="0.1" value="0"></div>
+          </div>
+          <div class="field"><label>Alcohol Type</label><input name="alcoholType" dir="auto" placeholder="e.g. 96% Perfumer's Ethanol"></div>
+          <button type="submit" class="primary" style="width:100%; margin-top:8px;">Create Batch</button>
+        `;
+        $('aging-source-type').addEventListener('change', renderAgingSources);
+        renderAgingSources();
+        $('drawer-backdrop').classList.remove('hidden');
       }
 
       function renderPricing() {
@@ -1159,6 +1181,22 @@
           } else {
             await api('/api/ready-oils', { method: 'POST', json: payload });
           }
+        } else if (drawerContext.type === 'agingBatch') {
+          await api('/api/aging-batches', {
+            method: 'POST',
+            json: {
+              name: fd.get('name'),
+              batchNumber: fd.get('batchNumber'),
+              stage: fd.get('stage'),
+              sourceType: fd.get('sourceType'),
+              sourceId: fd.get('sourceId'),
+              totalWeightGrams: Number(fd.get('totalWeightGrams') || 50),
+              targetAgingDays: Number(fd.get('targetAgingDays') || 30),
+              concentrationPercent: Number(fd.get('concentrationPercent') || 20),
+              alcoholType: fd.get('alcoholType'),
+              waterPercent: Number(fd.get('waterPercent') || 0),
+            },
+          });
         }
         $('drawer-backdrop').classList.add('hidden');
         await loadSnapshot();
@@ -1212,7 +1250,7 @@
       });
       $('new-material-btn').addEventListener('click', () => openMaterialDrawer(null));
       $('new-oil-btn').addEventListener('click', () => openReadyOilDrawer(null));
-      $('aging-source-type').addEventListener('change', renderAgingSources);
+      $('new-batch-btn').addEventListener('click', openAgingBatchDrawer);
 
       $('materials-body').addEventListener('change', async (ev) => {
         const id = ev.target.dataset.matStock || ev.target.dataset.matCost;
@@ -1337,29 +1375,6 @@
           const oil = (snapshot.readyOils || []).find((o) => o.id === editId);
           if (oil) openReadyOilDrawer(oil);
         }
-      });
-
-      $('aging-create-form').addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        const fd = new FormData(ev.target);
-        await api('/api/aging-batches', {
-          method: 'POST',
-          json: {
-            name: fd.get('name'),
-            batchNumber: fd.get('batchNumber'),
-            stage: fd.get('stage'),
-            sourceType: fd.get('sourceType'),
-            sourceId: fd.get('sourceId'),
-            totalWeightGrams: Number(fd.get('totalWeightGrams') || 50),
-            targetAgingDays: Number(fd.get('targetAgingDays') || 30),
-            concentrationPercent: Number(fd.get('concentrationPercent') || 20),
-            alcoholType: fd.get('alcoholType'),
-            waterPercent: Number(fd.get('waterPercent') || 0),
-          },
-        });
-        ev.target.reset();
-        await loadSnapshot();
-        setBanner('Aging batch created.');
       });
 
       $('aging-list').addEventListener('click', async (ev) => {
