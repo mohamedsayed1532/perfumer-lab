@@ -1124,12 +1124,12 @@
         if (!isNew) {
           $('drawer-delete').onclick = async () => {
             await api(`/api/materials/${item.id}`, { method: 'DELETE' });
-            $('drawer-backdrop').classList.add('hidden');
+            closeDrawer();
             await loadSnapshot();
             setBanner('Material deleted.');
           };
         }
-        $('drawer-backdrop').classList.remove('hidden');
+        openDrawer();
       }
 
       function openReadyOilDrawer(o) {
@@ -1160,12 +1160,12 @@
         if (!isNew) {
           $('drawer-delete').onclick = async () => {
             await api(`/api/ready-oils/${item.id}`, { method: 'DELETE' });
-            $('drawer-backdrop').classList.add('hidden');
+            closeDrawer();
             await loadSnapshot();
             setBanner('Ready oil deleted.');
           };
         }
-        $('drawer-backdrop').classList.remove('hidden');
+        openDrawer();
       }
 
         $('drawer-close').addEventListener('click', closeDrawer);
@@ -1236,7 +1236,7 @@
             },
           });
         }
-        $('drawer-backdrop').classList.add('hidden');
+        closeDrawer();
         await loadSnapshot();
         setBanner('Saved changes.');
       });
