@@ -73,6 +73,7 @@
     }
 
     * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -261,7 +262,7 @@
     .content-col { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
     .topbar {
       position: sticky;
-      top: 16px;
+      top: 0;
       z-index: 20;
       height: 58px;
       padding: 0 20px;
@@ -269,6 +270,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%),
+        rgba(18, 24, 33, 0.84);
+    }
+    body.light .topbar {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%),
+        rgba(248, 250, 252, 0.86);
     }
 
     .main { width: 100%; }
@@ -281,6 +290,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
     .formulas-split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+    .formulas-sidebar { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
     .table-wrap { overflow-x: auto; width: 100%; }
@@ -396,6 +406,7 @@
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero-kpi { grid-column: span 2; }
       .formulas-split { grid-template-columns: 1fr; }
+      .formulas-sidebar { position: static; max-height: none; }
     }
 
     @media (max-width: 640px) {
@@ -538,7 +549,7 @@
             <button id="new-formula-btn" type="button" class="primary">+ New Formula</button>
           </div>
           <div class="formulas-split">
-            <div class="data-surface card">
+            <div class="data-surface card formulas-sidebar">
               <h2>Formulas</h2>
               <div id="formulas-list"></div>
             </div>
@@ -975,7 +986,7 @@
             <button type="button" data-sel-formula="${esc(f.id)}"
               style="width:100%; text-align:start; justify-content:space-between; border-radius:10px; ${f.id === selectedFormulaId ? 'background:var(--glass-elevated); color:var(--accent); border-color:var(--accent);' : 'background:transparent; border-color:transparent;'}">
               <span dir="auto">${esc(f.name)} <span class="muted">v${esc(f.version || '1.0')}</span></span>
-              <span class="muted num">${(f.items || []).length} items</span>
+              <span class="muted num" style="white-space:nowrap; flex-shrink:0;">${(f.items || []).length} items</span>
             </button>
           </div>
         `).join('') || '<div class="muted">No formulas yet. Click + New Formula to start.</div>';
