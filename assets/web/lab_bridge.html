@@ -284,8 +284,8 @@
     tr:last-child td { border-bottom: none; }
     th { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
 
-    .cell-input { background: transparent; border-color: transparent; padding: 4px 8px; width: 92px; min-height: 32px; font-family: var(--mono); border-radius: 8px; }
-    .cell-input:hover, .cell-input:focus { background: var(--glass-well); border-color: var(--separator); }
+    .cell-input { background: var(--glass-well); border-color: var(--separator); padding: 4px 8px; width: 92px; min-height: 32px; font-family: var(--mono); border-radius: 8px; }
+    .cell-input:hover, .cell-input:focus { border-color: var(--accent); }
 
     .badge {
       display: inline-flex;
@@ -323,7 +323,7 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       backdrop-filter: blur(6px);
       z-index: 40;
       display: flex;
@@ -334,10 +334,27 @@
       width: 100%;
       max-width: 520px;
       height: 100%;
-      padding: 24px;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       border-radius: 24px;
     }
+    .drawer-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--separator);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .drawer-body {
+      padding: 20px 24px 24px;
+      overflow-y: auto;
+      flex: 1;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    body.drawer-open { overflow: hidden; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
 
@@ -361,6 +378,7 @@
       .sidebar { height: auto; position: static; }
       .nav { flex-direction: row; flex-wrap: wrap; }
       .tab { width: auto; }
+      .sidebar-foot .row button { flex: 0 0 auto !important; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .formulas-split { grid-template-columns: 1fr; }
     }
@@ -490,11 +508,11 @@
         <section id="tab-formulas" class="tab-panel hidden">
           <div class="glass-panel card">
             <h2>New Formula</h2>
-            <form id="formula-create-form" class="row">
-              <input name="name" placeholder="Formula name" dir="auto" required style="min-width:190px;">
-              <input name="version" value="1.0" placeholder="Version" dir="ltr" style="width:74px;">
-              <input name="targetConcentrationPercent" type="number" step="0.1" value="20" placeholder="Target %" style="width:86px">
-              <input name="description" placeholder="Description / trial notes" dir="auto" style="flex:1">
+            <form id="formula-create-form" class="form-grid">
+              <div class="field" style="margin:0; grid-column: span 2;"><label>Formula Name</label><input name="name" placeholder="e.g. Velvet Amber" dir="auto" required></div>
+              <div class="field" style="margin:0;"><label>Version</label><input name="version" value="1.0" dir="ltr"></div>
+              <div class="field" style="margin:0;"><label>Target %</label><input name="targetConcentrationPercent" type="number" step="0.1" value="20"></div>
+              <div class="field" style="margin:0; grid-column: span 2;"><label>Notes</label><input name="description" placeholder="Trial notes…" dir="auto"></div>
               <button type="submit" class="primary">Create</button>
             </form>
           </div>
@@ -512,20 +530,22 @@
                 </div>
                 <div id="formula-pyramid-bar" class="pyramid-bar"></div>
                 <div id="formula-pyramid-legend" class="muted num" style="margin-bottom:14px; font-size:12px;"></div>
-                <form id="formula-meta-form" class="row" style="margin-bottom:12px;">
-                  <input id="f-name" placeholder="Formula name" dir="auto" required style="flex:1; min-width:160px;">
-                  <input id="f-ver" placeholder="Ver" dir="ltr" style="width:72px;">
-                  <input id="f-conc" type="number" step="0.1" placeholder="Target %" style="width:80px">
-                  <input id="f-desc" placeholder="Notes" dir="auto" style="flex:1">
-                  <button type="submit" class="primary">Save</button>
-                  <button id="f-delete" type="button" class="danger">Delete</button>
+                <form id="formula-meta-form" class="form-grid" style="margin-bottom:14px;">
+                  <div class="field" style="margin:0; grid-column: span 2;"><label>Name</label><input id="f-name" dir="auto" required></div>
+                  <div class="field" style="margin:0;"><label>Version</label><input id="f-ver" dir="ltr"></div>
+                  <div class="field" style="margin:0;"><label>Target %</label><input id="f-conc" type="number" step="0.1"></div>
+                  <div class="field" style="margin:0; grid-column: span 2;"><label>Notes</label><input id="f-desc" dir="auto"></div>
+                  <div class="row">
+                    <button type="submit" class="primary">Save</button>
+                    <button id="f-delete" type="button" class="danger">Delete</button>
+                  </div>
                 </form>
                 <h3>Add Ingredient</h3>
-                <form id="formula-item-form" class="row" style="margin-bottom:12px;">
-                  <select id="fi-material" style="flex:1; min-width:160px;"></select>
-                  <input id="fi-ppt" type="number" step="0.01" placeholder="PPT / g" required style="width:88px">
-                  <input id="fi-dil" type="number" step="0.1" value="100" placeholder="Dil %" style="width:74px">
-                  <input id="fi-notes" placeholder="Item notes" dir="auto" style="flex:1">
+                <form id="formula-item-form" class="form-grid" style="margin-bottom:14px;">
+                  <div class="field" style="margin:0; grid-column: span 2;"><label>Material</label><select id="fi-material"></select></div>
+                  <div class="field" style="margin:0;"><label>PPT / g</label><input id="fi-ppt" type="number" step="0.01" placeholder="e.g. 120" required></div>
+                  <div class="field" style="margin:0;"><label>Dilution %</label><input id="fi-dil" type="number" step="0.1" value="100"></div>
+                  <div class="field" style="margin:0; grid-column: span 2;"><label>Item Notes</label><input id="fi-notes" placeholder="Optional note…" dir="auto"></div>
                   <button type="submit" class="primary">Add Item</button>
                 </form>
                 <h3>Smart Paste</h3>
@@ -614,13 +634,15 @@
     </div>
   </div>
 
-  <div id="drawer-backdrop" class="drawer-backdrop hidden">
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true">
     <div class="drawer glass-panel">
-      <div class="row between" style="margin-bottom:16px;">
+      <div class="drawer-header">
         <h2 id="drawer-title" style="margin:0;">Details</h2>
-        <button id="drawer-close" type="button" class="ghost">Done</button>
+        <button id="drawer-close" type="button">Close</button>
       </div>
-      <form id="drawer-form"></form>
+      <div class="drawer-body">
+        <form id="drawer-form"></form>
+      </div>
     </div>
   </div>
 
@@ -652,6 +674,20 @@
       }[c]));
       const parseJsonArray = (raw) => {
         try { const v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+      };
+      const formatClarity = (c) => ({
+        'crystal_clear': 'Crystal Clear',
+        'slightly_hazy': 'Slightly Hazy',
+        'hazy': 'Hazy',
+        'sediment': 'Sediment',
+      }[c] || c || 'Crystal Clear');
+      const openDrawer = () => {
+        $('drawer-backdrop').classList.remove('hidden');
+        document.body.classList.add('drawer-open');
+      };
+      const closeDrawer = () => {
+        $('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('drawer-open');
       };
 
       function setBanner(msg, isError = false) {
@@ -823,7 +859,7 @@
             <td class="num muted">${m.idealMaxPercent != null ? esc(m.idealMaxPercent) + '%' : '—'}</td>
             <td><input class="cell-input" data-mat-stock="${esc(m.id)}" type="number" step="0.01" value="${esc(m.stockGrams)}"></td>
             <td><input class="cell-input" data-mat-cost="${esc(m.id)}" type="number" step="0.001" value="${esc(m.costPerGram)}"></td>
-            <td style="text-align:end;"><button type="button" class="ghost" data-edit-mat="${esc(m.id)}">Edit ›</button></td>
+            <td style="text-align:end;"><button type="button" data-edit-mat="${esc(m.id)}">Edit ›</button></td>
           </tr>
         `).join('');
       }
@@ -835,7 +871,7 @@
             <button type="button" data-sel-formula="${esc(f.id)}"
               style="width:100%; text-align:start; justify-content:space-between; ${f.id === selectedFormulaId ? 'background:var(--glass-elevated); color:var(--accent); border-color:var(--accent);' : 'background:transparent; border-color:transparent;'}">
               <span dir="auto">${esc(f.name)} <span class="muted">v${esc(f.version || '1.0')}</span></span>
-              <span class="muted num">${(f.items || []).length}</span>
+              <span class="muted num">${(f.items || []).length} items</span>
             </button>
           </div>
         `).join('') || '<div class="muted">No formulas yet.</div>';
@@ -910,7 +946,7 @@
             <td class="num muted">${o.flashPoint != null ? esc(o.flashPoint) + '°C' : '—'}</td>
             <td><input class="cell-input" data-ro-stock="${esc(o.id)}" type="number" step="0.01" value="${esc(o.stockGrams)}"></td>
             <td><input class="cell-input" data-ro-cost="${esc(o.id)}" type="number" step="0.001" value="${esc(o.costPerGram)}"></td>
-            <td style="text-align:end;"><button type="button" class="ghost" data-edit-ro="${esc(o.id)}">Edit ›</button></td>
+            <td style="text-align:end;"><button type="button" data-edit-ro="${esc(o.id)}">Edit ›</button></td>
           </tr>
         `).join('');
       }
@@ -946,7 +982,7 @@
                   <button type="button" class="ghost" style="color:var(--danger);" data-del-batch="${esc(b.id)}">Delete</button>
                 </div>
               </div>
-              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%; ${elapsed >= target ? 'background:var(--ok);' : ''}"></div></div>
               <form class="form-grid eval-form" data-eval-batch="${esc(b.id)}" style="margin-top:14px;">
                 <div class="field" style="margin:0;"><label>Day #</label><input name="dayNumber" type="number" placeholder="Auto"></div>
                 <div class="field" style="margin:0;"><label>Clarity</label>
@@ -960,14 +996,16 @@
                 <div class="field" style="margin:0;"><label>Color</label><input name="colorDescription" placeholder="Pale Straw" dir="auto"></div>
                 <div class="field" style="margin:0;"><label>Softness (1-5)</label><input name="alcoholSoftness" type="number" min="1" max="5" value="4"></div>
                 <div class="field" style="margin:0;"><label>Harmony (1-5)</label><input name="harmonyScore" type="number" min="1" max="5" value="4"></div>
-                <div class="field" style="margin:0; grid-column: span 2;"><label>Evaluation Notes</label><input name="perfumerNotes" placeholder="Sensory notes…" dir="auto"></div>
-                <div class="row" style="justify-content:space-between;">
-                  <label class="row muted" style="gap:6px;"><input name="isChillFiltered" type="checkbox"> Chill-filtered</label>
-                  <button type="submit">Log Eval</button>
+                <div class="field" style="margin:0; grid-column: 1 / -1;"><label>Evaluation Notes</label>
+                  <div class="row">
+                    <input name="perfumerNotes" placeholder="Sensory notes…" dir="auto" style="flex:1; min-width:180px;">
+                    <label class="row muted" style="gap:6px;"><input name="isChillFiltered" type="checkbox"> Chill-filtered</label>
+                    <button type="submit">Log Eval</button>
+                  </div>
                 </div>
               </form>
               <div class="muted" style="margin-top:10px;">
-                ${bEvals.map((e) => `Day ${esc(e.dayNumber)} (${esc(e.harmonyScore)}/5 · ${esc(e.clarity)}${e.colorDescription ? ' · ' + esc(e.colorDescription) : ''}): <span dir="auto">${esc(e.perfumerNotes || '')}</span>`).join(' · ') || 'No evaluations yet.'}
+                ${bEvals.map((e) => `Day ${esc(e.dayNumber)} (${esc(e.harmonyScore)}/5 · ${esc(formatClarity(e.clarity))}${e.colorDescription ? ' · ' + esc(e.colorDescription) : ''}): <span dir="auto">${esc(e.perfumerNotes || '')}</span>`).join(' · ') || 'No evaluations yet.'}
               </div>
             </div>
           `;
@@ -1130,9 +1168,9 @@
         $('drawer-backdrop').classList.remove('hidden');
       }
 
-      $('drawer-close').addEventListener('click', () => $('drawer-backdrop').classList.add('hidden'));
+        $('drawer-close').addEventListener('click', closeDrawer);
       $('drawer-backdrop').addEventListener('click', (ev) => {
-        if (ev.target === $('drawer-backdrop')) $('drawer-backdrop').classList.add('hidden');
+        if (ev.target === $('drawer-backdrop')) closeDrawer();
       });
 
       $('drawer-form').addEventListener('submit', async (ev) => {
