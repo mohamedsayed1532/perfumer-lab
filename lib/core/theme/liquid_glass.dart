@@ -113,8 +113,8 @@ class LiquidGlass extends StatelessWidget {
   }
 }
 
-/// Atmospheric ambient canvas giving `GlassContainer` and `GlassTabBar`
-/// rich color & depth gradients to refract behind cards and navigation pills.
+/// Static sculptural ambient canvas giving `LiquidGlass`, `GlassContainer`, and
+/// `GlassTabBar` rich amber, sapphire, and emerald light curves to refract.
 class LiquidGlassBackground extends StatelessWidget {
   final Widget child;
   const LiquidGlassBackground({super.key, required this.child});
@@ -123,94 +123,169 @@ class LiquidGlassBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [
-                  Color(0xFF070D18),
-                  Color(0xFF0B1424),
-                  Color(0xFF08111D),
-                ]
-              : const [
-                  Color(0xFFE7F0FA),
-                  Color(0xFFF2F7FC),
-                  Color(0xFFE8F4F2),
-                ],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: IgnorePointer(
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: -90,
-                    left: -70,
-                    child: _AmbientGlowOrb(
-                      size: 320,
-                      color: isDark
-                          ? const Color(0x3D0EA5E9)
-                          : const Color(0x3838BDF8),
-                    ),
-                  ),
-                  Positioned(
-                    top: 210,
-                    right: -100,
-                    child: _AmbientGlowOrb(
-                      size: 300,
-                      color: isDark
-                          ? const Color(0x2E10B981)
-                          : const Color(0x2B34D399),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -80,
-                    left: -40,
-                    child: _AmbientGlowOrb(
-                      size: 310,
-                      color: isDark
-                          ? const Color(0x2E6366F1)
-                          : const Color(0x2460A5FA),
-                    ),
-                  ),
-                ],
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _LiquidGlassBackdropPainter(isDark: isDark),
+              isComplex: true,
+              willChange: false,
             ),
           ),
-          child,
-        ],
-      ),
+        ),
+        child,
+      ],
     );
   }
 }
 
-class _AmbientGlowOrb extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _AmbientGlowOrb({required this.size, required this.color});
+class _LiquidGlassBackdropPainter extends CustomPainter {
+  final bool isDark;
+  const _LiquidGlassBackdropPainter({required this.isDark});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color,
-            color.withValues(alpha: 0.0),
-          ],
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+
+    // 1. Deep obsidian-indigo (dark) or warm alabaster-sky (light) base.
+    final basePaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isDark
+            ? const [
+                Color(0xFF060A14),
+                Color(0xFF0D1528),
+                Color(0xFF130E1F),
+              ]
+            : const [
+                Color(0xFFEAF2FC),
+                Color(0xFFF9F3EA),
+                Color(0xFFE6F3F0),
+              ],
+      ).createShader(rect);
+    canvas.drawRect(rect, basePaint);
+
+    // 2. Luminous radial orbs to create depth behind frosted glass cards.
+    _drawOrb(
+      canvas,
+      center: Offset(size.width * 0.16, size.height * 0.14),
+      radius: size.width * 0.62,
+      color: isDark ? const Color(0x52D97706) : const Color(0x4AF59E0B),
+    );
+    _drawOrb(
+      canvas,
+      center: Offset(size.width * 0.88, size.height * 0.42),
+      radius: size.width * 0.58,
+      color: isDark ? const Color(0x470EA5E9) : const Color(0x3D38BDF8),
+    );
+    _drawOrb(
+      canvas,
+      center: Offset(size.width * 0.22, size.height * 0.86),
+      radius: size.width * 0.60,
+      color: isDark ? const Color(0x426366F1) : const Color(0x33818CF8),
+    );
+
+    // 3. Sculptural curved glass-refraction ribbons across the canvas.
+    final upperRibbon = Path()
+      ..moveTo(-size.width * 0.1, size.height * 0.26)
+      ..cubicTo(
+        size.width * 0.28,
+        size.height * 0.14,
+        size.width * 0.64,
+        size.height * 0.40,
+        size.width * 1.12,
+        size.height * 0.22,
+      )
+      ..lineTo(size.width * 1.12, size.height * 0.44)
+      ..cubicTo(
+        size.width * 0.62,
+        size.height * 0.60,
+        size.width * 0.26,
+        size.height * 0.34,
+        -size.width * 0.1,
+        size.height * 0.46,
+      )
+      ..close();
+    canvas.drawPath(
+      upperRibbon,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [
+                  Color(0x33F59E0B),
+                  Color(0x2E38BDF8),
+                  Color(0x1A10B981),
+                ]
+              : const [
+                  Color(0x45FBBF24),
+                  Color(0x3860A5FA),
+                  Color(0x2B34D399),
+                ],
+        ).createShader(rect),
+    );
+
+    final lowerRibbon = Path()
+      ..moveTo(-size.width * 0.1, size.height * 0.66)
+      ..cubicTo(
+        size.width * 0.32,
+        size.height * 0.54,
+        size.width * 0.70,
+        size.height * 0.82,
+        size.width * 1.12,
+        size.height * 0.64,
+      )
+      ..lineTo(size.width * 1.12, size.height * 0.88)
+      ..cubicTo(
+        size.width * 0.68,
+        size.height * 1.02,
+        size.width * 0.30,
+        size.height * 0.74,
+        -size.width * 0.1,
+        size.height * 0.86,
+      )
+      ..close();
+    canvas.drawPath(
+      lowerRibbon,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: isDark
+              ? const [
+                  Color(0x2E8B5CF6),
+                  Color(0x330EA5E9),
+                  Color(0x26D97706),
+                ]
+              : const [
+                  Color(0x33A78BFA),
+                  Color(0x3838BDF8),
+                  Color(0x33F59E0B),
+                ],
+        ).createShader(rect),
     );
   }
+
+  void _drawOrb(
+    Canvas canvas, {
+    required Offset center,
+    required double radius,
+    required Color color,
+  }) {
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [color, color.withValues(alpha: 0.0)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiquidGlassBackdropPainter oldDelegate) =>
+      oldDelegate.isDark != isDark;
 }
 
 enum LiquidGlassButtonStyle { primary, secondary, destructive }
