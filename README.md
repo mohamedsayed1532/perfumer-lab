@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><strong>Download Android V1.0.3 (APK)</strong></a> •
+  <a href="../../releases/latest"><strong>Download Android V1.0.4 (APK)</strong></a> •
   <a href="../../issues/new?template=bug_report.md">Report a Bug</a> •
   <a href="../../issues/new?template=feedback.md">Share Feedback</a>
 </p>
@@ -79,8 +79,10 @@ Log compounding batches and record olfactive evaluations over time as your blend
 
 ---
 
-### 7. Lab Utilities, Odor Taxonomy & Backups
-Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st browser, customizable Odor Categories manager (with bundled Givaudan / PerfumersWorld / ScenTree presets), and JSON/CSV database backup export.
+### 7. Lab Utilities, Odor Taxonomy, Wi-Fi Bridge & Offline OCR
+- **Local Wi-Fi Lab Web Bridge:** Self-hosted, PIN-authenticated two-way desktop companion (`assets/web/lab_bridge.html`) over local Wi-Fi with live WebSocket sync, full CRUD for Materials, Formulas, Ready Oils, Aging, Pricing Defaults, and JSON/ZIP backups.
+- **100% Offline On-Device OCR:** Scan formula sheets in **Smart Paste** (`Scan Formula Photo`) and bottle/vial labels in **Create/Edit Material** (`Scan Label`) using on-device ML Kit text recognition to extract material names, CAS numbers, and dilution percentages with zero cloud calls.
+- **Bench Utilities:** Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st browser, customizable Odor Categories manager (with bundled Givaudan / PerfumersWorld / ScenTree presets), and JSON/CSV/XLSX export.
 
 <p align="center">
   <img src="docs/images/lab_utilities.png" width="260" alt="Lab Utilities" />
@@ -90,7 +92,7 @@ Alcohol gauging & proof calculator, solvent mass/density converter, IFRA 51st br
 
 ## Try the Beta (Android)
 
-1. Download the latest `app-release.apk` (`V1.0.3`) from the **[Releases](../../releases/latest)** page.
+1. Download the latest `app-release.apk` (`V1.0.4`) from the **[Releases](../../releases/latest)** page.
 2. Open the APK on your Android device (if **Google Play Protect** asks to scan the app because it is installed outside the Play Store, tap **Scan app** to complete installation).
 3. Please share your experience or report bugs via **[GitHub Issues](../../issues/new/choose)**!
 

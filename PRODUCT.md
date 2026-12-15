@@ -20,12 +20,12 @@ Perfumer's Lab provides a private, local-first perfumery workbench for formulati
 
 ## Operating Context
 
-- **At the lab bench (mobile):** Weighing ingredients, logging dilutions, tracking maceration/maturation check-ins, and starting the Local Wi-Fi Lab Web Bridge via QR code and 4-digit PIN.
+- **At the lab bench (mobile):** Weighing ingredients, logging dilutions, scanning bottle/vial labels and handwritten/printed formula sheets via 100% offline on-device OCR, tracking maceration/maturation check-ins, and starting the Local Wi-Fi Lab Web Bridge via QR code and 4-digit PIN.
 - **At the desk (browser):** Managing large material catalogs, bulk formula entry (including Smart Paste), reviewing olfactory pyramid balance, editing ready oils, and exporting/restoring JSON or ZIP backups over the local LAN.
 
 ## Capabilities and Constraints
 
-- **Offline & Local-Only:** Zero external network or CDN dependencies in both the mobile app and the embedded `assets/web/lab_bridge.html` companion.
+- **Offline & Local-Only:** Zero external network or CDN dependencies in the mobile app (including on-device ML Kit OCR) and the embedded `assets/web/lab_bridge.html` companion.
 - **Multilingual & Bidirectional:** Full English, Arabic, French, and Italian support with mixed RTL/LTR material and formula names (`dir="auto"`).
 - **Two-Way Live Sync:** Real-time WebSocket synchronization (`ws`) and REST CRUD backed by local SQLite/Drift storage.
 - **Security:** 4-digit pairing PIN with rate-limited lockout (`429` after 5 failed attempts / 30s) and bearer/token authorization on all API and WebSocket endpoints.
@@ -38,6 +38,7 @@ Perfumer's Lab provides a private, local-first perfumery workbench for formulati
 ## Evidence on Hand
 
 - Mobile app source: `lib/` (`lib/features/materials/`, `lib/features/formulas/`, `lib/features/ready_oils/`, `lib/features/aging/`, `lib/features/costing/`, `lib/features/utilities/`)
+- Offline OCR service & label parser: `lib/core/services/lab_ocr_service.dart`, `lib/core/utils/ocr_picker_helper.dart`
 - Local Wi-Fi Web Bridge server & SPA: `lib/core/services/lab_web_bridge_service.dart`, `assets/web/lab_bridge.html`, `lib/features/utilities/presentation/lab_web_bridge_screen.dart`
 - Localized copy: `lib/l10n/app_en.arb`, `app_ar.arb`, `app_fr.arb`, `app_it.arb`
 
