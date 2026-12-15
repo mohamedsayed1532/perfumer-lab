@@ -7,6 +7,7 @@ import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/core/utils/ocr_picker_helper.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 import '../data/formulas_repository.dart';
 
@@ -21,6 +22,21 @@ class SmartPasteScreen extends ConsumerStatefulWidget {
 class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
   final _textController = TextEditingController();
   bool _importing = false;
+  bool _scanning = false;
+
+  Future<void> _scanFormulaPhoto() async {
+    if (_scanning) return;
+    setState(() => _scanning = true);
+    try {
+      final text = await showOcrSourcePickerAndScan(context, ref);
+      if (text == null || !mounted) return;
+      final existing = _textController.text.trim();
+      _textController.text = existing.isEmpty ? text : '$existing\n$text';
+      setState(() {});
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -60,9 +76,52 @@ class _SmartPasteScreenState extends ConsumerState<SmartPasteScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            l10n.smartPasteInstructions,
-                            style: AppTypography.caption1(context),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.smartPasteInstructions,
+                                  style: AppTypography.caption1(context),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              CupertinoButton(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                minimumSize: Size.zero,
+                                color: AppColors.accent
+                                    .resolveFrom(context)
+                                    .withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                                onPressed: _scanning ? null : _scanFormulaPhoto,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_scanning)
+                                      const CupertinoActivityIndicator(radius: 7)
+                                    else
+                                      Icon(
+                                        CupertinoIcons.viewfinder,
+                                        size: 15,
+                                        color: AppColors.accent
+                                            .resolveFrom(context),
+                                      ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      l10n.scanFormulaPhotoBtn,
+                                      style: AppTypography.caption1(context)
+                                          .copyWith(
+                                        color: AppColors.accent
+                                            .resolveFrom(context),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           CupertinoTextField(

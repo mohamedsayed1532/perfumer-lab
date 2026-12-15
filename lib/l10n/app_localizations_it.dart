@@ -2070,4 +2070,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get wifiBridgeUrlCopied => 'URL copiato negli appunti';
+
+  @override
+  String get scanFormulaPhotoBtn => 'Scansiona foto formula';
+
+  @override
+  String get scanMaterialLabelBtn => 'Scansiona etichetta';
+
+  @override
+  String get ocrChooseSourceTitle => 'Scansione offline (sul dispositivo)';
+
+  @override
+  String get ocrCameraOption => 'Scatta foto';
+
+  @override
+  String get ocrGalleryOption => 'Scegli dalla libreria';
+
+  @override
+  String get ocrNoTextFound => 'Nessun testo leggibile trovato nell\'immagine.';
 }

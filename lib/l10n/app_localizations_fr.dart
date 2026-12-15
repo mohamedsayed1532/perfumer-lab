@@ -2074,4 +2074,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wifiBridgeUrlCopied => 'URL copiée dans le presse-papiers';
+
+  @override
+  String get scanFormulaPhotoBtn => 'Scanner une formule';
+
+  @override
+  String get scanMaterialLabelBtn => 'Scanner l\'étiquette';
+
+  @override
+  String get ocrChooseSourceTitle => 'Scan hors ligne (sur l\'appareil)';
+
+  @override
+  String get ocrCameraOption => 'Prendre une photo';
+
+  @override
+  String get ocrGalleryOption => 'Choisir dans la photothèque';
+
+  @override
+  String get ocrNoTextFound => 'Aucun texte lisible détecté dans l\'image.';
 }

@@ -1290,5 +1290,11 @@
   },
   "wifiBridgeOfflineNote": "100% local Wi-Fi — no internet or cloud server used.",
   "wifiBridgeCopyUrlBtn": "Copy URL",
-  "wifiBridgeUrlCopied": "URL copied to clipboard"
+  "wifiBridgeUrlCopied": "URL copied to clipboard",
+  "scanFormulaPhotoBtn": "Scan Formula Photo",
+  "scanMaterialLabelBtn": "Scan Label",
+  "ocrChooseSourceTitle": "Scan Offline (On-Device)",
+  "ocrCameraOption": "Take Photo",
+  "ocrGalleryOption": "Choose from Library",
+  "ocrNoTextFound": "No readable text found in image."
 }

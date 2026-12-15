@@ -2062,4 +2062,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wifiBridgeUrlCopied => 'تم نسخ الرابط';
+
+  @override
+  String get scanFormulaPhotoBtn => 'مسح صورة تركيبة';
+
+  @override
+  String get scanMaterialLabelBtn => 'مسح ملصق المادة';
+
+  @override
+  String get ocrChooseSourceTitle => 'مسح ضوئي محلي (بدون إنترنت)';
+
+  @override
+  String get ocrCameraOption => 'التقاط صورة';
+
+  @override
+  String get ocrGalleryOption => 'اختيار من المعرض';
+
+  @override
+  String get ocrNoTextFound => 'لم يتم العثور على نص مقروء في الصورة.';
 }
