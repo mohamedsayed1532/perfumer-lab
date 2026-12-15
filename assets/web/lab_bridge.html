@@ -77,16 +77,25 @@
     input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
 
-    /* Apple Liquid Glass Material */
+    /* Real Apple Liquid Glass: SVG feDisplacementMap refraction on backdrop + specular rim */
     .glass-panel {
+      position: relative;
       background: var(--glass-panel);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid var(--glass-border-lo);
       border-top-color: var(--glass-border-hi);
       border-inline-start-color: var(--glass-border-hi);
-      box-shadow: var(--glass-shadow);
+      box-shadow:
+        var(--glass-shadow),
+        inset -1px -1px 0 rgba(255, 255, 255, 0.05);
       border-radius: 20px;
+    }
+
+    @supports (backdrop-filter: url(#liquid-glass-refraction)) {
+      .glass-panel {
+        backdrop-filter: url(#liquid-glass-refraction) blur(20px) saturate(180%);
+      }
     }
 
     @media (prefers-reduced-transparency: reduce) {
@@ -385,6 +394,15 @@
   </style>
 </head>
 <body>
+  <!-- Inline SVG Refractive Filter for Real Liquid Glass -->
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <filter id="liquid-glass-refraction" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="5" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise" />
+      <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="22" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
   <div id="auth-view" class="auth-wrap">
     <div class="glass-panel auth-sheet">
       <div class="muted" style="margin-bottom:4px;">Local Wi-Fi Lab</div>
