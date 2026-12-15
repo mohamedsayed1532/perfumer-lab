@@ -7,6 +7,7 @@ import 'package:perfumery_lab/core/database/app_database.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
+import 'package:perfumery_lab/core/services/lab_ocr_service.dart';
 import 'package:perfumery_lab/core/services/materials_catalog_service.dart';
 import 'package:perfumery_lab/core/services/odor_catalog_service.dart';
 import 'package:perfumery_lab/core/services/pricing_service.dart';
@@ -15,6 +16,7 @@ import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/core/utils/ocr_picker_helper.dart';
 import '../data/materials_repository.dart';
 import 'widgets/ghs_picker.dart';
 import 'widgets/odor_profile_picker_sheet.dart';
@@ -33,6 +35,31 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
   bool _userEditedIdealMax = false;
   bool _userEditedSafety = false;
   bool _userEditedIdentity = false;
+  bool _scanningLabel = false;
+
+  Future<void> _scanMaterialLabel() async {
+    if (_scanningLabel) return;
+    setState(() => _scanningLabel = true);
+    try {
+      final text = await showOcrSourcePickerAndScan(context, ref);
+      if (text == null || !mounted) return;
+      final parsed = MaterialLabelParser.parse(text);
+      _markDirty();
+      if (parsed.name != null) _nameController.text = parsed.name!;
+      if (parsed.dilutionPercent != null) {
+        final d = parsed.dilutionPercent!;
+        _dilutionController.text =
+            d == d.roundToDouble() ? d.toInt().toString() : d.toString();
+      }
+      if (parsed.casNumber != null) {
+        _casController.text = parsed.casNumber!;
+        _onCasChanged();
+      }
+      setState(() {});
+    } finally {
+      if (mounted) setState(() => _scanningLabel = false);
+    }
+  }
   bool _suppressFieldCallbacks = false;
   String? _lastAutoAppliedCas;
   String? _autoFilledName;
@@ -422,7 +449,38 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             children: [
-              _buildSectionHeader(context.l10n.accordIdentity),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSectionHeader(context.l10n.accordIdentity),
+                  CupertinoButton(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    minimumSize: Size.zero,
+                    onPressed: _scanningLabel ? null : _scanMaterialLabel,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_scanningLabel)
+                          const CupertinoActivityIndicator(radius: 7)
+                        else
+                          Icon(
+                            CupertinoIcons.viewfinder,
+                            size: 15,
+                            color: AppColors.accent.resolveFrom(context),
+                          ),
+                        const SizedBox(width: 4),
+                        Text(
+                          context.l10n.scanMaterialLabelBtn,
+                          style: AppTypography.caption1(context).copyWith(
+                            color: AppColors.accent.resolveFrom(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               _buildCard([
                 _buildTextField(context.l10n.materialNameLabel, _nameController,
                     placeholder: 'e.g. Iso E Super, Bergamot Oil'),

@@ -3777,6 +3777,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'URL copied to clipboard'**
   String get wifiBridgeUrlCopied;
+
+  /// No description provided for @scanFormulaPhotoBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Formula Photo'**
+  String get scanFormulaPhotoBtn;
+
+  /// No description provided for @scanMaterialLabelBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Label'**
+  String get scanMaterialLabelBtn;
+
+  /// No description provided for @ocrChooseSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Offline (On-Device)'**
+  String get ocrChooseSourceTitle;
+
+  /// No description provided for @ocrCameraOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get ocrCameraOption;
+
+  /// No description provided for @ocrGalleryOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Library'**
+  String get ocrGalleryOption;
+
+  /// No description provided for @ocrNoTextFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No readable text found in image.'**
+  String get ocrNoTextFound;
 }
 
 class _AppLocalizationsDelegate

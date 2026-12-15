@@ -610,5 +610,11 @@
   "wifiBridgeClientsConnected": "{count} connecté(s)",
   "wifiBridgeOfflineNote": "Wi-Fi 100 % local — sans Internet ni serveur cloud.",
   "wifiBridgeCopyUrlBtn": "Copier l'URL",
-  "wifiBridgeUrlCopied": "URL copiée dans le presse-papiers"
+  "wifiBridgeUrlCopied": "URL copiée dans le presse-papiers",
+  "scanFormulaPhotoBtn": "Scanner une formule",
+  "scanMaterialLabelBtn": "Scanner l'étiquette",
+  "ocrChooseSourceTitle": "Scan hors ligne (sur l'appareil)",
+  "ocrCameraOption": "Prendre une photo",
+  "ocrGalleryOption": "Choisir dans la photothèque",
+  "ocrNoTextFound": "Aucun texte lisible détecté dans l'image."
 }

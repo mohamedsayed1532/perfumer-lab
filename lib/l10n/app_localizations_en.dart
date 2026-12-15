@@ -2069,4 +2069,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wifiBridgeUrlCopied => 'URL copied to clipboard';
+
+  @override
+  String get scanFormulaPhotoBtn => 'Scan Formula Photo';
+
+  @override
+  String get scanMaterialLabelBtn => 'Scan Label';
+
+  @override
+  String get ocrChooseSourceTitle => 'Scan Offline (On-Device)';
+
+  @override
+  String get ocrCameraOption => 'Take Photo';
+
+  @override
+  String get ocrGalleryOption => 'Choose from Library';
+
+  @override
+  String get ocrNoTextFound => 'No readable text found in image.';
 }
