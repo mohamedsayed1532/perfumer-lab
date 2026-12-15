@@ -3717,6 +3717,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'≈ {ml} ml'**
   String approxMlLine(String ml);
+
+  /// No description provided for @wifiBridgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi Lab Bridge'**
+  String get wifiBridgeTitle;
+
+  /// No description provided for @wifiBridgeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Full two-way desktop browser sync over local Wi-Fi'**
+  String get wifiBridgeSub;
+
+  /// No description provided for @wifiBridgeStartBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Wi-Fi Bridge'**
+  String get wifiBridgeStartBtn;
+
+  /// No description provided for @wifiBridgeStopBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Bridge'**
+  String get wifiBridgeStopBtn;
+
+  /// No description provided for @wifiBridgePinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing PIN'**
+  String get wifiBridgePinLabel;
+
+  /// No description provided for @wifiBridgeUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Address'**
+  String get wifiBridgeUrlLabel;
+
+  /// No description provided for @wifiBridgeClientsConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} connected'**
+  String wifiBridgeClientsConnected(int count);
+
+  /// No description provided for @wifiBridgeOfflineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'100% local Wi-Fi — no internet or cloud server used.'**
+  String get wifiBridgeOfflineNote;
+
+  /// No description provided for @wifiBridgeCopyUrlBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get wifiBridgeCopyUrlBtn;
+
+  /// No description provided for @wifiBridgeUrlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'URL copied to clipboard'**
+  String get wifiBridgeUrlCopied;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,7 @@ import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'alcohol_gauging_sheet.dart';
 import 'ifra_reference_sheet.dart';
+import 'lab_web_bridge_screen.dart';
 import 'language_settings_screen.dart';
 import 'solvent_density_sheet.dart';
 
@@ -293,6 +294,20 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         context,
                         CupertinoPageRoute(
                           builder: (_) => const AccordsLibraryScreen(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildUtilityTile(
+                      context,
+                      icon: CupertinoIcons.wifi,
+                      iconColor: AppColors.accent.resolveFrom(context),
+                      title: l10n.wifiBridgeTitle,
+                      subtitle: l10n.wifiBridgeSub,
+                      onTap: () => Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const LabWebBridgeScreen(),
                         ),
                       ),
                     ),

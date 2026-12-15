@@ -72,6 +72,9 @@ dependencies:
   flutter_image_compress_lite: ^3.0.1
   universal_ble: ^3.4.2
   timezone: ^0.11.2
+  shelf: ^1.4.3
+  shelf_router: ^1.1.5
+  shelf_web_socket: ^3.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -111,6 +114,7 @@ flutter:
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoSansArabic-Regular.ttf
     - assets/fonts/NotoSansArabic-Bold.ttf
+    - assets/web/lab_bridge.html
 
   # To add assets to your application, add an assets section, like this:
   # assets:

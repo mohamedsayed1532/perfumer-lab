@@ -600,5 +600,15 @@
   "attachBlotterPhotoBtn": "Allega foto mouillette",
   "colorPlaceholderHint": "Paglierino chiaro, ambrato, incolore",
   "intensityWithScore": "Intensità: {score} / 5",
-  "approxMlLine": "≈ {ml} ml"
+  "approxMlLine": "≈ {ml} ml",
+  "wifiBridgeTitle": "Ponte Lab Wi-Fi",
+  "wifiBridgeSub": "Sincronizzazione bidirezionale completa via browser su Wi-Fi locale",
+  "wifiBridgeStartBtn": "Avvia Ponte Wi-Fi",
+  "wifiBridgeStopBtn": "Ferma Ponte",
+  "wifiBridgePinLabel": "PIN di abbinamento",
+  "wifiBridgeUrlLabel": "Indirizzo locale",
+  "wifiBridgeClientsConnected": "{count} connessi",
+  "wifiBridgeOfflineNote": "Wi-Fi 100% locale — senza internet o server cloud.",
+  "wifiBridgeCopyUrlBtn": "Copia URL",
+  "wifiBridgeUrlCopied": "URL copiato negli appunti"
 }

@@ -2028,4 +2028,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String approxMlLine(String ml) {
     return '≈ ‎$ml ml';
   }
+
+  @override
+  String get wifiBridgeTitle => 'جسر المختبر عبر Wi-Fi';
+
+  @override
+  String get wifiBridgeSub =>
+      'مزامنة ثنائية الاتجاه كاملة عبر متصفح الحاسوب على شبكة Wi-Fi المحلية';
+
+  @override
+  String get wifiBridgeStartBtn => 'تشغيل جسر Wi-Fi';
+
+  @override
+  String get wifiBridgeStopBtn => 'إيقاف الجسر';
+
+  @override
+  String get wifiBridgePinLabel => 'رمز الاقتران';
+
+  @override
+  String get wifiBridgeUrlLabel => 'العنوان المحلي';
+
+  @override
+  String wifiBridgeClientsConnected(int count) {
+    return '$count متصل';
+  }
+
+  @override
+  String get wifiBridgeOfflineNote =>
+      'شبكة Wi-Fi محلية 100% — بدون إنترنت أو خادم سحابي.';
+
+  @override
+  String get wifiBridgeCopyUrlBtn => 'نسخ الرابط';
+
+  @override
+  String get wifiBridgeUrlCopied => 'تم نسخ الرابط';
 }

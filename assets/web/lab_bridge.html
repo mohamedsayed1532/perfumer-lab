@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfumer Lab Bridge</title>
+  <style>
+    :root {
+      --bg-canvas:
+        radial-gradient(1100px 680px at 12% 8%, rgba(56, 189, 248, 0.20), transparent 58%),
+        radial-gradient(900px 620px at 88% 18%, rgba(86, 229, 169, 0.14), transparent 56%),
+        radial-gradient(800px 560px at 50% 96%, rgba(99, 102, 241, 0.16), transparent 60%),
+        #0b1017;
+      --glass-panel: rgba(22, 29, 40, 0.58);
+      --glass-elevated: rgba(34, 43, 58, 0.72);
+      --data-surface: rgba(18, 24, 33, 0.94);
+      --glass-well: rgba(10, 14, 21, 0.78);
+      --glass-border-hi: rgba(255, 255, 255, 0.28);
+      --glass-border-lo: rgba(255, 255, 255, 0.10);
+      --glass-shadow: 0 24px 48px rgba(0, 0, 0, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.24);
+      --data-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      --hover-bg: rgba(255, 255, 255, 0.08);
+      --separator: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fa;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #a5b4c7;
+      /* Dark Mode: Warm amber stands out forward on deep slate */
+      --accent: #f59e0b;
+      --on-accent: #1a1102;
+      --ok: #56e5a9;
+      --warn: #fbbf24;
+      --danger: #ff7b72;
+      --danger-bg: rgba(255, 123, 114, 0.14);
+      --danger-border: rgba(255, 123, 114, 0.35);
+      --top-note: #38bdf8;
+      --heart-note: #a78bfa;
+      --base-note: #56e5a9;
+      --scroll-thumb: rgba(255, 255, 255, 0.24);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light {
+      --bg-canvas:
+        radial-gradient(1050px 640px at 14% 8%, rgba(56, 189, 248, 0.24), transparent 58%),
+        radial-gradient(880px 580px at 86% 18%, rgba(52, 211, 153, 0.18), transparent 56%),
+        radial-gradient(760px 540px at 50% 96%, rgba(129, 140, 248, 0.16), transparent 60%),
+        #e6edf5;
+      --glass-panel: rgba(255, 255, 255, 0.56);
+      --glass-elevated: rgba(255, 255, 255, 0.82);
+      --data-surface: rgba(255, 255, 255, 0.96);
+      --glass-well: rgba(241, 245, 249, 0.88);
+      --glass-border-hi: rgba(255, 255, 255, 0.96);
+      --glass-border-lo: rgba(15, 23, 42, 0.08);
+      --glass-shadow: 0 20px 44px rgba(15, 23, 42, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.98);
+      --data-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --hover-bg: rgba(15, 23, 42, 0.07);
+      --separator: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-tertiary: #475569;
+      /* Light Mode: Cool crisp blue stands out forward on airy light canvas */
+      --accent: #0284c7;
+      --on-accent: #ffffff;
+      --ok: #047857;
+      --warn: #92400e;
+      --danger: #b91c1c;
+      --danger-bg: rgba(185, 28, 28, 0.10);
+      --danger-border: rgba(185, 28, 28, 0.35);
+      --top-note: #0369a1;
+      --heart-note: #6d28d9;
+      --base-note: #047857;
+      --scroll-thumb: rgba(15, 23, 42, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Soft ambient light orbs behind glass without grid slop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(420px 420px at 14% 22%, rgba(56, 189, 248, 0.24), transparent 70%),
+        radial-gradient(380px 380px at 84% 16%, rgba(86, 229, 169, 0.18), transparent 70%),
+        radial-gradient(460px 460px at 64% 82%, rgba(129, 140, 248, 0.18), transparent 72%);
+    }
+
+    body > * { position: relative; z-index: 1; }
+    body.drawer-open { overflow: hidden; }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+
+    /* Apple Liquid Glass Material on Functional Chrome */
+    .glass-panel {
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.00) 65%, rgba(255, 255, 255, 0.07) 100%),
+        var(--glass-panel);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border-lo);
+      border-top-color: rgba(255, 255, 255, 0.30);
+      border-inline-start-color: rgba(255, 255, 255, 0.24);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+    }
+
+    body.light .glass-panel {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.24) 45%, rgba(255, 255, 255, 0.48) 100%),
+        var(--glass-panel);
+      border-color: rgba(15, 23, 42, 0.10);
+      border-top-color: rgba(255, 255, 255, 0.95);
+    }
+
+    @supports (backdrop-filter: url(#liquid-glass-refraction)) {
+      .glass-panel {
+        backdrop-filter: url(#liquid-glass-refraction) blur(22px) saturate(180%);
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--data-surface); }
+    }
+
+    @media (prefers-contrast: more) {
+      :root { --separator: rgba(255, 255, 255, 0.32); --glass-border-lo: rgba(255, 255, 255, 0.36); }
+      body.light { --separator: rgba(15, 23, 42, 0.32); --glass-border-lo: rgba(15, 23, 42, 0.32); }
+      .glass-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--data-surface); }
+    }
+
+    .data-surface {
+      background: var(--data-surface);
+      border: 1px solid var(--separator);
+      border-radius: 20px;
+      box-shadow: var(--data-shadow);
+    }
+
+    .hero-kpi {
+      grid-column: span 2;
+      background:
+        linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(56, 189, 248, 0.06)),
+        var(--glass-panel);
+    }
+    body.light .hero-kpi {
+      background:
+        linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(56, 189, 248, 0.06)),
+        var(--glass-panel);
+    }
+    .hero-kpi .kpi-val { font-size: 30px; }
+
+    .seg-pills {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-well);
+      border: 1px solid var(--separator);
+    }
+    .seg-btn {
+      min-height: 30px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .seg-btn:hover { background: var(--hover-bg); color: var(--text); }
+    .seg-btn.active { background: var(--glass-elevated); color: var(--text); font-weight: 600; }
+
+    .card { padding: 24px; margin-bottom: 20px; }
+
+    h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    h3 { margin: 18px 0 10px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+    .muted { color: var(--text-secondary); font-size: 13px; }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-sheet { width: 100%; max-width: 400px; padding: 30px; border-radius: 24px; }
+    #pin-input { flex: 1; min-width: 0; font-family: var(--mono); letter-spacing: 4px; }
+    #pin-input::placeholder { letter-spacing: normal; font-family: inherit; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      gap: 18px;
+      padding: 16px;
+      min-height: 100vh;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      height: calc(100vh - 32px);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 24px;
+    }
+
+    .brand { padding: 4px 10px 16px; border-bottom: 1px solid var(--separator); margin-bottom: 12px; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+    }
+    .tab:hover { background: var(--hover-bg); color: var(--text); }
+    .tab.active {
+      background: var(--glass-elevated);
+      border-color: var(--glass-border-hi);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .tab.active svg { color: var(--accent); }
+    .tab svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    .sidebar-foot { padding-top: 12px; border-top: 1px solid var(--separator); display: flex; flex-direction: column; gap: 8px; }
+    .status-row { display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 12px; color: var(--text-secondary); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); display: inline-block; margin-inline-end: 6px; }
+    .dot.live { background: var(--ok); }
+
+    .content-col { display: flex; flex-direction: column; min-width: 0; gap: 16px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 58px;
+      padding: 0 20px;
+      border-radius: 0 0 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+        rgba(15, 20, 28, 0.96);
+    }
+    body.light .topbar {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 100%),
+        rgba(248, 250, 252, 0.96);
+    }
+
+    .main { width: 100%; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .kpi { padding: 18px 20px; margin-bottom: 0; }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .formulas-split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+    .formulas-sidebar { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+    .table-wrap { overflow-x: auto; width: 100%; }
+
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--glass-well);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    input[type="checkbox"] { min-height: auto; width: 16px; height: 16px; padding: 0; border-radius: 4px; }
+    input::placeholder, textarea::placeholder { color: var(--text-tertiary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    textarea { width: 100%; min-height: 78px; resize: vertical; padding: 10px 12px; }
+
+    button {
+      cursor: pointer;
+      font-weight: 500;
+      background: var(--glass-elevated);
+      border-color: var(--glass-border-lo);
+      border-top-color: var(--glass-border-hi);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab { justify-content: flex-start; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+    button.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+    button.ghost:hover:not(:disabled) { background: var(--hover-bg); color: var(--text); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: start; padding: 10px 8px; border-bottom: 1px solid var(--separator); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    th { font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+
+    .cell-input { background: var(--glass-well); border-color: var(--separator); padding: 4px 8px; width: 88px; min-height: 32px; font-family: var(--mono); border-radius: 8px; }
+    .cell-input:hover, .cell-input:focus { border-color: var(--accent); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--glass-well);
+      border: 1px solid var(--separator);
+      color: var(--text-secondary);
+    }
+    .badge-top { color: var(--top-note); }
+    .badge-heart { color: var(--heart-note); }
+    .badge-base { color: var(--base-note); }
+    .badge-warn { color: var(--warn); }
+
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--separator); background: var(--glass-well); font-size: 12px; cursor: pointer; }
+
+    .pyramid-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--glass-well); margin: 10px 0; }
+    .progress-track { height: 5px; border-radius: 999px; background: var(--glass-well); overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(6px);
+      z-index: 40;
+      display: flex;
+      justify-content: flex-end;
+      padding: 14px;
+    }
+    .drawer { width: 100%; max-width: 520px; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; }
+    .drawer-header { padding: 18px 24px; border-bottom: 1px solid var(--separator); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .drawer-body { padding: 20px 24px 24px; overflow-y: auto; flex: 1; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .confirm-box { width: 100%; max-width: 400px; padding: 24px; border-radius: 22px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+    .toast { position: fixed; bottom: 20px; inset-inline-end: 20px; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500; z-index: 60; }
+    .toast.ok { color: var(--ok); }
+    .toast.error { color: var(--danger); }
+    .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; padding: 10px; }
+      .sidebar { height: auto; position: static; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .tab { width: auto; }
+      .sidebar-foot .row button { flex: 0 0 auto !important; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-kpi { grid-column: span 2; }
+      .formulas-split { grid-template-columns: 1fr; }
+      .formulas-sidebar { position: static; max-height: none; }
+    }
+
+    @media (max-width: 640px) {
+      input, select, button { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <filter id="liquid-glass-refraction" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="5" result="noise" />
+      <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise" />
+      <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="22" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <div id="auth-view" class="auth-wrap">
+    <div class="glass-panel auth-sheet">
+      <div class="muted" style="margin-bottom:4px;">Local Wi-Fi Lab</div>
+      <h1>Perfumer Lab Bridge</h1>
+      <p class="muted" style="margin:8px 0 18px;">Enter the 4-digit pairing PIN shown on your phone.</p>
+      <form id="auth-form" class="row" style="flex-wrap:nowrap;">
+        <label for="pin-input" class="hidden">4-digit pairing PIN</label>
+        <input id="pin-input" type="password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}"
+               autocomplete="one-time-code" aria-label="4-digit pairing PIN"
+               placeholder="4-digit PIN" dir="ltr" required>
+        <button id="pin-toggle" type="button" class="ghost" aria-label="Show PIN" style="padding:0 10px;">Show</button>
+        <button id="auth-submit" type="submit" class="primary">Connect</button>
+      </form>
+      <div id="auth-error" class="error hidden" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="app-view" class="shell hidden">
+    <aside class="sidebar glass-panel">
+      <div>
+        <div class="brand">
+          <div class="brand-title">Perfumer Bridge</div>
+          <div id="app-version" class="brand-sub">v1.0.3</div>
+        </div>
+        <nav class="nav" aria-label="Lab sections">
+          <button class="tab active" data-tab="overview" aria-current="page" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="tab" data-tab="materials" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+            <span>Materials</span>
+          </button>
+          <button class="tab" data-tab="formulas" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+            <span>Formulas</span>
+          </button>
+          <button class="tab" data-tab="ready-oils" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.7l5.7 6.3a7.5 7.5 0 1 1-11.4 0L12 2.7z"/></svg>
+            <span>Ready Oils</span>
+          </button>
+          <button class="tab" data-tab="aging" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Aging</span>
+          </button>
+          <button class="tab" data-tab="pricing" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Pricing &amp; Backups</span>
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div class="status-row">
+          <span><span id="ws-dot" class="dot"></span><span id="ws-status">Connecting…</span></span>
+          <button id="theme-btn" type="button" class="ghost" style="min-height:28px; padding:2px 8px; font-size:12px;">Light Mode</button>
+        </div>
+        <div class="row">
+          <button id="refresh-btn" type="button" style="flex:1">Refresh</button>
+          <button id="logout-btn" type="button" class="ghost">Lock</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="content-col">
+      <header class="topbar glass-panel">
+        <h1 id="page-title">Overview</h1>
+        <span id="currency-pill" class="badge">USD</span>
+      </header>
+
+      <main class="main">
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="glass-panel hero-kpi kpi"><div class="kpi-label">Inventory Value</div><div id="kpi-value" class="kpi-val" style="color:var(--accent);">0</div><div class="kpi-sub">Materials and ready oils</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Materials</div><div id="kpi-materials" class="kpi-val">0</div><div id="kpi-low-sub" class="kpi-sub">0 low stock</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Formulas</div><div id="kpi-formulas" class="kpi-val">0</div><div class="kpi-sub">Active trials and accords</div></div>
+            <div class="data-surface kpi"><div class="kpi-label">Active Aging</div><div id="kpi-aging" class="kpi-val">0</div><div id="kpi-ready-sub" class="kpi-sub">0 ready</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="data-surface card">
+              <h2>Catalog Olfactory Balance</h2>
+              <div id="overview-pyramid-bar" class="pyramid-bar"></div>
+              <div id="overview-pyramid-legend" class="muted num" style="margin-bottom:14px;"></div>
+              <h3>Low-Stock Watchlist (5 g or less)</h3>
+              <div id="overview-low-stock" class="muted">All materials stocked.</div>
+            </div>
+            <div class="data-surface card">
+              <h2>Aging Readiness</h2>
+              <div id="overview-aging" class="muted">No active aging batches.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-materials" class="tab-panel hidden">
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <div class="seg-pills" id="materials-note-pills" role="group" aria-label="Filter by pyramid note">
+              <button type="button" class="seg-btn active" data-note="">All</button>
+              <button type="button" class="seg-btn" data-note="top">Top</button>
+              <button type="button" class="seg-btn" data-note="heart">Heart</button>
+              <button type="button" class="seg-btn" data-note="base">Base</button>
+            </div>
+            <div class="row">
+              <input id="materials-search" aria-label="Search materials" placeholder="Search name, CAS, botanical…" dir="auto" style="width:240px;">
+              <button id="new-material-btn" type="button" class="primary">+ New Material</button>
+            </div>
+          </div>
+          <div class="data-surface card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>CAS / Botanical</th><th>Note</th><th>Dilution</th><th>Solvent</th><th>IFRA Max</th><th>Stock (g)</th><th>Cost / g</th><th></th></tr>
+                </thead>
+                <tbody id="materials-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-formulas" class="tab-panel hidden">
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <div>
+              <h2 style="margin:0;">Formulas &amp; Trials</h2>
+              <div class="muted">Select a formula to inspect, edit lines inline, or Smart Paste</div>
+            </div>
+            <button id="new-formula-btn" type="button" class="primary">+ New Formula</button>
+          </div>
+          <div class="formulas-split">
+            <div class="data-surface card formulas-sidebar">
+              <h2>Formulas</h2>
+              <div id="formulas-list"></div>
+            </div>
+            <div class="data-surface card">
+              <div id="formula-empty" class="muted">Select a formula to inspect or edit.</div>
+              <div id="formula-editor" class="hidden">
+                <div class="row between">
+                  <span style="font-weight:600;">Formula Summary</span>
+                  <span id="formula-ppt-total" class="muted num">0 ppt</span>
+                </div>
+                <div id="formula-pyramid-bar" class="pyramid-bar"></div>
+                <div id="formula-pyramid-legend" class="muted num" style="margin-bottom:14px; font-size:12px;"></div>
+                <form id="formula-meta-form" class="form-grid" style="margin-bottom:14px;">
+                  <div class="field" style="margin:0; grid-column: span 2;"><label for="f-name">Name</label><input id="f-name" dir="auto" required></div>
+                  <div class="field" style="margin:0;"><label for="f-ver">Version</label><input id="f-ver" dir="ltr"></div>
+                  <div class="field" style="margin:0;"><label for="f-conc">Target %</label><input id="f-conc" type="number" step="0.1" min="0" max="100"></div>
+                  <div class="field" style="margin:0; grid-column: span 2;"><label for="f-desc">Notes</label><input id="f-desc" dir="auto"></div>
+                  <div class="row">
+                    <button type="submit" class="primary">Save</button>
+                    <button id="f-delete" type="button" class="danger">Delete</button>
+                  </div>
+                </form>
+                <h3>Add Ingredient</h3>
+                <form id="formula-item-form" class="form-grid" style="margin-bottom:14px;">
+                  <div class="field" style="margin:0; grid-column: span 2;"><label for="fi-material">Material</label><select id="fi-material"></select></div>
+                  <div class="field" style="margin:0;"><label for="fi-ppt">Parts (ppt)</label><input id="fi-ppt" type="number" step="0.01" min="0.001" placeholder="e.g. 120" required></div>
+                  <div class="field" style="margin:0;"><label for="fi-dil">Dilution %</label><input id="fi-dil" type="number" step="0.1" min="0.1" max="100" value="100"></div>
+                  <div class="field" style="margin:0; grid-column: span 2;"><label for="fi-notes">Item Notes</label><input id="fi-notes" placeholder="Optional note…" dir="auto"></div>
+                  <button type="submit" class="primary">Add Item</button>
+                </form>
+                <h3>Smart Paste</h3>
+                <form id="smart-paste-form" style="margin-bottom:14px;">
+                  <textarea id="smart-paste-text" aria-label="Smart Paste formula lines" dir="auto" placeholder="Bergamot 120&#10;Ambroxan 10%: 45"></textarea>
+                  <div class="row between" style="margin-top:8px;">
+                    <span class="muted" style="font-size:12px;">Format: <code>Name Amount</code> or <code>Name 10%: Amount</code> (one per line)</span>
+                    <button type="submit">Parse &amp; Add Lines</button>
+                  </div>
+                </form>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Material</th><th>Parts (ppt)</th><th>Share</th><th>Dilution %</th><th>Notes</th><th></th></tr></thead>
+                    <tbody id="formula-items-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-ready-oils" class="tab-panel hidden">
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <h2 style="margin:0;">Ready Oils</h2>
+            <div class="row">
+              <input id="oils-search" aria-label="Search ready oils" placeholder="Search name, supplier, lot…" dir="auto" style="width:230px;">
+              <button id="new-oil-btn" type="button" class="primary">+ New Ready Oil</button>
+            </div>
+          </div>
+          <div class="data-surface card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Supplier</th><th>Lot #</th><th>Dosage %</th><th>IFRA Max</th><th>Flash Pt</th><th>Stock (g)</th><th>Cost / g</th><th></th></tr></thead>
+                <tbody id="ready-oils-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-aging" class="tab-panel hidden">
+          <div class="glass-panel card row between" style="padding:12px 16px;">
+            <div>
+              <h2 style="margin:0;">Aging &amp; Maceration</h2>
+              <div class="muted">Track maturation, maceration progress, and sensory check-ins</div>
+            </div>
+            <button id="new-batch-btn" type="button" class="primary">+ New Batch</button>
+          </div>
+          <div id="aging-list"></div>
+        </section>
+
+        <section id="tab-pricing" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="data-surface card">
+              <h2>Pricing Defaults</h2>
+              <form id="pricing-form" class="grid-2">
+                <div class="field"><label for="p-currency">Currency</label>
+                  <select id="p-currency">
+                    <option value="USD">USD</option>
+                    <option value="EGP">EGP</option>
+                    <option value="SAR">SAR</option>
+                    <option value="AED">AED</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </div>
+                <div class="field"><label for="p-alcohol-cost">Alcohol Cost / Liter</label><input id="p-alcohol-cost" type="number" step="0.01" min="0"></div>
+                <div class="field"><label for="p-alcohol-density">Alcohol Density (g/cm³)</label><input id="p-alcohol-density" type="number" step="0.001" min="0.1"></div>
+                <div class="field"><label for="p-oil-density">Oil Density Fallback (g/cm³)</label><input id="p-oil-density" type="number" step="0.001" min="0.1"></div>
+                <div class="field"><label for="p-solvent-cost">Solvent Cost / g</label><input id="p-solvent-cost" type="number" step="0.001" min="0"></div>
+                <div class="field"><label for="p-mode">Pricing Mode</label>
+                  <select id="p-mode">
+                    <option value="multiplier">Multiplier</option>
+                    <option value="marginPercent">Margin %</option>
+                  </select>
+                </div>
+                <div class="field"><label for="p-multiplier">Default Multiplier</label><input id="p-multiplier" type="number" step="0.1" min="1"></div>
+                <div class="field"><label for="p-margin">Default Margin %</label><input id="p-margin" type="number" step="0.5" min="0" max="95"></div>
+                <div style="grid-column: 1 / -1;"><button type="submit" class="primary">Save Defaults</button></div>
+              </form>
+            </div>
+            <div class="data-surface card">
+              <h2>Backups &amp; Restore</h2>
+              <div class="row" style="margin-bottom:16px;">
+                <button id="dl-json-btn" type="button">Download JSON</button>
+                <button id="dl-zip-btn" type="button">Download ZIP</button>
+              </div>
+              <form id="restore-form" class="row">
+                <label for="restore-file" class="hidden">Backup file (.json or .zip)</label>
+                <input id="restore-file" type="file" accept=".json,.zip" aria-label="Choose JSON or ZIP backup file">
+                <button type="submit" class="danger">Restore Backup</button>
+              </form>
+              <p class="muted" style="margin-top:10px; font-size:12px;">Restoring imports records by ID and updates matching entries in your local database.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer glass-panel">
+      <div class="drawer-header">
+        <h2 id="drawer-title" dir="auto" style="margin:0;">Details</h2>
+        <button id="drawer-close" type="button">Close</button>
+      </div>
+      <div class="drawer-body">
+        <form id="drawer-form"></form>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-backdrop" class="confirm-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+    <div class="glass-panel confirm-box">
+      <h2 id="confirm-title">Confirm Action</h2>
+      <p id="confirm-msg" class="muted" style="margin:0 0 18px;"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="confirm-cancel" type="button">Cancel</button>
+        <button id="confirm-ok" type="button" class="danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status-banner" class="toast glass-panel ok hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const TOKEN_KEY = 'perfumer_lab_bridge_token';
+      const THEME_KEY = 'perfumer_lab_bridge_theme';
+      const MATERIAL_CATEGORIES = ['Natural', 'Synthetic', 'Essential Oil', 'Absolute', 'Isolate', 'Mix', 'Solvent'];
+      const GHS_LABELS = {
+        flammable: 'Flammable',
+        irritant: 'Irritant',
+        corrosive: 'Corrosive',
+        environmental: 'Environmental',
+        health_hazard: 'Health Hazard',
+      };
+      const TAB_TITLES = {
+        'overview': 'Overview',
+        'materials': 'Materials',
+        'formulas': 'Formulas',
+        'ready-oils': 'Ready Oils',
+        'aging': 'Aging',
+        'pricing': 'Pricing & Backups',
+      };
+
+      let token = sessionStorage.getItem(TOKEN_KEY) || '';
+      let snapshot = null;
+      let selectedFormulaId = null;
+      let materialNoteFilter = '';
+      let ws = null;
+      let reconnectTimer = null;
+      let bannerTimer = null;
+      let lockoutTimer = null;
+      let drawerContext = null;
+      let lastFocusedEl = null;
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+      const parseJsonArray = (raw) => {
+        try { const v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
+      };
+      const formatClarity = (c) => ({
+        'crystal_clear': 'Crystal Clear',
+        'slightly_hazy': 'Slightly Hazy',
+        'hazy': 'Hazy',
+        'sediment': 'Sediment',
+      }[c] || c || 'Crystal Clear');
+
+      function applyTheme(mode) {
+        const isLight = mode === 'light';
+        document.body.classList.toggle('light', isLight);
+        $('theme-btn').textContent = isLight ? 'Dark Mode' : 'Light Mode';
+      }
+      const savedTheme = localStorage.getItem(THEME_KEY) ||
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      applyTheme(savedTheme);
+
+      function setBanner(msg, isError = false) {
+        clearTimeout(bannerTimer);
+        const el = $('status-banner');
+        el.textContent = msg;
+        el.className = isError ? 'toast glass-panel error' : 'toast glass-panel ok';
+        el.classList.remove('hidden');
+        bannerTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+      }
+
+      async function runAction(triggerEl, fn) {
+        if (triggerEl) triggerEl.disabled = true;
+        try {
+          await fn();
+        } catch (err) {
+          setBanner(err?.message || 'Action failed', true);
+        } finally {
+          if (triggerEl) triggerEl.disabled = false;
+        }
+      }
+
+      function confirmAction(title, message, confirmLabel = 'Delete') {
+        return new Promise((resolve) => {
+          const prevFocus = document.activeElement;
+          $('confirm-title').textContent = title;
+          $('confirm-msg').textContent = message;
+          $('confirm-ok').textContent = confirmLabel;
+          $('confirm-backdrop').classList.remove('hidden');
+          $('confirm-cancel').focus();
+
+          const finish = (result) => {
+            $('confirm-backdrop').classList.add('hidden');
+            $('confirm-ok').onclick = null;
+            $('confirm-cancel').onclick = null;
+            if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+            resolve(result);
+          };
+          $('confirm-ok').onclick = () => finish(true);
+          $('confirm-cancel').onclick = () => finish(false);
+        });
+      }
+
+      const openDrawer = () => {
+        lastFocusedEl = document.activeElement;
+        $('drawer-backdrop').classList.remove('hidden');
+        document.body.classList.add('drawer-open');
+        const firstInput = $('drawer-form').querySelector('input, select, textarea, button');
+        if (firstInput) firstInput.focus();
+      };
+      const closeDrawer = () => {
+        $('drawer-backdrop').classList.add('hidden');
+        document.body.classList.remove('drawer-open');
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+      };
+
+      async function api(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        if (options.json !== undefined) {
+          headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify(options.json);
+        }
+        const res = await fetch(path, { ...options, headers });
+        if (res.status === 401) {
+          logout();
+          throw new Error('Session expired');
+        }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: res.statusText }));
+          throw new Error(err.error || 'Request failed');
+        }
+        const ct = res.headers.get('content-type') || '';
+        return ct.includes('application/json') ? res.json() : res;
+      }
+
+      function showApp() {
+        $('auth-view').classList.add('hidden');
+        $('app-view').classList.remove('hidden');
+      }
+
+      function logout() {
+        token = '';
+        sessionStorage.removeItem(TOKEN_KEY);
+        if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+        clearTimeout(reconnectTimer);
+        $('app-view').classList.add('hidden');
+        $('auth-view').classList.remove('hidden');
+      }
+
+      function connectWs() {
+        if (!token) return;
+        clearTimeout(reconnectTimer);
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
+        ws.onopen = () => {
+          $('ws-dot').classList.add('live');
+          $('ws-status').textContent = 'Live Sync';
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.type === 'sync') loadSnapshot().catch(() => {});
+          } catch (_) {}
+        };
+        ws.onclose = () => {
+          $('ws-dot').classList.remove('live');
+          $('ws-status').textContent = 'Reconnecting…';
+          if (token) reconnectTimer = setTimeout(connectWs, 2500);
+        };
+      }
+
+      async function loadSnapshot() {
+        snapshot = await api('/api/snapshot');
+        $('app-version').textContent = snapshot.appVersion ? 'v' + snapshot.appVersion : 'v1.0.3';
+        renderAll();
+      }
+
+      function renderAll() {
+        if (!snapshot) return;
+        const currency = snapshot.pricingDefaults?.currencyCode || 'USD';
+        $('currency-pill').textContent = currency;
+        renderOverview(currency);
+        if (!$('materials-body').contains(document.activeElement)) renderMaterials();
+        if (!$('formula-items-body').contains(document.activeElement)) renderFormulas(currency);
+        if (!$('ready-oils-body').contains(document.activeElement)) renderReadyOils();
+        renderAging();
+        renderPricing();
+      }
+
+      function renderOverview(currency) {
+        const mats = snapshot.materials || [];
+        const oils = snapshot.readyOils || [];
+        const formulas = snapshot.formulas || [];
+        const batches = snapshot.agingBatches || [];
+
+        const totalVal =
+          mats.reduce((s, m) => s + Number(m.stockGrams || 0) * Number(m.costPerGram || 0), 0) +
+          oils.reduce((s, o) => s + Number(o.stockGrams || 0) * Number(o.costPerGram || 0), 0);
+        const lowMats = mats.filter((m) => Number(m.stockGrams || 0) <= 5).sort((a, b) => a.stockGrams - b.stockGrams);
+        const activeBatches = batches.filter((b) => b.status === 'active');
+        const readyBatches = activeBatches.filter((b) => {
+          const startMs = Date.parse(b.startDate || '') || Date.now();
+          const elapsed = Math.floor((Date.now() - startMs) / 86400000);
+          return elapsed >= Number(b.targetAgingDays || 30);
+        });
+
+        $('kpi-value').textContent = `${totalVal.toFixed(0)} ${currency}`;
+        $('kpi-materials').textContent = mats.length;
+        $('kpi-low-sub').textContent = `${lowMats.length} low stock`;
+        $('kpi-formulas').textContent = formulas.length;
+        $('kpi-aging').textContent = activeBatches.length;
+        $('kpi-ready-sub').textContent = `${readyBatches.length} ready`;
+
+        const topC = mats.filter((m) => m.pyramidNote === 'top').length;
+        const heartC = mats.filter((m) => (m.pyramidNote || 'heart') === 'heart').length;
+        const baseC = mats.filter((m) => m.pyramidNote === 'base').length;
+        const totalC = Math.max(1, mats.length);
+        $('overview-pyramid-bar').innerHTML = `
+          <div style="width:${(topC / totalC) * 100}%; background:var(--top-note)"></div>
+          <div style="width:${(heartC / totalC) * 100}%; background:var(--heart-note)"></div>
+          <div style="width:${(baseC / totalC) * 100}%; background:var(--base-note)"></div>
+        `;
+        $('overview-pyramid-legend').textContent = `Top ${topC} · Heart ${heartC} · Base ${baseC}`;
+
+        $('overview-low-stock').innerHTML = lowMats.slice(0, 6).map((m) => `
+          <div class="row between" style="padding:10px 0; border-bottom:1px solid var(--separator);">
+            <span dir="auto">${esc(m.name)}</span>
+            <span class="badge badge-warn num">${esc(m.stockGrams)} g</span>
+          </div>
+        `).join('') || '<div class="muted">All materials stocked above 5 g.</div>';
+
+        $('overview-aging').innerHTML = activeBatches.slice(0, 6).map((b) => {
+          const startMs = Date.parse(b.startDate || '') || Date.now();
+          const elapsed = Math.max(0, Math.floor((Date.now() - startMs) / 86400000));
+          const target = Math.max(1, Number(b.targetAgingDays || 30));
+          const pct = Math.min(100, Math.round((elapsed / target) * 100));
+          return `
+            <div style="padding:10px 0; border-bottom:1px solid var(--separator);">
+              <div class="row between">
+                <span dir="auto">${esc(b.name)}</span>
+                <span class="muted num">${elapsed}/${target}d</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%; ${elapsed >= target ? 'background:var(--ok);' : ''}"></div></div>
+            </div>
+          `;
+        }).join('') || '<div class="muted">No active aging batches.</div>';
+      }
+
+      function noteBadge(note) {
+        const n = (note || 'heart').toLowerCase();
+        const label = n === 'top' ? 'Top' : n === 'base' ? 'Base' : 'Heart';
+        const cls = n === 'top' ? 'badge-top' : n === 'base' ? 'badge-base' : 'badge-heart';
+        return `<span class="badge ${cls}">${label}</span>`;
+      }
+
+      function renderMaterials() {
+        const q = ($('materials-search').value || '').trim().toLowerCase();
+        const rows = (snapshot.materials || []).filter((m) =>
+          (!materialNoteFilter || (m.pyramidNote || 'heart').toLowerCase() === materialNoteFilter) &&
+          (!q || m.name.toLowerCase().includes(q) || (m.casNumber || '').toLowerCase().includes(q) || (m.botanicalName || '').toLowerCase().includes(q))
+        );
+        $('materials-body').innerHTML = rows.length
+          ? rows.map((m) => `
+            <tr>
+              <td dir="auto"><strong>${esc(m.name)}</strong></td>
+              <td class="muted" style="font-size:12px;">
+                <div class="num">${esc(m.casNumber || '—')}</div>
+                ${m.botanicalName ? `<div dir="auto">${esc(m.botanicalName)}</div>` : ''}
+              </td>
+              <td>${noteBadge(m.pyramidNote)}</td>
+              <td class="num">${esc(m.dilutionPercent)}%</td>
+              <td class="muted">${esc(m.defaultSolvent || '—')}</td>
+              <td class="num muted">${m.idealMaxPercent != null ? esc(m.idealMaxPercent) + '%' : '—'}</td>
+              <td><input class="cell-input" aria-label="Stock for ${esc(m.name)}" data-mat-stock="${esc(m.id)}" type="number" min="0" step="0.01" value="${esc(m.stockGrams)}"></td>
+              <td><input class="cell-input" aria-label="Cost for ${esc(m.name)}" data-mat-cost="${esc(m.id)}" type="number" min="0" step="0.001" value="${esc(m.costPerGram)}"></td>
+              <td style="text-align:end;"><button type="button" data-edit-mat="${esc(m.id)}">Edit ›</button></td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="9" class="muted" style="text-align:center; padding:24px;">No materials match your filter. <button type="button" id="clear-mat-filter" style="margin-inline-start:8px;">Clear Filter</button></td></tr>`;
+      }
+
+      function renderFormulas(currency) {
+        const formulas = snapshot.formulas || [];
+        if (formulas.length > 0 && !formulas.some((f) => f.id === selectedFormulaId)) {
+          selectedFormulaId = formulas[0].id;
+        }
+        $('formulas-list').innerHTML = formulas.map((f) => `
+          <div style="padding:3px 0; border-bottom:1px solid var(--separator);">
+            <button type="button" data-sel-formula="${esc(f.id)}"
+              style="width:100%; text-align:start; justify-content:space-between; border-radius:10px; ${f.id === selectedFormulaId ? 'background:var(--glass-elevated); color:var(--accent); border-color:var(--accent);' : 'background:transparent; border-color:transparent;'}">
+              <span dir="auto">${esc(f.name)} <span class="muted">v${esc(f.version || '1.0')}</span></span>
+              <span class="muted num" style="white-space:nowrap; flex-shrink:0;">${(f.items || []).length} items</span>
+            </button>
+          </div>
+        `).join('') || '<div class="muted">No formulas yet. Click + New Formula to start.</div>';
+
+        const mats = snapshot.materials || [];
+        $('fi-material').innerHTML = mats.map((m) =>
+          `<option dir="auto" value="${esc(m.id)}">${esc(m.name)} (${esc(m.pyramidNote || 'heart')} · ${esc(m.dilutionPercent)}% · ${esc(m.stockGrams)}g)</option>`
+        ).join('');
+
+        const active = formulas.find((f) => f.id === selectedFormulaId);
+        if (!active) {
+          $('formula-empty').classList.remove('hidden');
+          $('formula-editor').classList.add('hidden');
+          return;
+        }
+        $('formula-empty').classList.add('hidden');
+        $('formula-editor').classList.remove('hidden');
+        $('f-name').value = active.name || '';
+        $('f-ver').value = active.version || '1.0';
+        $('f-conc').value = active.targetConcentrationPercent ?? 20;
+        $('f-desc').value = active.description || '';
+
+        const matMap = new Map(mats.map((m) => [m.id, m]));
+        const items = active.items || [];
+        let totalPpt = 0, topPpt = 0, heartPpt = 0, basePpt = 0, totalCost = 0;
+        for (const it of items) {
+          const ppt = Number(it.partsPerThousand || 0);
+          const mat = matMap.get(it.materialId);
+          totalPpt += ppt;
+          totalCost += ppt * Number(mat?.costPerGram || 0);
+          const note = (mat?.pyramidNote || 'heart').toLowerCase();
+          if (note === 'top') topPpt += ppt;
+          else if (note === 'base') basePpt += ppt;
+          else heartPpt += ppt;
+        }
+        const costPerG = totalPpt > 0 ? totalCost / totalPpt : 0;
+        $('formula-ppt-total').textContent = `${totalPpt.toFixed(1)} ppt · ~${costPerG.toFixed(2)} ${currency}/g`;
+        const denom = totalPpt > 0 ? totalPpt : 1;
+        const tPct = Math.round((topPpt / denom) * 100);
+        const hPct = Math.round((heartPpt / denom) * 100);
+        const bPct = Math.max(0, 100 - tPct - hPct);
+        $('formula-pyramid-bar').innerHTML = `
+          <div style="width:${tPct}%; background:var(--top-note)"></div>
+          <div style="width:${hPct}%; background:var(--heart-note)"></div>
+          <div style="width:${bPct}%; background:var(--base-note)"></div>
+        `;
+        $('formula-pyramid-legend').textContent = `Top ${tPct}% · Heart ${hPct}% · Base ${bPct}%`;
+
+        $('formula-items-body').innerHTML = items.length
+          ? items.map((it) => {
+            const share = totalPpt > 0 ? ((Number(it.partsPerThousand || 0) / totalPpt) * 100).toFixed(1) : '0.0';
+            const matName = matMap.get(it.materialId)?.name || it.materialId;
+            return `
+              <tr>
+                <td dir="auto">${esc(matName)}</td>
+                <td><input class="cell-input" aria-label="PPT for ${esc(matName)}" data-fi-ppt="${esc(it.id)}" data-fi-mat="${esc(it.materialId)}" type="number" min="0.001" step="0.01" value="${esc(it.partsPerThousand)}"></td>
+                <td class="muted num">${share}%</td>
+                <td><input class="cell-input" aria-label="Dilution for ${esc(matName)}" data-fi-dil="${esc(it.id)}" data-fi-mat="${esc(it.materialId)}" type="number" min="0.1" max="100" step="0.1" value="${esc(it.specifiedDilutionPercent)}" style="width:72px;"></td>
+                <td dir="auto" class="muted">${esc(it.notes || '—')}</td>
+                <td style="text-align:end;"><button type="button" class="danger" data-del-fi="${esc(it.id)}" data-del-name="${esc(matName)}">Remove</button></td>
+              </tr>
+            `;
+          }).join('')
+          : '<tr><td colspan="6" class="muted" style="text-align:center; padding:18px;">No ingredients yet. Add one above or use Smart Paste.</td></tr>';
+      }
+
+      function renderReadyOils() {
+        const q = ($('oils-search')?.value || '').trim().toLowerCase();
+        const rows = (snapshot.readyOils || []).filter((o) =>
+          !q || o.name.toLowerCase().includes(q) || (o.supplier || '').toLowerCase().includes(q) || (o.lotNumber || '').toLowerCase().includes(q)
+        );
+        $('ready-oils-body').innerHTML = rows.length
+          ? rows.map((o) => `
+            <tr>
+              <td dir="auto"><strong>${esc(o.name)}</strong></td>
+              <td dir="auto" class="muted">${esc(o.supplier || '—')}</td>
+              <td class="muted num">${esc(o.lotNumber || '—')}</td>
+              <td class="num muted">${o.recommendedDosagePercent != null ? esc(o.recommendedDosagePercent) + '%' : '—'}</td>
+              <td class="num muted">${o.ifraMaxPercent != null ? esc(o.ifraMaxPercent) + '%' : '—'}</td>
+              <td class="num muted">${o.flashPoint != null ? esc(o.flashPoint) + '°C' : '—'}</td>
+              <td><input class="cell-input" aria-label="Stock for ${esc(o.name)}" data-ro-stock="${esc(o.id)}" type="number" min="0" step="0.01" value="${esc(o.stockGrams)}"></td>
+              <td><input class="cell-input" aria-label="Cost for ${esc(o.name)}" data-ro-cost="${esc(o.id)}" type="number" min="0" step="0.001" value="${esc(o.costPerGram)}"></td>
+              <td style="text-align:end;"><button type="button" data-edit-ro="${esc(o.id)}">Edit ›</button></td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="9" class="muted" style="text-align:center; padding:24px;">No ready oils match your search.</td></tr>';
+      }
+
+      function renderAgingSources() {
+        const sel = $('aging-source-type');
+        const idSel = $('aging-source-id');
+        if (!sel || !idSel) return;
+        const type = sel.value;
+        const list = type === 'ready_oil' ? (snapshot.readyOils || []) : (snapshot.formulas || []);
+        idSel.innerHTML = list.map((x) => `<option dir="auto" value="${esc(x.id)}">${esc(x.name)}</option>`).join('') || '<option value="web">Manual</option>';
+      }
+
+      function renderAging() {
+        const evals = snapshot.agingEvaluations || [];
+        $('aging-list').innerHTML = (snapshot.agingBatches || []).map((b) => {
+          const bEvals = evals.filter((e) => e.batchId === b.id);
+          const startMs = Date.parse(b.startDate || '') || Date.now();
+          const elapsed = Math.max(0, Math.floor((Date.now() - startMs) / 86400000));
+          const target = Math.max(1, Number(b.targetAgingDays || 30));
+          const pct = b.status === 'completed' ? 100 : Math.min(100, Math.round((elapsed / target) * 100));
+          const stageLabel = b.stage === 'maturation' ? 'Maturation' : 'Maceration';
+          const isActive = b.status === 'active';
+          return `
+            <div class="data-surface card">
+              <div class="row between">
+                <div class="row">
+                  <strong dir="auto" style="font-size:15px;">${esc(b.name)}</strong>
+                  <span class="badge">${stageLabel}</span>
+                  <span class="muted num">${esc(b.batchNumber || '')} · ${esc(b.totalWeightGrams)}g · ${esc(b.concentrationPercent ?? 20)}% · ${elapsed}/${target}d</span>
+                </div>
+                <div class="row">
+                  ${isActive ? `<button type="button" data-toggle-eval="${esc(b.id)}">+ Log Eval</button>` : ''}
+                  ${isActive ? `<button type="button" data-complete-batch="${esc(b.id)}">Complete</button>` : `<span class="badge">Completed</span>`}
+                  <button type="button" class="danger" data-del-batch="${esc(b.id)}" data-del-name="${esc(b.name)}">Delete</button>
+                </div>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%; ${elapsed >= target ? 'background:var(--ok);' : ''}"></div></div>
+              ${isActive ? `
+              <form class="form-grid eval-form hidden" id="eval-form-${esc(b.id)}" data-eval-batch="${esc(b.id)}" style="margin-top:14px;">
+                <div class="field" style="margin:0;"><label>Day #</label><input name="dayNumber" type="number" min="0" placeholder="Auto (Day ${elapsed})"></div>
+                <div class="field" style="margin:0;"><label>Clarity</label>
+                  <select name="clarity">
+                    <option value="crystal_clear">Crystal Clear</option>
+                    <option value="slightly_hazy">Slightly Hazy</option>
+                    <option value="hazy">Hazy</option>
+                    <option value="sediment">Sediment</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0;"><label>Color</label><input name="colorDescription" placeholder="Pale Straw" dir="auto"></div>
+                <div class="field" style="margin:0;"><label>Softness (1-5)</label><input name="alcoholSoftness" type="number" min="1" max="5" value="4"></div>
+                <div class="field" style="margin:0;"><label>Harmony (1-5)</label><input name="harmonyScore" type="number" min="1" max="5" value="4"></div>
+                <div class="field" style="margin:0; grid-column: 1 / -1;"><label>Evaluation Notes</label>
+                  <div class="row">
+                    <input name="perfumerNotes" placeholder="Sensory notes…" dir="auto" style="flex:1; min-width:180px;">
+                    <label class="row muted" style="gap:6px;"><input name="isChillFiltered" type="checkbox"> Chill-filtered</label>
+                    <button type="submit" class="primary">Save Eval</button>
+                  </div>
+                </div>
+              </form>` : ''}
+              <div class="muted" style="margin-top:10px;">
+                ${bEvals.map((e) => `<div style="padding:4px 0; border-top:1px solid var(--separator);"><strong>Day ${esc(e.dayNumber)}</strong> · Harmony ${esc(e.harmonyScore)}/5 · Softness ${esc(e.alcoholSoftness ?? '—')}/5 · ${esc(formatClarity(e.clarity))}${e.colorDescription ? ' · ' + esc(e.colorDescription) : ''}${e.isChillFiltered ? ' · Chill-filtered' : ''}${e.perfumerNotes ? ' — <span dir="auto">' + esc(e.perfumerNotes) + '</span>' : ''}</div>`).join('') || 'No evaluations yet.'}
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="data-surface card muted">No aging batches. Click + New Batch to start tracking.</div>';
+      }
+
+      function renderPricing() {
+        const p = snapshot.pricingDefaults || {};
+        $('p-currency').value = p.currencyCode || 'USD';
+        $('p-alcohol-cost').value = p.alcoholCostPerLiter ?? 0;
+        $('p-alcohol-density').value = p.defaultAlcoholDensity ?? 0.81;
+        $('p-oil-density').value = p.defaultOilDensityFallback ?? 0.95;
+        $('p-solvent-cost').value = p.solventCostPerGram ?? 0;
+        $('p-mode').value = p.defaultPricingMode || 'multiplier';
+        $('p-multiplier').value = p.defaultMultiplier ?? 2.5;
+        $('p-margin').value = p.defaultMarginPercent ?? 60;
+        const isMargin = $('p-mode').value === 'marginPercent';
+        $('p-multiplier').disabled = isMargin;
+        $('p-margin').disabled = !isMargin;
+      }
+
+      function openMaterialDrawer(m) {
+        const isNew = !m;
+        const item = m || {
+          name: '', casNumber: '', botanicalName: '', iupacName: '', description: '',
+          pyramidNote: 'heart', categoriesJson: '["Synthetic"]', hazardPictogramsJson: '[]',
+          stockGrams: 0, costPerGram: 0, dilutionPercent: 100, defaultSolvent: 'Ethanol',
+          density: '', intensity: 3, odorLife: '', idealMaxPercent: '', tgscUrl: '',
+        };
+        const cats = parseJsonArray(item.categoriesJson);
+        const haz = parseJsonArray(item.hazardPictogramsJson);
+        drawerContext = { type: 'material', id: isNew ? null : item.id };
+        $('drawer-title').textContent = isNew ? 'New Material' : item.name;
+        $('drawer-form').innerHTML = `
+          <h3>Identity</h3>
+          <div class="field"><label>Material Name</label><input name="name" dir="auto" value="${esc(item.name)}" required></div>
+          <div class="grid-2">
+            <div class="field"><label>CAS Number</label><input name="casNumber" dir="ltr" value="${esc(item.casNumber || '')}"></div>
+            <div class="field"><label>Botanical Name</label><input name="botanicalName" dir="auto" value="${esc(item.botanicalName || '')}"></div>
+          </div>
+          <div class="field"><label>IUPAC Name</label><input name="iupacName" dir="ltr" value="${esc(item.iupacName || '')}"></div>
+          <h3>Olfactory &amp; Categories</h3>
+          <div class="grid-2">
+            <div class="field"><label>Pyramid Note</label>
+              <select name="pyramidNote">
+                <option value="top" ${item.pyramidNote === 'top' ? 'selected' : ''}>Top</option>
+                <option value="heart" ${item.pyramidNote === 'heart' ? 'selected' : ''}>Heart</option>
+                <option value="base" ${item.pyramidNote === 'base' ? 'selected' : ''}>Base</option>
+              </select>
+            </div>
+            <div class="field"><label>Intensity (1-5)</label><input name="intensity" type="number" min="1" max="5" value="${esc(item.intensity ?? 3)}"></div>
+            <div class="field"><label>Odor Life</label><input name="odorLife" dir="auto" placeholder="e.g. 400 hours" value="${esc(item.odorLife || '')}"></div>
+            <div class="field"><label>Default Solvent</label>
+              <select name="defaultSolvent">
+                ${['Ethanol', 'DPG', 'TEC', 'IPM', ''].map((s) => `<option value="${s}" ${(item.defaultSolvent || '') === s ? 'selected' : ''}>${s || 'None'}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Categories</label>
+            <div class="chip-group">
+              ${MATERIAL_CATEGORIES.map((c) => `<label class="chip"><input type="checkbox" name="categories" value="${c}" ${cats.includes(c) ? 'checked' : ''}>${c}</label>`).join('')}
+            </div>
+          </div>
+          <h3>Physical &amp; Inventory</h3>
+          <div class="grid-2">
+            <div class="field"><label>Stock (g)</label><input name="stockGrams" type="number" min="0" step="0.01" value="${esc(item.stockGrams)}"></div>
+            <div class="field"><label>Cost / g</label><input name="costPerGram" type="number" min="0" step="0.001" value="${esc(item.costPerGram)}"></div>
+            <div class="field"><label>Dilution %</label><input name="dilutionPercent" type="number" min="0.1" max="100" step="0.1" value="${esc(item.dilutionPercent)}"></div>
+            <div class="field"><label>Density (g/cm³)</label><input name="density" type="number" min="0.1" step="0.001" value="${esc(item.density ?? '')}"></div>
+            <div class="field"><label>IFRA Ideal Max %</label><input name="idealMaxPercent" type="number" min="0" max="100" step="0.01" value="${esc(item.idealMaxPercent ?? '')}"></div>
+            <div class="field"><label>TGSC URL ${item.tgscUrl ? `<a href="${esc(item.tgscUrl)}" target="_blank" rel="noopener" style="color:var(--accent); margin-inline-start:6px;">Open ↗</a>` : ''}</label><input name="tgscUrl" dir="ltr" value="${esc(item.tgscUrl || '')}"></div>
+          </div>
+          <div class="field"><label>GHS Hazard Pictograms</label>
+            <div class="chip-group">
+              ${Object.entries(GHS_LABELS).map(([k, lbl]) => `<label class="chip"><input type="checkbox" name="hazardPictograms" value="${k}" ${haz.includes(k) ? 'checked' : ''}>${lbl}</label>`).join('')}
+            </div>
+          </div>
+          <div class="field"><label>Description &amp; Notes</label><textarea name="description" dir="auto">${esc(item.description || '')}</textarea></div>
+          <div class="row" style="margin-top:8px;">
+            <button type="submit" class="primary" style="flex:1;">${isNew ? 'Create Material' : 'Save Material'}</button>
+            ${!isNew ? '<button type="button" id="drawer-delete" class="danger">Delete</button>' : ''}
+          </div>
+        `;
+        if (!isNew) {
+          $('drawer-delete').onclick = () => runAction($('drawer-delete'), async () => {
+            if (!await confirmAction('Delete Material?', `Permanently delete "${item.name}" and remove it from formulas?`)) return;
+            await api(`/api/materials/${item.id}`, { method: 'DELETE' });
+            closeDrawer();
+            await loadSnapshot();
+            setBanner('Material deleted.');
+          });
+        }
+        openDrawer();
+      }
+
+      function openFormulaDrawer() {
+        drawerContext = { type: 'formula', id: null };
+        $('drawer-title').textContent = 'New Formula';
+        $('drawer-form').innerHTML = `
+          <div class="field"><label>Formula Name</label><input name="name" dir="auto" required placeholder="e.g. Velvet Amber"></div>
+          <div class="grid-2">
+            <div class="field"><label>Version</label><input name="version" dir="ltr" value="1.0"></div>
+            <div class="field"><label>Target Concentration %</label><input name="targetConcentrationPercent" type="number" min="0" max="100" step="0.1" value="20"></div>
+          </div>
+          <div class="field"><label>Description / Trial Notes</label><textarea name="description" dir="auto" placeholder="Initial brief or accord notes…"></textarea></div>
+          <button type="submit" class="primary" style="width:100%; margin-top:8px;">Create Formula</button>
+        `;
+        openDrawer();
+      }
+
+      function openReadyOilDrawer(o) {
+        const isNew = !o;
+        const item = o || {
+          name: '', supplier: '', lotNumber: '', stockGrams: 0, costPerGram: 0,
+          recommendedDosagePercent: '', ifraMaxPercent: '', flashPoint: '', notes: '',
+        };
+        drawerContext = { type: 'readyOil', id: isNew ? null : item.id };
+        $('drawer-title').textContent = isNew ? 'New Ready Oil' : item.name;
+        $('drawer-form').innerHTML = `
+          <div class="field"><label>Name</label><input name="name" dir="auto" value="${esc(item.name)}" required></div>
+          <div class="grid-2">
+            <div class="field"><label>Supplier</label><input name="supplier" dir="auto" value="${esc(item.supplier || '')}"></div>
+            <div class="field"><label>Lot Number</label><input name="lotNumber" dir="ltr" value="${esc(item.lotNumber || '')}"></div>
+            <div class="field"><label>Stock (g)</label><input name="stockGrams" type="number" min="0" step="0.01" value="${esc(item.stockGrams)}"></div>
+            <div class="field"><label>Cost / g</label><input name="costPerGram" type="number" min="0" step="0.001" value="${esc(item.costPerGram)}"></div>
+            <div class="field"><label>Recommended Dosage %</label><input name="recommendedDosagePercent" type="number" min="0" max="100" step="0.1" value="${esc(item.recommendedDosagePercent ?? '')}"></div>
+            <div class="field"><label>IFRA Max %</label><input name="ifraMaxPercent" type="number" min="0" max="100" step="0.1" value="${esc(item.ifraMaxPercent ?? '')}"></div>
+            <div class="field"><label>Flash Point (°C)</label><input name="flashPoint" type="number" step="0.1" value="${esc(item.flashPoint ?? '')}"></div>
+          </div>
+          <div class="field"><label>Notes</label><textarea name="notes" dir="auto">${esc(item.notes || '')}</textarea></div>
+          <div class="row" style="margin-top:8px;">
+            <button type="submit" class="primary" style="flex:1;">${isNew ? 'Create Ready Oil' : 'Save Ready Oil'}</button>
+            ${!isNew ? '<button type="button" id="drawer-delete" class="danger">Delete</button>' : ''}
+          </div>
+        `;
+        if (!isNew) {
+          $('drawer-delete').onclick = () => runAction($('drawer-delete'), async () => {
+            if (!await confirmAction('Delete Ready Oil?', `Permanently delete "${item.name}"?`)) return;
+            await api(`/api/ready-oils/${item.id}`, { method: 'DELETE' });
+            closeDrawer();
+            await loadSnapshot();
+            setBanner('Ready oil deleted.');
+          });
+        }
+        openDrawer();
+      }
+
+      function openAgingBatchDrawer() {
+        drawerContext = { type: 'agingBatch', id: null };
+        $('drawer-title').textContent = 'New Aging Batch';
+        $('drawer-form').innerHTML = `
+          <div class="field"><label>Batch Name</label><input name="name" dir="auto" required placeholder="e.g. Velvet Amber 20% EdP"></div>
+          <div class="grid-2">
+            <div class="field"><label>Batch Number</label><input name="batchNumber" dir="ltr" placeholder="Auto (e.g. B-2026-A1B2)"></div>
+            <div class="field"><label>Stage</label>
+              <select name="stage">
+                <option value="maceration" selected>Maceration</option>
+                <option value="maturation">Maturation</option>
+              </select>
+            </div>
+            <div class="field"><label>Source Type</label>
+              <select name="sourceType" id="aging-source-type">
+                <option value="formula">Formula</option>
+                <option value="ready_oil">Ready Oil</option>
+              </select>
+            </div>
+            <div class="field"><label>Source</label><select name="sourceId" id="aging-source-id"></select></div>
+            <div class="field"><label>Total Weight (g)</label><input name="totalWeightGrams" type="number" min="0.1" step="0.1" value="50"></div>
+            <div class="field"><label>Target Aging Days</label><input name="targetAgingDays" type="number" min="1" value="30"></div>
+            <div class="field"><label>Concentration %</label><input name="concentrationPercent" type="number" min="0.1" max="100" step="0.1" value="20"></div>
+            <div class="field"><label>Water %</label><input name="waterPercent" type="number" min="0" max="100" step="0.1" value="0"></div>
+          </div>
+          <div class="field"><label>Alcohol Type</label><input name="alcoholType" dir="auto" placeholder="e.g. 96% Perfumer's Ethanol"></div>
+          <button type="submit" class="primary" style="width:100%; margin-top:8px;">Create Batch</button>
+        `;
+        $('aging-source-type').addEventListener('change', renderAgingSources);
+        renderAgingSources();
+        openDrawer();
+      }
+
+      $('drawer-close').addEventListener('click', closeDrawer);
+      $('drawer-backdrop').addEventListener('click', (ev) => {
+        if (ev.target === $('drawer-backdrop')) closeDrawer();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          if (!$('confirm-backdrop').classList.contains('hidden')) $('confirm-cancel').click();
+          else if (!$('drawer-backdrop').classList.contains('hidden')) closeDrawer();
+        }
+      });
+
+      $('drawer-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!drawerContext) return;
+        const submitBtn = ev.target.querySelector('button[type="submit"]');
+        runAction(submitBtn, async () => {
+          const fd = new FormData(ev.target);
+          if (drawerContext.type === 'material') {
+            const payload = {
+              name: fd.get('name'),
+              casNumber: fd.get('casNumber'),
+              botanicalName: fd.get('botanicalName'),
+              iupacName: fd.get('iupacName'),
+              pyramidNote: fd.get('pyramidNote'),
+              categories: fd.getAll('categories'),
+              hazardPictograms: fd.getAll('hazardPictograms'),
+              stockGrams: Number(fd.get('stockGrams') || 0),
+              costPerGram: Number(fd.get('costPerGram') || 0),
+              dilutionPercent: Number(fd.get('dilutionPercent') || 100),
+              defaultSolvent: fd.get('defaultSolvent'),
+              density: fd.get('density') ? Number(fd.get('density')) : null,
+              intensity: Number(fd.get('intensity') || 3),
+              odorLife: fd.get('odorLife'),
+              idealMaxPercent: fd.get('idealMaxPercent') ? Number(fd.get('idealMaxPercent')) : null,
+              tgscUrl: fd.get('tgscUrl'),
+              description: fd.get('description'),
+            };
+            if (drawerContext.id) await api(`/api/materials/${drawerContext.id}`, { method: 'PUT', json: payload });
+            else await api('/api/materials', { method: 'POST', json: payload });
+          } else if (drawerContext.type === 'formula') {
+            const created = await api('/api/formulas', {
+              method: 'POST',
+              json: {
+                name: fd.get('name'),
+                version: fd.get('version'),
+                targetConcentrationPercent: Number(fd.get('targetConcentrationPercent') || 20),
+                description: fd.get('description'),
+              },
+            });
+            selectedFormulaId = created.id;
+          } else if (drawerContext.type === 'readyOil') {
+            const payload = {
+              name: fd.get('name'),
+              supplier: fd.get('supplier'),
+              lotNumber: fd.get('lotNumber'),
+              stockGrams: Number(fd.get('stockGrams') || 0),
+              costPerGram: Number(fd.get('costPerGram') || 0),
+              recommendedDosagePercent: fd.get('recommendedDosagePercent') ? Number(fd.get('recommendedDosagePercent')) : null,
+              ifraMaxPercent: fd.get('ifraMaxPercent') ? Number(fd.get('ifraMaxPercent')) : null,
+              flashPoint: fd.get('flashPoint') ? Number(fd.get('flashPoint')) : null,
+              notes: fd.get('notes'),
+            };
+            if (drawerContext.id) await api(`/api/ready-oils/${drawerContext.id}`, { method: 'PUT', json: payload });
+            else await api('/api/ready-oils', { method: 'POST', json: payload });
+          } else if (drawerContext.type === 'agingBatch') {
+            await api('/api/aging-batches', {
+              method: 'POST',
+              json: {
+                name: fd.get('name'),
+                batchNumber: fd.get('batchNumber'),
+                stage: fd.get('stage'),
+                sourceType: fd.get('sourceType'),
+                sourceId: fd.get('sourceId'),
+                totalWeightGrams: Number(fd.get('totalWeightGrams') || 50),
+                targetAgingDays: Number(fd.get('targetAgingDays') || 30),
+                concentrationPercent: Number(fd.get('concentrationPercent') || 20),
+                alcoholType: fd.get('alcoholType'),
+                waterPercent: Number(fd.get('waterPercent') || 0),
+              },
+            });
+          }
+          closeDrawer();
+          await loadSnapshot();
+          setBanner('Saved changes.');
+        });
+      });
+
+      $('pin-toggle').addEventListener('click', () => {
+        const inp = $('pin-input');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('pin-toggle').textContent = show ? 'Hide' : 'Show';
+      });
+
+      $('auth-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        $('auth-error').classList.add('hidden');
+        $('auth-submit').disabled = true;
+        try {
+          const res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: $('pin-input').value.trim() }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            if (res.status === 429 && data.retryAfterSeconds) {
+              let rem = Number(data.retryAfterSeconds);
+              clearInterval(lockoutTimer);
+              lockoutTimer = setInterval(() => {
+                rem -= 1;
+                if (rem <= 0) {
+                  clearInterval(lockoutTimer);
+                  $('auth-submit').disabled = false;
+                  $('auth-error').classList.add('hidden');
+                } else {
+                  $('auth-error').textContent = `Too many failed attempts. Try again in ${rem}s.`;
+                }
+              }, 1000);
+              throw new Error(`Too many failed attempts. Try again in ${rem}s.`);
+            }
+            throw new Error(data.error || 'Auth failed');
+          }
+          token = data.token;
+          sessionStorage.setItem(TOKEN_KEY, token);
+          showApp();
+          await loadSnapshot();
+          connectWs();
+        } catch (e) {
+          $('auth-error').textContent = e.message;
+          $('auth-error').classList.remove('hidden');
+        } finally {
+          if (!lockoutTimer) $('auth-submit').disabled = false;
+        }
+      });
+
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach((b) => {
+            b.classList.remove('active');
+            b.removeAttribute('aria-current');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-current', 'page');
+          $('tab-' + btn.dataset.tab).classList.remove('hidden');
+          $('page-title').textContent = TAB_TITLES[btn.dataset.tab] || 'Perfumer Lab';
+        });
+      });
+
+      $('theme-btn').addEventListener('click', () => {
+        const next = document.body.classList.contains('light') ? 'dark' : 'light';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+      $('refresh-btn').addEventListener('click', () => runAction($('refresh-btn'), loadSnapshot));
+      $('logout-btn').addEventListener('click', logout);
+      $('materials-search').addEventListener('input', renderMaterials);
+      $('oils-search').addEventListener('input', renderReadyOils);
+      $('materials-note-pills').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-note]');
+        if (!btn) return;
+        document.querySelectorAll('#materials-note-pills .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        materialNoteFilter = btn.dataset.note;
+        renderMaterials();
+      });
+      $('new-material-btn').addEventListener('click', () => openMaterialDrawer(null));
+      $('new-formula-btn').addEventListener('click', openFormulaDrawer);
+      $('new-oil-btn').addEventListener('click', () => openReadyOilDrawer(null));
+      $('new-batch-btn').addEventListener('click', openAgingBatchDrawer);
+      $('p-mode').addEventListener('change', () => {
+        const isMargin = $('p-mode').value === 'marginPercent';
+        $('p-multiplier').disabled = isMargin;
+        $('p-margin').disabled = !isMargin;
+      });
+
+      $('materials-body').addEventListener('change', (ev) => {
+        const id = ev.target.dataset.matStock || ev.target.dataset.matCost;
+        if (!id) return;
+        runAction(null, async () => {
+          const stock = Number(document.querySelector(`[data-mat-stock="${id}"]`).value);
+          const cost = Number(document.querySelector(`[data-mat-cost="${id}"]`).value);
+          await api(`/api/materials/${id}`, { method: 'PUT', json: { stockGrams: stock, costPerGram: cost } });
+          setBanner('Material saved.');
+        });
+      });
+
+      $('materials-body').addEventListener('click', (ev) => {
+        if (ev.target.id === 'clear-mat-filter') {
+          $('materials-search').value = '';
+          materialNoteFilter = '';
+          document.querySelectorAll('#materials-note-pills .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.note === ''));
+          renderMaterials();
+          return;
+        }
+        const editId = ev.target.dataset.editMat;
+        if (editId) {
+          const mat = (snapshot.materials || []).find((m) => m.id === editId);
+          if (mat) openMaterialDrawer(mat);
+        }
+      });
+
+      $('formulas-list').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-sel-formula]');
+        if (!btn) return;
+        selectedFormulaId = btn.dataset.selFormula;
+        renderFormulas(snapshot.pricingDefaults?.currencyCode || 'USD');
+      });
+
+      $('formula-meta-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!selectedFormulaId) return;
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          await api(`/api/formulas/${selectedFormulaId}`, {
+            method: 'PUT',
+            json: {
+              name: $('f-name').value,
+              version: $('f-ver').value,
+              targetConcentrationPercent: Number($('f-conc').value || 20),
+              description: $('f-desc').value,
+            },
+          });
+          await loadSnapshot();
+          setBanner('Formula saved.');
+        });
+      });
+
+      $('f-delete').addEventListener('click', () => runAction($('f-delete'), async () => {
+        if (!selectedFormulaId) return;
+        const name = $('f-name').value || 'this formula';
+        if (!await confirmAction('Delete Formula?', `Permanently delete "${name}" and all its ingredients?`)) return;
+        await api(`/api/formulas/${selectedFormulaId}`, { method: 'DELETE' });
+        selectedFormulaId = null;
+        await loadSnapshot();
+        setBanner('Formula deleted.');
+      }));
+
+      $('formula-item-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!selectedFormulaId) return;
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          await api(`/api/formulas/${selectedFormulaId}/items`, {
+            method: 'POST',
+            json: {
+              materialId: $('fi-material').value,
+              partsPerThousand: Number($('fi-ppt').value),
+              specifiedDilutionPercent: Number($('fi-dil').value || 100),
+              notes: $('fi-notes').value,
+            },
+          });
+          $('fi-ppt').value = '';
+          $('fi-notes').value = '';
+          await loadSnapshot();
+          setBanner('Ingredient added.');
+        });
+      });
+
+      $('formula-items-body').addEventListener('change', (ev) => {
+        const id = ev.target.dataset.fiPpt || ev.target.dataset.fiDil;
+        const matId = ev.target.dataset.fiMat;
+        if (!id || !selectedFormulaId) return;
+        runAction(null, async () => {
+          const ppt = Number(document.querySelector(`[data-fi-ppt="${id}"]`).value);
+          const dil = Number(document.querySelector(`[data-fi-dil="${id}"]`).value || 100);
+          await api(`/api/formulas/${selectedFormulaId}/items`, {
+            method: 'POST',
+            json: { id, materialId: matId, partsPerThousand: ppt, specifiedDilutionPercent: dil },
+          });
+          await loadSnapshot();
+          setBanner('Ingredient updated.');
+        });
+      });
+
+      $('smart-paste-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!selectedFormulaId) return;
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          const rawText = $('smart-paste-text').value;
+          const res = await api(`/api/formulas/${selectedFormulaId}/smart-paste`, {
+            method: 'POST',
+            json: { text: rawText },
+          });
+          const unmatched = res.unmatchedNames || [];
+          if (unmatched.length > 0) {
+            const unmatchedSet = new Set(unmatched.map((u) => u.toLowerCase()));
+            $('smart-paste-text').value = rawText
+              .split('\n')
+              .filter((line) => unmatched.some((u) => line.toLowerCase().includes(u.toLowerCase())) && unmatchedSet.size > 0)
+              .join('\n');
+            await loadSnapshot();
+            setBanner(`Added ${res.addedCount}. Unmatched: ${unmatched.join(', ')}`, true);
+          } else {
+            $('smart-paste-text').value = '';
+            await loadSnapshot();
+            setBanner(`Added ${res.addedCount} line(s).`);
+          }
+        });
+      });
+
+      $('formula-items-body').addEventListener('click', (ev) => {
+        const id = ev.target.dataset.delFi;
+        if (!id) return;
+        const name = ev.target.dataset.delName || 'ingredient';
+        runAction(ev.target, async () => {
+          if (!await confirmAction('Remove Ingredient?', `Remove "${name}" from this formula?`, 'Remove')) return;
+          await api(`/api/formula-items/${id}`, { method: 'DELETE' });
+          await loadSnapshot();
+          setBanner('Ingredient removed.');
+        });
+      });
+
+      $('ready-oils-body').addEventListener('change', (ev) => {
+        const id = ev.target.dataset.roStock || ev.target.dataset.roCost;
+        if (!id) return;
+        runAction(null, async () => {
+          const stock = Number(document.querySelector(`[data-ro-stock="${id}"]`).value);
+          const cost = Number(document.querySelector(`[data-ro-cost="${id}"]`).value);
+          await api(`/api/ready-oils/${id}`, { method: 'PUT', json: { stockGrams: stock, costPerGram: cost } });
+          setBanner('Ready oil saved.');
+        });
+      });
+
+      $('ready-oils-body').addEventListener('click', (ev) => {
+        const editId = ev.target.dataset.editRo;
+        if (editId) {
+          const oil = (snapshot.readyOils || []).find((o) => o.id === editId);
+          if (oil) openReadyOilDrawer(oil);
+        }
+      });
+
+      $('aging-list').addEventListener('click', (ev) => {
+        const toggleId = ev.target.dataset.toggleEval;
+        if (toggleId) {
+          const form = $('eval-form-' + toggleId);
+          if (form) form.classList.toggle('hidden');
+          return;
+        }
+        const completeId = ev.target.dataset.completeBatch;
+        const delId = ev.target.dataset.delBatch;
+        if (completeId) {
+          runAction(ev.target, async () => {
+            await api(`/api/aging-batches/${completeId}/complete`, { method: 'POST' });
+            await loadSnapshot();
+            setBanner('Batch completed.');
+          });
+        } else if (delId) {
+          const name = ev.target.dataset.delName || 'this batch';
+          runAction(ev.target, async () => {
+            if (!await confirmAction('Delete Aging Batch?', `Permanently delete "${name}" and its evaluations?`)) return;
+            await api(`/api/aging-batches/${delId}`, { method: 'DELETE' });
+            await loadSnapshot();
+            setBanner('Batch deleted.');
+          });
+        }
+      });
+
+      $('aging-list').addEventListener('submit', (ev) => {
+        const batchId = ev.target.dataset.evalBatch;
+        if (!batchId) return;
+        ev.preventDefault();
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          const fd = new FormData(ev.target);
+          await api(`/api/aging-batches/${batchId}/evaluations`, {
+            method: 'POST',
+            json: {
+              dayNumber: fd.get('dayNumber') ? Number(fd.get('dayNumber')) : undefined,
+              clarity: fd.get('clarity'),
+              colorDescription: fd.get('colorDescription'),
+              alcoholSoftness: Number(fd.get('alcoholSoftness') || 4),
+              harmonyScore: Number(fd.get('harmonyScore') || 4),
+              isChillFiltered: fd.get('isChillFiltered') === 'on',
+              perfumerNotes: fd.get('perfumerNotes'),
+            },
+          });
+          await loadSnapshot();
+          setBanner('Evaluation logged.');
+        });
+      });
+
+      $('pricing-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          await api('/api/pricing-defaults', {
+            method: 'PUT',
+            json: {
+              currencyCode: $('p-currency').value,
+              alcoholCostPerLiter: Number($('p-alcohol-cost').value || 0),
+              defaultAlcoholDensity: Number($('p-alcohol-density').value || 0.81),
+              defaultOilDensityFallback: Number($('p-oil-density').value || 0.95),
+              solventCostPerGram: Number($('p-solvent-cost').value || 0),
+              defaultPricingMode: $('p-mode').value,
+              defaultMultiplier: Number($('p-multiplier').value || 2.5),
+              defaultMarginPercent: Number($('p-margin').value || 60),
+            },
+          });
+          await loadSnapshot();
+          setBanner('Pricing defaults saved.');
+        });
+      });
+
+      async function downloadBackup(btn, endpoint, filename) {
+        await runAction(btn, async () => {
+          const res = await api(endpoint);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      }
+
+      $('dl-json-btn').addEventListener('click', () => downloadBackup($('dl-json-btn'), '/api/backup/json', 'perfumery_backup.json'));
+      $('dl-zip-btn').addEventListener('click', () => downloadBackup($('dl-zip-btn'), '/api/backup/zip', 'perfumery_backup.zip'));
+
+      $('restore-form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const file = $('restore-file').files[0];
+        if (!file) return setBanner('Choose a JSON or ZIP backup file.', true);
+        runAction(ev.target.querySelector('button[type="submit"]'), async () => {
+          if (!await confirmAction('Restore Backup?', `Import "${file.name}"? Matching records in your lab database will be overwritten.`, 'Restore')) return;
+          const bytes = await file.arrayBuffer();
+          const res = await api('/api/backup/restore', { method: 'POST', body: bytes });
+          $('restore-file').value = '';
+          await loadSnapshot();
+          setBanner(`Restored ${res.restoredCount} records.`);
+        });
+      });
+
+      if (token) {
+        showApp();
+        loadSnapshot().then(connectWs).catch(logout);
+      }
+    })();
+  </script>
+</body>
+</html>

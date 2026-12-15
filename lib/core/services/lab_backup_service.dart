@@ -18,8 +18,7 @@ class LabBackupService {
   final AppDatabase _db;
   LabBackupService(this._db);
 
-  /// Exports entire database as JSON and triggers OS share/save dialog.
-  Future<void> exportDatabaseBackup() async {
+  Future<Map<String, dynamic>> _buildBackupPayloadMap() async {
     final formulas = await _db.select(_db.formulas).get();
     final items = await _db.select(_db.formulaItems).get();
     final materials = await _db.select(_db.materials).get();
@@ -27,7 +26,7 @@ class LabBackupService {
     final agingBatches = await _db.select(_db.agingBatches).get();
     final evaluations = await _db.select(_db.agingEvaluations).get();
 
-    final data = {
+    return {
       'version': 1,
       'exportedAt': DateTime.now().toIso8601String(),
       'formulas': formulas.map((f) => f.toJson()).toList(),
@@ -37,8 +36,26 @@ class LabBackupService {
       'agingBatches': agingBatches.map((b) => b.toJson()).toList(),
       'agingEvaluations': evaluations.map((e) => e.toJson()).toList(),
     };
+  }
 
-    final jsonString = const JsonEncoder.withIndent('  ').convert(data);
+  /// Builds a pretty-printed JSON backup string for the entire lab database.
+  Future<String> buildBackupJsonString() async {
+    final data = await _buildBackupPayloadMap();
+    return const JsonEncoder.withIndent('  ').convert(data);
+  }
+
+  /// Builds a compressed `.zip` archive containing `backup.json`.
+  Future<List<int>> buildBackupZipBytes() async {
+    final jsonString = await buildBackupJsonString();
+    final jsonBytes = utf8.encode(jsonString);
+    final archive = Archive()
+      ..addFile(ArchiveFile('backup.json', jsonBytes.length, jsonBytes));
+    return ZipEncoder().encode(archive);
+  }
+
+  /// Exports entire database as JSON and triggers OS share/save dialog.
+  Future<void> exportDatabaseBackup() async {
+    final jsonString = await buildBackupJsonString();
     final tempDir = await getTemporaryDirectory();
     final dateStr = DateTime.now().toIso8601String().substring(0, 10);
     final file = File('${tempDir.path}/perfumery_lab_backup_$dateStr.json');
@@ -54,29 +71,7 @@ class LabBackupService {
 
   /// Exports entire database as a compressed .zip archive.
   Future<void> exportZipBackup() async {
-    final formulas = await _db.select(_db.formulas).get();
-    final items = await _db.select(_db.formulaItems).get();
-    final materials = await _db.select(_db.materials).get();
-    final readyOils = await _db.select(_db.readyOils).get();
-    final agingBatches = await _db.select(_db.agingBatches).get();
-    final evaluations = await _db.select(_db.agingEvaluations).get();
-
-    final data = {
-      'version': 1,
-      'exportedAt': DateTime.now().toIso8601String(),
-      'formulas': formulas.map((f) => f.toJson()).toList(),
-      'formulaItems': items.map((i) => i.toJson()).toList(),
-      'materials': materials.map((m) => m.toJson()).toList(),
-      'readyOils': readyOils.map((o) => o.toJson()).toList(),
-      'agingBatches': agingBatches.map((b) => b.toJson()).toList(),
-      'agingEvaluations': evaluations.map((e) => e.toJson()).toList(),
-    };
-
-    final jsonBytes = utf8.encode(const JsonEncoder.withIndent('  ').convert(data));
-    final archive = Archive()
-      ..addFile(ArchiveFile('backup.json', jsonBytes.length, jsonBytes));
-    final zipBytes = ZipEncoder().encode(archive);
-
+    final zipBytes = await buildBackupZipBytes();
     final tempDir = await getTemporaryDirectory();
     final dateStr = DateTime.now().toIso8601String().substring(0, 10);
     final file = File('${tempDir.path}/perfumery_lab_backup_$dateStr.zip');

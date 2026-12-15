@@ -600,5 +600,15 @@
   "attachBlotterPhotoBtn": "إرفاق صورة شريط الاختبار",
   "colorPlaceholderHint": "أصفر قشي باهت، عنبري، شفاف",
   "intensityWithScore": "الشدة: {score} / 5",
-  "approxMlLine": "≈ ‎{ml} ml"
+  "approxMlLine": "≈ ‎{ml} ml",
+  "wifiBridgeTitle": "جسر المختبر عبر Wi-Fi",
+  "wifiBridgeSub": "مزامنة ثنائية الاتجاه كاملة عبر متصفح الحاسوب على شبكة Wi-Fi المحلية",
+  "wifiBridgeStartBtn": "تشغيل جسر Wi-Fi",
+  "wifiBridgeStopBtn": "إيقاف الجسر",
+  "wifiBridgePinLabel": "رمز الاقتران",
+  "wifiBridgeUrlLabel": "العنوان المحلي",
+  "wifiBridgeClientsConnected": "{count} متصل",
+  "wifiBridgeOfflineNote": "شبكة Wi-Fi محلية 100% — بدون إنترنت أو خادم سحابي.",
+  "wifiBridgeCopyUrlBtn": "نسخ الرابط",
+  "wifiBridgeUrlCopied": "تم نسخ الرابط"
 }
