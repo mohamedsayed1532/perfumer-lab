@@ -71,25 +71,59 @@
       font-size: 14px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
     }
+
+    /* Subtle ambient light orbs + micro-grid so glass refraction & blur are unmistakably visible */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(420px 420px at 14% 22%, rgba(56, 189, 248, 0.28), transparent 70%),
+        radial-gradient(380px 380px at 84% 16%, rgba(86, 229, 169, 0.22), transparent 70%),
+        radial-gradient(460px 460px at 64% 82%, rgba(129, 140, 248, 0.22), transparent 72%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: auto, auto, auto, 48px 48px, 48px 48px;
+    }
+
+    body > * { position: relative; z-index: 1; }
 
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
 
-    /* Real Apple Liquid Glass: SVG feDisplacementMap refraction on backdrop + specular rim */
+    /* Real Apple Liquid Glass: backdrop blur + specular diagonal sheen + curved rim highlights */
     .glass-panel {
       position: relative;
-      background: var(--glass-panel);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--glass-border-lo);
-      border-top-color: var(--glass-border-hi);
-      border-inline-start-color: var(--glass-border-hi);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 42%, rgba(255, 255, 255, 0.00) 65%, rgba(255, 255, 255, 0.08) 100%),
+        var(--glass-panel);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      border-inline-start-color: rgba(255, 255, 255, 0.28);
       box-shadow:
-        var(--glass-shadow),
-        inset -1px -1px 0 rgba(255, 255, 255, 0.05);
-      border-radius: 20px;
+        0 20px 44px rgba(0, 0, 0, 0.38),
+        inset 0 1px 1px rgba(255, 255, 255, 0.30),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+      border-radius: 22px;
+    }
+
+    body.light .glass-panel {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.22) 45%, rgba(255, 255, 255, 0.45) 100%),
+        var(--glass-panel);
+      border-color: rgba(255, 255, 255, 0.65);
+      border-top-color: rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
     }
 
     @supports (backdrop-filter: url(#liquid-glass-refraction)) {
