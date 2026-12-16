@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -51,6 +53,12 @@ void installStartupErrorHandlers() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installStartupErrorHandlers();
+  unawaited(
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: const [SystemUiOverlay.bottom],
+    ).catchError((_) {}),
+  );
   final initialPrefs = await AppPreferencesNotifier.loadInitial();
   await LiquidGlassWidgets.initialize();
   final container = ProviderContainer(
@@ -107,9 +115,7 @@ class PerfumeryLabApp extends ConsumerWidget {
         primaryColor: AppColors.accent,
         scaffoldBackgroundColor: AppColors.systemBackground,
         barBackgroundColor: AppColors.liquidGlassBg,
-        textTheme: const CupertinoTextThemeData(
-          primaryColor: AppColors.label,
-        ),
+        textTheme: const CupertinoTextThemeData(primaryColor: AppColors.label),
       ),
       home: const _BiometricGate(child: AppTabScaffold()),
     );
