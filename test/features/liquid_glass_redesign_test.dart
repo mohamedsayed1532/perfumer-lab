@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:perfumery_lab/core/theme/lab_motion.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/features/formulas/presentation/widgets/concentration_dial.dart';
 
@@ -66,5 +67,46 @@ void main() {
     await tester.tap(find.text('Extrait 30%'));
     await tester.pump();
     expect(selected, 30.0);
+  });
+
+  testWidgets(
+      'ConcentrationDialRing sweeps smoothly and resolves immediately with disableAnimations',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const CupertinoApp(
+        home: CupertinoPageScaffold(
+          child: Center(
+            child: ConcentrationDialRing(valuePercent: 20),
+          ),
+        ),
+      ),
+    );
+
+    final tweenBuilder = tester.widget<TweenAnimationBuilder<double>>(
+      find.byType(TweenAnimationBuilder<double>),
+    );
+    expect(tweenBuilder.duration, LabMotion.dial);
+    await tester.pumpAndSettle();
+    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('EdP'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: CupertinoApp(
+          home: CupertinoPageScaffold(
+            child: Center(
+              child: ConcentrationDialRing(valuePercent: 25),
+            ),
+          ),
+        ),
+      ),
+    );
+    final reducedTween = tester.widget<TweenAnimationBuilder<double>>(
+      find.byType(TweenAnimationBuilder<double>),
+    );
+    expect(reducedTween.duration, Duration.zero);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('Extrait'), findsOneWidget);
   });
 }

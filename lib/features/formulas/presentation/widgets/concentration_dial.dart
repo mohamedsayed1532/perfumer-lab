@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
+import 'package:perfumery_lab/core/theme/lab_motion.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 
@@ -221,6 +222,10 @@ class ConcentrationDialRing extends StatelessWidget {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final accent = AppColors.accent.resolveFrom(context);
 
+    final targetFraction = (clamped - 1.0) / 39.0;
+    final trackColor =
+        isDark ? const Color(0x33FFFFFF) : const Color(0x240F172A);
+
     return SizedBox(
       width: 172,
       height: 172,
@@ -234,12 +239,17 @@ class ConcentrationDialRing extends StatelessWidget {
             spreadRadius: 2,
           ),
         ],
-        child: CustomPaint(
-          painter: _DialArcPainter(
-            fraction: (clamped - 1.0) / 39.0,
-            accent: accent,
-            trackColor:
-                isDark ? const Color(0x33FFFFFF) : const Color(0x240F172A),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: targetFraction),
+          duration: LabMotion.duration(context, LabMotion.dial),
+          curve: LabMotion.curve,
+          builder: (context, animatedFraction, child) => CustomPaint(
+            painter: _DialArcPainter(
+              fraction: animatedFraction,
+              accent: accent,
+              trackColor: trackColor,
+            ),
+            child: child,
           ),
           child: Center(
             child: LiquidGlass(
