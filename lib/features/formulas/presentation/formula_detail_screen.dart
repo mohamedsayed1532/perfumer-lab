@@ -42,6 +42,7 @@ class FormulaDetailScreen extends ConsumerStatefulWidget {
 
 class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   String _viewMode = 'ppt'; // 'ppt' | 'grams' | 'active'
+  int _detailSection = 0; // 0: Formula | 1: Pyramid | 2: IFRA
   String _ifraCategory = 'Cat 4';
   late final Stream<FormulaWithMaterials?> _formulaStream;
 
@@ -160,79 +161,89 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          // Integrity Header Card
+                          // Integrity Header Card (single-layer Liquid Glass)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                     child: LiquidGlass(
-                      padding: const EdgeInsets.all(14),
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: AppColors.recessedWell.resolveFrom(context),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppColors.cardBorder.resolveFrom(context),
-                            width: 0.5,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      borderRadius: BorderRadius.circular(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                l10n.formulaIntegrity,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.secondaryLabel
+                                      .resolveFrom(context),
+                                ),
+                              ),
+                              Text(
+                                l10n.balancedPercent(
+                                    totalPercent.toStringAsFixed(2)),
+                                style: AppTypography.monoData(
+                                  context,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.naturalGreen
+                                      .resolveFrom(context),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  l10n.formulaIntegrity,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.secondaryLabel
-                                        .resolveFrom(context),
-                                  ),
+                          const SizedBox(height: 6),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                totalPpt.toStringAsFixed(2),
+                                style: AppTypography.precisionNumber(context,
+                                    fontSize: 26),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '/ 1,000.00 ppt',
+                                style: AppTypography.monoData(
+                                  context,
+                                  fontSize: 13,
+                                  color: AppColors.accentInk
+                                      .resolveFrom(context),
                                 ),
-                                Text(
-                                  l10n.balancedPercent(totalPercent.toStringAsFixed(2)),
-                                  style: AppTypography.monoData(
-                                    context,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.naturalGreen
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  totalPpt.toStringAsFixed(2),
-                                  style: AppTypography.precisionNumber(context,
-                                      fontSize: 26),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '/ 1,000.00 ppt',
-                                  style: AppTypography.monoData(
-                                    context,
-                                    fontSize: 13,
-                                    color: AppColors.accentInk
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
 
+                  // Liquid Glass Section Switcher (Formula | Pyramid | IFRA)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                    child: LiquidGlassSegmentedControl<int>(
+                      groupValue: _detailSection,
+                      children: {
+                        0: _buildModeTab(
+                            l10n.tabFormulas, _detailSection == 0),
+                        1: _buildModeTab(
+                            l10n.olfactoryVolatility, _detailSection == 1),
+                        2: _buildModeTab(
+                            l10n.ifra51st, _detailSection == 2),
+                      },
+                      onValueChanged: (v) {
+                        if (v != null) setState(() => _detailSection = v);
+                      },
+                    ),
+                  ),
+
                   // IFRA 51st Amendment Safety Banner + Category Selector
+                  if (_detailSection == 2)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: Column(
@@ -374,12 +385,14 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   ),
 
                   // Olfactory Balance Bar
+                  if (_detailSection == 0 || _detailSection == 1)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: OlfactoryPyramidBar(formulaData: data),
                   ),
 
                   // Aggregated Formula Odor Profile Breakdown
+                  if (_detailSection == 1)
                   Builder(
                     builder: (context) {
                       final odorSlices = computeFormulaOdorBreakdown(
@@ -488,7 +501,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     },
                   ),
 
-                  if (items.isNotEmpty)
+                  if (_detailSection == 0 && items.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
                       child: LiquidGlassSegmentedControl<String>(
@@ -507,6 +520,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                   const SizedBox(height: 2),
 
                   // Ingredients List grouped by Top / Heart / Base
+                  if (_detailSection == 0)
                   if (items.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 32),

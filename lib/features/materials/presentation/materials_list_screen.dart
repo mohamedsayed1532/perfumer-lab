@@ -329,14 +329,8 @@ class _MaterialsSliverBody extends ConsumerWidget {
     required String value,
     required Color color,
   }) {
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.recessedWell.resolveFrom(context),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: AppColors.cardBorder.resolveFrom(context), width: 0.5),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

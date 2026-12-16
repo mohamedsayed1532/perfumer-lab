@@ -381,24 +381,24 @@ class LiquidGlassButton extends StatelessWidget {
     switch (style) {
       case LiquidGlassButtonStyle.primary:
         gradient = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  accent.withValues(alpha: 0.94),
-                  accent.withValues(alpha: 0.80),
+                  accent.withValues(alpha: 0.84),
+                  accent.withValues(alpha: 0.62),
                 ]
               : [
-                  accentInk,
-                  accent,
+                  accentInk.withValues(alpha: 0.92),
+                  accent.withValues(alpha: 0.80),
                 ],
         );
-        borderColor = const Color(0x66FFFFFF);
+        borderColor = const Color(0x88FFFFFF);
         shadows = [
           BoxShadow(
-            color: accent.withValues(alpha: isDark ? 0.28 : 0.22),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: accent.withValues(alpha: isDark ? 0.34 : 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ];
         foregroundColor = AppColors.onAccent(context);

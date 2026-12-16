@@ -6,7 +6,7 @@ class AppTypography {
   AppTypography._();
 
   static TextStyle largeTitle(BuildContext context) => TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: 34,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.35,
@@ -14,7 +14,7 @@ class AppTypography {
       );
 
   static TextStyle title1(BuildContext context) => TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: 28,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.3,
@@ -22,7 +22,7 @@ class AppTypography {
       );
 
   static TextStyle title2(BuildContext context) => TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: 22,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.25,
@@ -30,7 +30,7 @@ class AppTypography {
       );
 
   static TextStyle title3(BuildContext context) => TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: 20,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.2,
@@ -39,15 +39,15 @@ class AppTypography {
 
   static TextStyle atelierCardTitle(BuildContext context, {double fontSize = 17}) =>
       TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.3,
+        letterSpacing: 0.15,
         color: AppColors.label.resolveFrom(context),
       );
 
   static TextStyle headline(BuildContext context) => TextStyle(
-        fontFamily: 'serif',
+        fontFamily: '.SF Pro Display',
         fontSize: 17,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,

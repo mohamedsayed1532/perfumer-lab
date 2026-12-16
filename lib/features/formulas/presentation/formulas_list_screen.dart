@@ -358,43 +358,34 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
     required String sub,
     required Color valueColor,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      decoration: BoxDecoration(
-        color: AppColors.recessedWell.resolveFrom(context),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: AppColors.cardBorder.resolveFrom(context), width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.tertiaryLabel.resolveFrom(context),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 11,
+            color: AppColors.tertiaryLabel.resolveFrom(context),
           ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: AppTypography.precisionNumber(context, fontSize: 18)
-                .copyWith(color: valueColor),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: AppTypography.precisionNumber(context, fontSize: 19)
+              .copyWith(color: valueColor),
+        ),
+        Text(
+          sub,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 10.5,
+            color: AppColors.secondaryLabel.resolveFrom(context),
           ),
-          Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5,
-              color: AppColors.secondaryLabel.resolveFrom(context),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
