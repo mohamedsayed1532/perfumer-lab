@@ -6,7 +6,11 @@ import 'package:perfumery_lab/core/services/ifra_safety_service.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/app_typography.dart';
 import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
+import 'package:perfumery_lab/core/theme/lab_motion.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
+import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
+import 'package:perfumery_lab/features/materials/presentation/low_stock_shortage_screen.dart';
 import '../data/formulas_repository.dart';
 import 'bench_compounding_screen.dart';
 import 'create_formula_sheet.dart';
@@ -78,12 +82,15 @@ class FormulasListScreen extends ConsumerStatefulWidget {
 class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   String _filter = 'all';
   String _searchQuery = '';
+  bool _onlyIfraAlerts = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final formulasAsync = ref.watch(formulasWithItemsStreamProvider);
     final compliance = ref.watch(formulasIfraComplianceProvider);
+    final materials = ref.watch(materialsStreamProvider).value ?? const [];
+    final lowStockCount = materials.where((m) => m.stockGrams <= 0.5).length;
 
     return LiquidGlassBackground(
       child: CupertinoPageScaffold(
@@ -161,6 +168,10 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                         i.material.name.toLowerCase().contains(query));
                     if (!nameMatch && !versionMatch && !matMatch) return false;
                   }
+                  if (_onlyIfraAlerts &&
+                      (compliance.byFormulaId[data.formula.id] ?? true)) {
+                    return false;
+                  }
                   final conc = data.formula.targetConcentrationPercent;
                   switch (_filter) {
                     case 'conc':
@@ -175,8 +186,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   }
                 }).toList();
 
-                final readyCount =
-                    allFormulas.where((f) => f.totalPpt >= 950).length;
                 final diluted = allFormulas
                     .where((f) => f.formula.targetConcentrationPercent < 99.5)
                     .toList();
@@ -204,82 +213,124 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                       ),
                     ),
 
-                    // 2x2 Bento Liquid Glass KPI Grid
+                    // Interactive 3-Tile Studio Telemetry Strip
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                        child: Column(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: Row(
                           children: [
-                            Row(
-                              children: [
-                                Expanded(
+                            Expanded(
+                              child: GlassPressScale(
+                                child: GestureDetector(
+                                  key: const ValueKey('kpi_ifra_filter'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    LabHaptics.selection();
+                                    setState(() =>
+                                        _onlyIfraAlerts = !_onlyIfraAlerts);
+                                  },
                                   child: LiquidGlass(
-                                    padding: const EdgeInsets.all(12),
-                                    borderRadius: BorderRadius.circular(18),
-                                    backgroundColor: AppColors.naturalGreen
-                                        .resolveFrom(context)
-                                        .withValues(alpha: 0.14),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 10),
+                                    borderRadius: BorderRadius.circular(16),
+                                    backgroundColor: _onlyIfraAlerts
+                                        ? AppColors.accent
+                                            .resolveFrom(context)
+                                            .withValues(alpha: 0.18)
+                                        : (compliance.compliantCount ==
+                                                allFormulas.length
+                                            ? AppColors.naturalGreen
+                                                .resolveFrom(context)
+                                                .withValues(alpha: 0.14)
+                                            : null),
+                                    borderColor: _onlyIfraAlerts
+                                        ? AppColors.accent.resolveFrom(context)
+                                        : null,
                                     child: _buildTelemetryTile(
                                       context,
                                       label: l10n.ifra51st,
                                       value:
                                           '${compliance.compliantCount}/${allFormulas.length}',
-                                      sub: l10n.compliantSub,
-                                      valueColor: AppColors.naturalGreen
-                                          .resolveFrom(context),
+                                      sub: _onlyIfraAlerts
+                                          ? l10n.ifraAlert
+                                          : l10n.compliantSub,
+                                      valueColor: _onlyIfraAlerts
+                                          ? AppColors.accentInk
+                                              .resolveFrom(context)
+                                          : (compliance.compliantCount ==
+                                                  allFormulas.length
+                                              ? AppColors.naturalGreen
+                                                  .resolveFrom(context)
+                                              : AppColors.accentInk
+                                                  .resolveFrom(context)),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: LiquidGlass(
-                                    padding: const EdgeInsets.all(12),
-                                    borderRadius: BorderRadius.circular(18),
-                                    child: _buildTelemetryTile(
-                                      context,
-                                      label: l10n.activeTrials,
-                                      value: '${allFormulas.length}',
-                                      sub: l10n.formulationsSub,
-                                      valueColor:
-                                          AppColors.label.resolveFrom(context),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: GlassPressScale(
+                                child: GestureDetector(
+                                  key: const ValueKey('kpi_stock_health'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    LabHaptics.selection();
+                                    Navigator.push(
+                                      context,
+                                      CupertinoPageRoute(
+                                        builder: (_) =>
+                                            const LowStockShortageScreen(),
+                                      ),
+                                    );
+                                  },
                                   child: LiquidGlass(
-                                    padding: const EdgeInsets.all(12),
-                                    borderRadius: BorderRadius.circular(18),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 10),
+                                    borderRadius: BorderRadius.circular(16),
                                     child: _buildTelemetryTile(
                                       context,
-                                      label: l10n.readyLabel,
-                                      value: '$readyCount',
-                                      sub: l10n.balancedSub,
-                                      valueColor: AppColors.accentInk
-                                          .resolveFrom(context),
+                                      label: l10n.lowStock,
+                                      value: '$lowStockCount',
+                                      sub: l10n.inStock,
+                                      valueColor: lowStockCount > 0
+                                          ? AppColors.accent
+                                              .resolveFrom(context)
+                                          : AppColors.naturalGreen
+                                              .resolveFrom(context),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: GlassPressScale(
+                                child: GestureDetector(
+                                  key: const ValueKey('kpi_catalog_reset'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    LabHaptics.selection();
+                                    setState(() {
+                                      _filter = 'all';
+                                      _onlyIfraAlerts = false;
+                                    });
+                                  },
                                   child: LiquidGlass(
-                                    padding: const EdgeInsets.all(12),
-                                    borderRadius: BorderRadius.circular(18),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 10),
+                                    borderRadius: BorderRadius.circular(16),
                                     child: _buildTelemetryTile(
                                       context,
-                                      label: l10n.edp,
-                                      value: '$avgConc%',
-                                      sub: l10n.concentrationTarget,
+                                      label: l10n.tabFormulas,
+                                      value: '${allFormulas.length}',
+                                      sub: '$avgConc% ${l10n.edp}',
                                       valueColor: AppColors.goldAccent
                                           .resolveFrom(context),
                                     ),
                                   ),
                                 ),
-                              ],
+                              ),
                             ),
                           ],
                         ),
@@ -303,31 +354,102 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                                 context, l10n.edt, _filter == 'edt'),
                           },
                           onValueChanged: (v) {
-                            if (v != null) setState(() => _filter = v);
+                            if (v != null) {
+                              LabHaptics.selection();
+                              setState(() => _filter = v);
+                            }
                           },
                         ),
                       ),
                     ),
 
-                    // Formula Cards
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final data = filtered[index];
-                            final isCompliant =
-                                compliance.byFormulaId[data.formula.id] ?? true;
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _buildFormulaCard(
-                                context,
-                                data: data,
-                                isCompliant: isCompliant,
-                              ),
-                            );
-                          },
-                          childCount: filtered.length,
+                    // Animated Formula Cards
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        child: AnimatedSize(
+                          duration:
+                              LabMotion.duration(context, LabMotion.state),
+                          curve: LabMotion.curve,
+                          alignment: Alignment.topCenter,
+                          child: AnimatedSwitcher(
+                            duration:
+                                LabMotion.duration(context, LabMotion.state),
+                            switchInCurve: LabMotion.curve,
+                            switchOutCurve: LabMotion.curve,
+                            child: filtered.isEmpty
+                                ? LiquidGlass(
+                                    key: const ValueKey('empty_filtered'),
+                                    isContentLayer: true,
+                                    padding: const EdgeInsets.all(20),
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          l10n.noMatchingMaterials,
+                                          style:
+                                              AppTypography.headline(context),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          l10n.tryAdjustingSearch,
+                                          textAlign: TextAlign.center,
+                                          style: AppTypography.subheadline(
+                                              context),
+                                        ),
+                                        if (_onlyIfraAlerts ||
+                                            _filter != 'all') ...[
+                                          const SizedBox(height: 12),
+                                          LiquidGlassButton(
+                                            style: LiquidGlassButtonStyle
+                                                .secondary,
+                                            minHeight: 34,
+                                            padding:
+                                                const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 6),
+                                            onPressed: () {
+                                              LabHaptics.selection();
+                                              setState(() {
+                                                _filter = 'all';
+                                                _onlyIfraAlerts = false;
+                                              });
+                                            },
+                                            child: Text(
+                                              l10n.all,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.accentInk
+                                                    .resolveFrom(context),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  )
+                                : Column(
+                                    key: ValueKey(
+                                      '$_filter|$_onlyIfraAlerts|${query.isNotEmpty}|${filtered.length}',
+                                    ),
+                                    children: [
+                                      for (final data in filtered)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 10),
+                                          child: _buildFormulaCard(
+                                            context,
+                                            data: data,
+                                            isCompliant:
+                                                compliance.byFormulaId[
+                                                        data.formula.id] ??
+                                                    true,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -365,11 +487,20 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
             color: AppColors.tertiaryLabel.resolveFrom(context),
           ),
         ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: AppTypography.precisionNumber(context, fontSize: 19)
-              .copyWith(color: valueColor),
+        const SizedBox(height: 2),
+        AnimatedSwitcher(
+          duration: LabMotion.duration(context, LabMotion.state),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            key: ValueKey(value),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.precisionNumber(context, fontSize: 18.5)
+                  .copyWith(color: valueColor),
+            ),
+          ),
         ),
         Text(
           sub,
@@ -433,100 +564,127 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
         : CupertinoColors.systemRed;
 
     final l10n = context.l10n;
-    final concText = formula.targetConcentrationPercent >= 99.5
-        ? '${l10n.pureConcentrate} • 100%'
-        : '${l10n.eauDeParfum} • ${formula.targetConcentrationPercent.toStringAsFixed(0)}%';
+    final conc = formula.targetConcentrationPercent;
+    final concText = conc >= 99.5
+        ? 'Conc • 100%'
+        : conc <= 7
+            ? 'EdC • ${conc.toStringAsFixed(0)}%'
+            : conc <= 15
+                ? '${l10n.edt} • ${conc.toStringAsFixed(0)}%'
+                : conc <= 24
+                    ? '${l10n.edp} • ${conc.toStringAsFixed(0)}%'
+                    : 'Extrait • ${conc.toStringAsFixed(0)}%';
+    final hasLowStock = items.any((r) => r.material.stockGrams <= 0.5);
 
-    return GestureDetector(
-      onTap: () => _openDetail(context, formula.id),
-      child: LiquidGlass(
-        isContentLayer: true,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        borderRadius: BorderRadius.circular(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Row 1: Title + Version + IFRA badge + Compound pill
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          formula.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: RegExp(r'[\u0600-\u06FF]')
-                                  .hasMatch(formula.name)
-                              ? TextDirection.rtl
-                              : TextDirection.ltr,
-                          style: AppTypography.atelierCardTitle(context,
-                              fontSize: 17.5),
+    return GlassPressScale(
+      child: GestureDetector(
+        onTap: () {
+          LabHaptics.selection();
+          _openDetail(context, formula.id);
+        },
+        child: LiquidGlass(
+          isContentLayer: true,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          borderRadius: BorderRadius.circular(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Row 1: Title + Version + IFRA badge + Low-Stock indicator + Compound pill
+              Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            formula.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: RegExp(r'[\u0600-\u06FF]')
+                                    .hasMatch(formula.name)
+                                ? TextDirection.rtl
+                                : TextDirection.ltr,
+                            style: AppTypography.atelierCardTitle(context,
+                                fontSize: 17.5),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 5, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: AppColors.recessedWell.resolveFrom(context),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                                color: AppColors.cardBorder.resolveFrom(context),
+                                width: 0.5),
+                          ),
+                          child: Text(
+                            formula.version.startsWith('v')
+                                ? formula.version
+                                : 'v${formula.version}',
+                            style: AppTypography.monoData(
+                              context,
+                              fontSize: 10,
+                              color: AppColors.accentInk.resolveFrom(context),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          isCompliant
+                              ? CupertinoIcons.checkmark_shield_fill
+                              : CupertinoIcons.exclamationmark_triangle_fill,
+                          size: 13,
+                          color: statusColor,
+                        ),
+                        if (hasLowStock) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            key: ValueKey('formula_low_stock_${formula.id}'),
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.resolveFrom(context),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (items.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    GlassPressScale(
+                      child: LiquidGlassButton(
+                        style: LiquidGlassButtonStyle.secondary,
+                        minHeight: 28,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 5, vertical: 1.5),
-                        decoration: BoxDecoration(
-                          color: AppColors.recessedWell.resolveFrom(context),
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(
-                              color: AppColors.cardBorder.resolveFrom(context),
-                              width: 0.5),
-                        ),
-                        child: Text(
-                          formula.version.startsWith('v')
-                              ? formula.version
-                              : 'v${formula.version}',
-                          style: AppTypography.monoData(
+                            horizontal: 11, vertical: 4),
+                        borderRadius: BorderRadius.circular(14),
+                        onPressed: () {
+                          LabHaptics.selection();
+                          Navigator.push(
                             context,
-                            fontSize: 10,
+                            CupertinoPageRoute(
+                              builder: (_) => BenchCompoundingScreen(
+                                  formulaWithMaterials: data),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          l10n.compound,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.accentInk.resolveFrom(context),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Icon(
-                        isCompliant
-                            ? CupertinoIcons.checkmark_shield_fill
-                            : CupertinoIcons.exclamationmark_triangle_fill,
-                        size: 13,
-                        color: statusColor,
-                      ),
-                    ],
-                  ),
-                ),
-                if (items.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  LiquidGlassButton(
-                    style: LiquidGlassButtonStyle.secondary,
-                    minHeight: 28,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-                    borderRadius: BorderRadius.circular(14),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (_) =>
-                              BenchCompoundingScreen(formulaWithMaterials: data),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      l10n.compound,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accentInk.resolveFrom(context),
-                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
+              ),
 
             const SizedBox(height: 5),
 
@@ -594,6 +752,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
