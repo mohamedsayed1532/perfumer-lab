@@ -11,6 +11,7 @@ import 'package:perfumery_lab/core/theme/glass_skeleton.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/fuzzy_search.dart';
 import 'package:perfumery_lab/features/utilities/presentation/qr_scanner_screen.dart';
+
 import '../data/materials_repository.dart';
 import 'material_detail_sheet.dart';
 
@@ -72,63 +73,77 @@ class _MaterialsListScreenState extends State<MaterialsListScreen> {
               transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.rawMaterialsTitle),
-              trailing: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () async {
-                  final code = await Navigator.push<String>(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (_) => const QrScannerScreen(),
-                    ),
-                  );
-                  if (code == null || !mounted) return;
-                  final clean = code.startsWith('perflab:material:')
-                      ? code.replaceFirst('perflab:material:', '')
-                      : code;
-                  _applySearchImmediate(clean);
-                },
-                child: Icon(
-                  CupertinoIcons.qrcode_viewfinder,
-                  size: 24,
-                  color: AppColors.accent.resolveFrom(context),
+              trailing: Semantics(
+                button: true,
+                label: l10n.scanBottleBatchQrTitle,
+                child: CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () async {
+                    final code = await Navigator.push<String>(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (_) => const QrScannerScreen(),
+                      ),
+                    );
+                    if (code == null || !mounted) return;
+                    final clean = code.startsWith('perflab:material:')
+                        ? code.replaceFirst('perflab:material:', '')
+                        : code;
+                    _applySearchImmediate(clean);
+                  },
+                  child: Icon(
+                    CupertinoIcons.qrcode_viewfinder,
+                    size: 24,
+                    color: AppColors.accent.resolveFrom(context),
+                  ),
                 ),
               ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: LiquidGlassSearchField(
-                focusNode: _searchFocusNode,
-                placeholder: l10n.searchRawMaterials,
-                onChanged: _onSearchChanged,
-                onSubmitted: _applySearchImmediate,
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: LiquidGlassSearchField(
+                  focusNode: _searchFocusNode,
+                  placeholder: l10n.searchRawMaterials,
+                  onChanged: _onSearchChanged,
+                  onSubmitted: _applySearchImmediate,
+                ),
               ),
             ),
-          ),
-          _MaterialsSliverBody(
-            searchQueryListenable: _searchQuery,
-            selectedFilter: _selectedFilter,
-            filterBar: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: LiquidGlassSegmentedControl<String>(
-                groupValue: _selectedFilter,
-                children: {
-                  'all': _buildSegmentLabel(l10n.all, _selectedFilter == 'all'),
-                  'top': _buildSegmentLabel(l10n.topShort, _selectedFilter == 'top'),
-                  'heart':
-                      _buildSegmentLabel(l10n.heartShort, _selectedFilter == 'heart'),
-                  'base':
-                      _buildSegmentLabel(l10n.baseShort, _selectedFilter == 'base'),
-                },
-                onValueChanged: (val) {
-                  if (val != null) setState(() => _selectedFilter = val);
-                },
+            _MaterialsSliverBody(
+              searchQueryListenable: _searchQuery,
+              selectedFilter: _selectedFilter,
+              filterBar: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: LiquidGlassSegmentedControl<String>(
+                  groupValue: _selectedFilter,
+                  children: {
+                    'all': _buildSegmentLabel(
+                      l10n.all,
+                      _selectedFilter == 'all',
+                    ),
+                    'top': _buildSegmentLabel(
+                      l10n.topShort,
+                      _selectedFilter == 'top',
+                    ),
+                    'heart': _buildSegmentLabel(
+                      l10n.heartShort,
+                      _selectedFilter == 'heart',
+                    ),
+                    'base': _buildSegmentLabel(
+                      l10n.baseShort,
+                      _selectedFilter == 'base',
+                    ),
+                  },
+                  onValueChanged: (val) {
+                    if (val != null) setState(() => _selectedFilter = val);
+                  },
+                ),
               ),
             ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 100)),
-        ],
-       ),
+            const SliverToBoxAdapter(child: SizedBox(height: 100)),
+          ],
+        ),
       ),
     );
   }
@@ -168,14 +183,15 @@ class _MaterialsSliverBody extends ConsumerWidget {
 
     return materialsAsync.when(
       data: (materials) {
-        final lowStockCount =
-            materials.where((m) => m.stockGrams <= 0.5).length;
+        final lowStockCount = materials
+            .where((m) => m.stockGrams <= 0.5)
+            .length;
         final inStockCount = materials.length - lowStockCount;
         final byNote = selectedFilter == 'all'
             ? materials
             : materials
-                .where((m) => m.pyramidNote.toLowerCase() == selectedFilter)
-                .toList();
+                  .where((m) => m.pyramidNote.toLowerCase() == selectedFilter)
+                  .toList();
 
         return ValueListenableBuilder<String>(
           valueListenable: searchQueryListenable,
@@ -201,7 +217,9 @@ class _MaterialsSliverBody extends ConsumerWidget {
                         Expanded(
                           child: LiquidGlass(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: _buildOrganStatTile(
                               context,
@@ -215,14 +233,17 @@ class _MaterialsSliverBody extends ConsumerWidget {
                         Expanded(
                           child: LiquidGlass(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: _buildOrganStatTile(
                               context,
                               label: l10n.inStock,
                               value: '$inStockCount',
-                              color:
-                                  AppColors.naturalGreen.resolveFrom(context),
+                              color: AppColors.naturalGreen.resolveFrom(
+                                context,
+                              ),
                             ),
                           ),
                         ),
@@ -230,7 +251,9 @@ class _MaterialsSliverBody extends ConsumerWidget {
                         Expanded(
                           child: LiquidGlass(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                             child: _buildOrganStatTile(
                               context,
@@ -239,8 +262,9 @@ class _MaterialsSliverBody extends ConsumerWidget {
                               showDot: lowStockCount > 0,
                               color: lowStockCount > 0
                                   ? AppColors.accent.resolveFrom(context)
-                                  : AppColors.secondaryLabel
-                                      .resolveFrom(context),
+                                  : AppColors.secondaryLabel.resolveFrom(
+                                      context,
+                                    ),
                             ),
                           ),
                         ),
@@ -294,7 +318,8 @@ class _MaterialsSliverBody extends ConsumerWidget {
                                 Container(
                                   height: 0.5,
                                   margin: const EdgeInsets.symmetric(
-                                      horizontal: 14),
+                                    horizontal: 14,
+                                  ),
                                   color: AppColors.separator
                                       .resolveFrom(context)
                                       .withValues(alpha: 0.35),
@@ -312,9 +337,8 @@ class _MaterialsSliverBody extends ConsumerWidget {
         );
       },
       loading: () => const MaterialsSkeletonSliver(),
-      error: (err, _) => SliverFillRemaining(
-        child: Center(child: Text('Error: $err')),
-      ),
+      error: (err, _) =>
+          SliverFillRemaining(child: Center(child: Text('Error: $err'))),
     );
   }
 
@@ -333,8 +357,10 @@ class _MaterialsSliverBody extends ConsumerWidget {
           children: [
             Text(
               value,
-              style: AppTypography.precisionNumber(context, fontSize: 19)
-                  .copyWith(color: color),
+              style: AppTypography.precisionNumber(
+                context,
+                fontSize: 19,
+              ).copyWith(color: color),
             ),
             if (showDot)
               Container(
@@ -417,8 +443,10 @@ class _MaterialsSliverBody extends ConsumerWidget {
                           item.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.atelierCardTitle(context,
-                              fontSize: 16),
+                          style: AppTypography.atelierCardTitle(
+                            context,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                     ],

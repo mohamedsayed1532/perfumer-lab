@@ -27,7 +27,7 @@ void main() {
     expect(find.text('New Material'), findsOneWidget);
     expect(find.text('Material Name *'), findsOneWidget);
     expect(find.text('CAS Number'), findsOneWidget);
-    expect(find.text('Accord identity'), findsOneWidget);
+    expect(find.text('Material identity'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
   });

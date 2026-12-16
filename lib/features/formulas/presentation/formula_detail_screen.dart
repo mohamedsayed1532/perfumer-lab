@@ -18,6 +18,7 @@ import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/aging/presentation/blotter_timer_screen.dart';
 import 'package:perfumery_lab/features/materials/data/materials_repository.dart';
 import 'package:perfumery_lab/features/utilities/presentation/bottle_qr_label_sheet.dart';
+
 import '../data/formula_pdf_exporter.dart';
 import '../data/formulas_repository.dart';
 import 'accords_library_screen.dart';
@@ -49,8 +50,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _formulaStream =
-        ref.read(formulasRepositoryProvider).watchFormulaWithItems(widget.formulaId);
+    _formulaStream = ref
+        .read(formulasRepositoryProvider)
+        .watchFormulaWithItems(widget.formulaId);
   }
 
   @override
@@ -133,23 +135,31 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Builder(
-                    builder: (btnCtx) => CupertinoButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () =>
-                          _showMoreActionsSheet(btnCtx, ref, data),
-                      child: const Icon(
-                        CupertinoIcons.ellipsis_circle,
-                        size: 22,
+                  Semantics(
+                    button: true,
+                    label: context.l10n.tabMore,
+                    child: Builder(
+                      builder: (btnCtx) => CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () =>
+                            _showMoreActionsSheet(btnCtx, ref, data),
+                        child: const Icon(
+                          CupertinoIcons.ellipsis_circle,
+                          size: 22,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () =>
-                        _showAddIngredientSheet(context, formula.id),
-                    child: const Icon(CupertinoIcons.add, size: 24),
+                  Semantics(
+                    button: true,
+                    label: context.l10n.addIngredientTitle,
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () =>
+                          _showAddIngredientSheet(context, formula.id),
+                      child: const Icon(CupertinoIcons.add, size: 24),
+                    ),
                   ),
                 ],
               ),
@@ -162,409 +172,519 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                       child: Column(
                         children: [
                           // Centered Hero Concentration Dial + Compact Integrity Pill
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: Column(
-                      children: [
-                        Center(
-                          child: GestureDetector(
-                            onTap: () => _showConcentrationDialSheet(
-                                context, ref, formula),
-                            child: ConcentrationDialRing(
-                              valuePercent: formula.targetConcentrationPercent,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        LiquidGlass(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 9),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${totalPpt.toStringAsFixed(1)} / 1,000 ppt',
-                                style: AppTypography.monoData(
-                                  context,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                l10n.balancedPercent(
-                                    totalPercent.toStringAsFixed(1)),
-                                style: AppTypography.monoData(
-                                  context,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.naturalGreen
-                                      .resolveFrom(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Liquid Glass Section Switcher (Formulas | Pyramid | IFRA)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                    child: LiquidGlassSegmentedControl<int>(
-                      groupValue: _detailSection,
-                      children: {
-                        0: _buildModeTab(
-                            l10n.tabFormulas, _detailSection == 0),
-                        1: _buildModeTab(
-                            l10n.pyramidTabLabel, _detailSection == 1),
-                        2: _buildModeTab(
-                            l10n.ifra51st, _detailSection == 2),
-                      },
-                      onValueChanged: (v) {
-                        if (v != null) setState(() => _detailSection = v);
-                      },
-                    ),
-                  ),
-
-                  // IFRA 51st Amendment Safety Banner + Category Selector
-                  if (_detailSection == 2)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.ifraComplianceCheck,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.tertiaryLabel
-                                    .resolveFrom(context),
-                              ),
-                            ),
-                            Builder(
-                              builder: (catCtx) => GestureDetector(
-                                onTap: () => _pickIfraCategory(catCtx),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 9, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: AppColors.secondarySystemBackground
-                                      .resolveFrom(context),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.cardBorder
-                                        .resolveFrom(context),
-                                    width: 0.75,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                            child: Column(
+                              children: [
+                                Center(
+                                  child: GestureDetector(
+                                    onTap: () => _showConcentrationDialSheet(
+                                      context,
+                                      ref,
+                                      formula,
+                                    ),
+                                    child: ConcentrationDialRing(
+                                      valuePercent:
+                                          formula.targetConcentrationPercent,
+                                    ),
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _ifraCategory,
-                                      style: AppTypography.monoData(
-                                        context,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.accentInk
-                                            .resolveFrom(context),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      CupertinoIcons.chevron_up_chevron_down,
-                                      size: 11,
-                                      color: AppColors.accentInk
-                                          .resolveFrom(context),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        IfraSafetyBanner(
-                          evaluation: ifraEvaluation,
-                          targetConcentrationPercent:
-                              formula.targetConcentrationPercent,
-                          categoryKey: _ifraCategory,
-                        ),
-                        Builder(
-                          builder: (context) {
-                            final advisories = StabilityAdvisorService.evaluate(
-                              items,
-                              targetConcentrationPercent:
-                                  formula.targetConcentrationPercent,
-                            );
-                            if (advisories.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Column(
-                                  children: advisories.map((w) {
-                                    final l = context.l10n;
-                                    final (wTitle, wDetail) = switch (w.kind) {
-                                      StabilityWarningKind.schiffBase => (
-                                        l.stabilitySchiffTitle,
-                                        l.stabilitySchiffDetail,
-                                      ),
-                                      StabilityWarningKind.highVanillin => (
-                                        l.stabilityVanillinTitle,
-                                        l.stabilityVanillinDetail,
-                                      ),
-                                      StabilityWarningKind.aldehydeOxidation => (
-                                        l.stabilityAldehydeTitle,
-                                        l.stabilityAldehydeDetail,
-                                      ),
-                                      StabilityWarningKind
-                                          .lowStrengthCloudiness =>
-                                        (
-                                          l.stabilityCloudinessTitle,
-                                          l.stabilityCloudinessDetail,
-                                        ),
-                                      null => (w.title, w.detail),
-                                    };
-                                    return Container(
-                                      width: double.infinity,
-                                      margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 7),
-                                      decoration: BoxDecoration(
-                                        color: (w.isHighRisk
-                                                ? CupertinoColors.systemRed
-                                                : CupertinoColors.systemOrange)
-                                            .withValues(alpha: 0.14),
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: (w.isHighRisk
-                                                  ? CupertinoColors.systemRed
-                                                  : CupertinoColors
-                                                      .systemOrange)
-                                              .withValues(alpha: 0.45),
-                                          width: 0.6,
+                                const SizedBox(height: 12),
+                                LiquidGlass(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 9,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '${totalPpt.toStringAsFixed(1)} / 1,000 ppt',
+                                        style: AppTypography.monoData(
+                                          context,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
-                                      child: Text(
-                                        '$wTitle: $wDetail',
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          color: AppColors.label
+                                      Text(
+                                        l10n.balancedPercent(
+                                          totalPercent.toStringAsFixed(1),
+                                        ),
+                                        style: AppTypography.monoData(
+                                          context,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.naturalGreen
                                               .resolveFrom(context),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Olfactory Balance Bar
-                  if (_detailSection == 0 || _detailSection == 1)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: OlfactoryPyramidBar(formulaData: data),
-                  ),
-
-                  // Aggregated Formula Odor Profile Breakdown
-                  if (_detailSection == 1)
-                  Builder(
-                    builder: (context) {
-                      final odorSlices = computeFormulaOdorBreakdown(
-                        items.map((e) => (
-                              partsPerThousand: e.item.partsPerThousand,
-                              odorProfilesJson: e.material.odorProfilesJson,
-                            )),
-                      );
-                      if (odorSlices.isEmpty) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                        child: LiquidGlass(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.formulaOdorProfileTitle,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.tertiaryLabel
-                                      .resolveFrom(context),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: SizedBox(
-                                  height: 6,
-                                  child: Row(
-                                    children: odorSlices.map((s) {
-                                      final flex = (s.weightPercent * 10)
-                                          .round()
-                                          .clamp(1, 1000);
-                                      return Expanded(
-                                        flex: flex,
-                                        child: Container(
-                                          color: parseOdorColor(s.colorHex),
-                                        ),
-                                      );
-                                    }).toList(),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 6,
-                                runSpacing: 5,
-                                children: odorSlices.take(5).map((s) {
-                                  final c = parseOdorColor(s.colorHex);
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: c.withValues(alpha: 0.14),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(
-                                        color: c.withValues(alpha: 0.45),
-                                        width: 0.6,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      '${s.family} ${s.weightPercent.toStringAsFixed(0)}%',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.label
-                                            .resolveFrom(context),
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                              if (odorSlices.length >= 3) ...[
-                                const SizedBox(height: 12),
-                                Builder(
-                                  builder: (context) {
-                                    final topSlices =
-                                        odorSlices.take(6).toList();
-                                    final maxPct = topSlices.fold<double>(
-                                      1.0,
-                                      (m, s) => s.weightPercent > m
-                                          ? s.weightPercent
-                                          : m,
-                                    );
-                                    return OdorRadarChart(
-                                      axes: topSlices
-                                          .map(
-                                            (s) => OdorRadarAxis(
-                                              label: s.family,
-                                              value: s.weightPercent / maxPct,
-                                            ),
-                                          )
-                                          .toList(),
-                                    );
-                                  },
-                                ),
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
 
-                  if (_detailSection == 0 && items.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                      child: LiquidGlassSegmentedControl<String>(
-                        groupValue: _viewMode,
-                        children: {
-                          'ppt': _buildModeTab(l10n.partsPer1000, _viewMode == 'ppt'),
-                          'grams': _buildModeTab(l10n.weight100g, _viewMode == 'grams'),
-                          'active': _buildModeTab(l10n.pureActive, _viewMode == 'active'),
-                        },
-                        onValueChanged: (v) {
-                          if (v != null) setState(() => _viewMode = v);
-                        },
-                      ),
-                    ),
-
-                  const SizedBox(height: 2),
-
-                  // Ingredients List grouped by Top / Heart / Base
-                  if (_detailSection == 0)
-                  if (items.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 32),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              CupertinoIcons.list_bullet_indent,
-                              size: 48,
-                              color:
-                                  AppColors.tertiaryLabel.resolveFrom(context),
+                          // Liquid Glass Section Switcher (Formulas | Pyramid | IFRA)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                            child: LiquidGlassSegmentedControl<int>(
+                              groupValue: _detailSection,
+                              children: {
+                                0: _buildModeTab(
+                                  l10n.tabFormulas,
+                                  _detailSection == 0,
+                                ),
+                                1: _buildModeTab(
+                                  l10n.pyramidTabLabel,
+                                  _detailSection == 1,
+                                ),
+                                2: _buildModeTab(
+                                  l10n.ifra51st,
+                                  _detailSection == 2,
+                                ),
+                              },
+                              onValueChanged: (v) {
+                                if (v != null)
+                                  setState(() => _detailSection = v);
+                              },
                             ),
-                            const SizedBox(height: 12),
-                            Text(l10n.noIngredientsYet,
-                                style: AppTypography.headline(context)),
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.noIngredientsHint,
-                              style: AppTypography.subheadline(context),
-                            ),
-                            const SizedBox(height: 16),
-                            CupertinoButton.filled(
+                          ),
+
+                          // IFRA 51st Amendment Safety Banner + Category Selector
+                          if (_detailSection == 2)
+                            Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 10),
-                              borderRadius: BorderRadius.circular(12),
-                              onPressed: () =>
-                                  _showAddIngredientSheet(context, formula.id),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              child: Column(
                                 children: [
-                                  Icon(CupertinoIcons.add,
-                                      size: 18,
-                                      color: AppColors.onAccent(context)),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    l10n.addIngredientTitle,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.onAccent(context),
-                                    ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        l10n.ifraComplianceCheck,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.tertiaryLabel
+                                              .resolveFrom(context),
+                                        ),
+                                      ),
+                                      Builder(
+                                        builder: (catCtx) => GestureDetector(
+                                          onTap: () =>
+                                              _pickIfraCategory(catCtx),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 9,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors
+                                                  .secondarySystemBackground
+                                                  .resolveFrom(context),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: AppColors.cardBorder
+                                                    .resolveFrom(context),
+                                                width: 0.75,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  _ifraCategory,
+                                                  style: AppTypography.monoData(
+                                                    context,
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors.accentInk
+                                                        .resolveFrom(context),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Icon(
+                                                  CupertinoIcons
+                                                      .chevron_up_chevron_down,
+                                                  size: 11,
+                                                  color: AppColors.accentInk
+                                                      .resolveFrom(context),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  IfraSafetyBanner(
+                                    evaluation: ifraEvaluation,
+                                    targetConcentrationPercent:
+                                        formula.targetConcentrationPercent,
+                                    categoryKey: _ifraCategory,
+                                  ),
+                                  Builder(
+                                    builder: (context) {
+                                      final advisories =
+                                          StabilityAdvisorService.evaluate(
+                                            items,
+                                            targetConcentrationPercent: formula
+                                                .targetConcentrationPercent,
+                                          );
+                                      if (advisories.isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Column(
+                                          children: advisories.map((w) {
+                                            final l = context.l10n;
+                                            final (
+                                              wTitle,
+                                              wDetail,
+                                            ) = switch (w.kind) {
+                                              StabilityWarningKind.schiffBase =>
+                                                (
+                                                  l.stabilitySchiffTitle,
+                                                  l.stabilitySchiffDetail,
+                                                ),
+                                              StabilityWarningKind
+                                                  .highVanillin =>
+                                                (
+                                                  l.stabilityVanillinTitle,
+                                                  l.stabilityVanillinDetail,
+                                                ),
+                                              StabilityWarningKind
+                                                  .aldehydeOxidation =>
+                                                (
+                                                  l.stabilityAldehydeTitle,
+                                                  l.stabilityAldehydeDetail,
+                                                ),
+                                              StabilityWarningKind
+                                                  .lowStrengthCloudiness =>
+                                                (
+                                                  l.stabilityCloudinessTitle,
+                                                  l.stabilityCloudinessDetail,
+                                                ),
+                                              null => (w.title, w.detail),
+                                            };
+                                            return Container(
+                                              width: double.infinity,
+                                              margin: const EdgeInsets.only(
+                                                bottom: 4,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 7,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    (w.isHighRisk
+                                                            ? CupertinoColors
+                                                                  .systemRed
+                                                            : CupertinoColors
+                                                                  .systemOrange)
+                                                        .withValues(
+                                                          alpha: 0.14,
+                                                        ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color:
+                                                      (w.isHighRisk
+                                                              ? CupertinoColors
+                                                                    .systemRed
+                                                              : CupertinoColors
+                                                                    .systemOrange)
+                                                          .withValues(
+                                                            alpha: 0.45,
+                                                          ),
+                                                  width: 0.6,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                '$wTitle: $wDetail',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: AppColors.label
+                                                      .resolveFrom(context),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else
-                    _buildGroupedIngredientsList(
-                      context,
-                      formula: formula,
-                      items: items,
-                      totalPpt: totalPpt,
-                      ifraService: ifraService,
-                      catalog: catalog,
-                    ),
+
+                          // Olfactory Balance Bar
+                          if (_detailSection == 0 || _detailSection == 1)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                              child: OlfactoryPyramidBar(formulaData: data),
+                            ),
+
+                          // Aggregated Formula Odor Profile Breakdown
+                          if (_detailSection == 1)
+                            Builder(
+                              builder: (context) {
+                                final odorSlices = computeFormulaOdorBreakdown(
+                                  items.map(
+                                    (e) => (
+                                      partsPerThousand: e.item.partsPerThousand,
+                                      odorProfilesJson:
+                                          e.material.odorProfilesJson,
+                                    ),
+                                  ),
+                                );
+                                if (odorSlices.isEmpty)
+                                  return const SizedBox.shrink();
+                                return Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    4,
+                                  ),
+                                  child: LiquidGlass(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.formulaOdorProfileTitle,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.tertiaryLabel
+                                                .resolveFrom(context),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                          child: SizedBox(
+                                            height: 6,
+                                            child: Row(
+                                              children: odorSlices.map((s) {
+                                                final flex =
+                                                    (s.weightPercent * 10)
+                                                        .round()
+                                                        .clamp(1, 1000);
+                                                return Expanded(
+                                                  flex: flex,
+                                                  child: Container(
+                                                    color: parseOdorColor(
+                                                      s.colorHex,
+                                                    ),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Wrap(
+                                          spacing: 6,
+                                          runSpacing: 5,
+                                          children: odorSlices.take(5).map((s) {
+                                            final c = parseOdorColor(
+                                              s.colorHex,
+                                            );
+                                            return Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: c.withValues(
+                                                  alpha: 0.14,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: c.withValues(
+                                                    alpha: 0.45,
+                                                  ),
+                                                  width: 0.6,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                '${s.family} ${s.weightPercent.toStringAsFixed(0)}%',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.label
+                                                      .resolveFrom(context),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                        if (odorSlices.length >= 3) ...[
+                                          const SizedBox(height: 12),
+                                          Builder(
+                                            builder: (context) {
+                                              final topSlices = odorSlices
+                                                  .take(6)
+                                                  .toList();
+                                              final maxPct = topSlices
+                                                  .fold<double>(
+                                                    1.0,
+                                                    (m, s) =>
+                                                        s.weightPercent > m
+                                                        ? s.weightPercent
+                                                        : m,
+                                                  );
+                                              return OdorRadarChart(
+                                                axes: topSlices
+                                                    .map(
+                                                      (s) => OdorRadarAxis(
+                                                        label: s.family,
+                                                        value:
+                                                            s.weightPercent /
+                                                            maxPct,
+                                                      ),
+                                                    )
+                                                    .toList(),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                          if (_detailSection == 0 && items.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                              child: LiquidGlassSegmentedControl<String>(
+                                groupValue: _viewMode,
+                                children: {
+                                  'ppt': _buildModeTab(
+                                    l10n.partsPer1000,
+                                    _viewMode == 'ppt',
+                                  ),
+                                  'grams': _buildModeTab(
+                                    l10n.weight100g,
+                                    _viewMode == 'grams',
+                                  ),
+                                  'active': _buildModeTab(
+                                    l10n.pureActive,
+                                    _viewMode == 'active',
+                                  ),
+                                },
+                                onValueChanged: (v) {
+                                  if (v != null) setState(() => _viewMode = v);
+                                },
+                              ),
+                            ),
+
+                          const SizedBox(height: 2),
+
+                          // Ingredients List grouped by Top / Heart / Base
+                          if (_detailSection == 0)
+                            if (items.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 32,
+                                ),
+                                child: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.list_bullet_indent,
+                                        size: 48,
+                                        color: AppColors.tertiaryLabel
+                                            .resolveFrom(context),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        l10n.noIngredientsYet,
+                                        style: AppTypography.headline(context),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        l10n.noIngredientsHint,
+                                        style: AppTypography.subheadline(
+                                          context,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      CupertinoButton.filled(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 20,
+                                          vertical: 10,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                        onPressed: () =>
+                                            _showAddIngredientSheet(
+                                              context,
+                                              formula.id,
+                                            ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.add,
+                                              size: 18,
+                                              color: AppColors.onAccent(
+                                                context,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              l10n.addIngredientTitle,
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.onAccent(
+                                                  context,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              _buildGroupedIngredientsList(
+                                context,
+                                formula: formula,
+                                items: items,
+                                totalPpt: totalPpt,
+                                ifraService: ifraService,
+                                catalog: catalog,
+                              ),
                         ],
                       ),
                     ),
@@ -573,7 +693,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                       decoration: BoxDecoration(
-                        color: CupertinoTheme.brightnessOf(context) ==
+                        color:
+                            CupertinoTheme.brightnessOf(context) ==
                                 Brightness.dark
                             ? const Color(0xD90A0D14)
                             : const Color(0xE6EEF3F8),
@@ -591,16 +712,20 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           LiquidGlassButton(
                             style: LiquidGlassButtonStyle.secondary,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                             borderRadius: BorderRadius.circular(14),
                             onPressed: () =>
                                 _showAddIngredientSheet(context, formula.id),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(CupertinoIcons.add,
-                                    size: 16,
-                                    color: AppColors.label.resolveFrom(context)),
+                                Icon(
+                                  CupertinoIcons.add,
+                                  size: 16,
+                                  color: AppColors.label.resolveFrom(context),
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   l10n.addIngredientBtn,
@@ -832,9 +957,13 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   }
 
   String _formatSectionTotal(
-      List<FormulaItemWithMaterial> rows, double totalPpt) {
-    final sumPpt =
-        rows.fold<double>(0.0, (sum, r) => sum + r.item.partsPerThousand);
+    List<FormulaItemWithMaterial> rows,
+    double totalPpt,
+  ) {
+    final sumPpt = rows.fold<double>(
+      0.0,
+      (sum, r) => sum + r.item.partsPerThousand,
+    );
     final pct = totalPpt > 0 ? (sumPpt / totalPpt) * 100.0 : 0.0;
     return '${sumPpt.toStringAsFixed(1)} ppt • ${pct.toStringAsFixed(0)}%';
   }
@@ -865,7 +994,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
         : officialLimit;
 
     final hasIfraLimit =
-        isProhibited || (effectiveMaxPercent != null && effectiveMaxPercent > 0);
+        isProhibited ||
+        (effectiveMaxPercent != null && effectiveMaxPercent > 0);
     final skinExposure = hasIfraLimit
         ? ifraService.calculateSkinExposure(
             partsPerThousand: item.partsPerThousand,
@@ -874,7 +1004,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
             targetConcentrationPercent: formula.targetConcentrationPercent,
           )
         : 0.0;
-    final isOverIfra = isProhibited ||
+    final isOverIfra =
+        isProhibited ||
         (effectiveMaxPercent != null &&
             effectiveMaxPercent > 0 &&
             skinExposure > (effectiveMaxPercent + 0.00001));
@@ -883,8 +1014,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     String secondaryMetric;
     switch (_viewMode) {
       case 'grams':
-        final gramsIn100 =
-            totalPpt > 0 ? (item.partsPerThousand / totalPpt) * 100.0 : 0.0;
+        final gramsIn100 = totalPpt > 0
+            ? (item.partsPerThousand / totalPpt) * 100.0
+            : 0.0;
         primaryMetric = '${gramsIn100.toStringAsFixed(2)} g';
         secondaryMetric = '${item.partsPerThousand.toStringAsFixed(1)} ppt';
         break;
@@ -939,8 +1071,10 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           mat.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.atelierCardTitle(context,
-                              fontSize: 15.5),
+                          style: AppTypography.atelierCardTitle(
+                            context,
+                            fontSize: 15.5,
+                          ),
                         ),
                       ),
                     ],
@@ -979,17 +1113,17 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                               isProhibited
                                   ? context.l10n.ifra51stProhibited
                                   : (isOverIfra
-                                      ? context.l10n.ifraViolationShort(
-                                          skinExposure.toStringAsFixed(2),
-                                          effectiveMaxPercent!
-                                              .toStringAsFixed(2),
-                                        )
-                                      : context.l10n.ifraSafeShort(
-                                          _ifraCategory,
-                                          skinExposure.toStringAsFixed(2),
-                                          effectiveMaxPercent!
-                                              .toStringAsFixed(2),
-                                        )),
+                                        ? context.l10n.ifraViolationShort(
+                                            skinExposure.toStringAsFixed(2),
+                                            effectiveMaxPercent!
+                                                .toStringAsFixed(2),
+                                          )
+                                        : context.l10n.ifraSafeShort(
+                                            _ifraCategory,
+                                            skinExposure.toStringAsFixed(2),
+                                            effectiveMaxPercent!
+                                                .toStringAsFixed(2),
+                                          )),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1183,7 +1317,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
               final accordTotal = accord.totalPpt;
               if (accordTotal <= 0) return;
               final factor = row.item.partsPerThousand / accordTotal;
-              await ref.read(formulasRepositoryProvider).explodeAccordInFormula(
+              await ref
+                  .read(formulasRepositoryProvider)
+                  .explodeAccordInFormula(
                     formulaId: formulaId,
                     accordItemId: row.item.id,
                     parts: accord.ingredients
@@ -1191,7 +1327,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                           (i) => (
                             materialId: i.materialId,
                             ppt: double.parse(
-                                (i.ppt * factor).toStringAsFixed(2)),
+                              (i.ppt * factor).toStringAsFixed(2),
+                            ),
                             dilutionPercent: i.dilutionPercent,
                           ),
                         )
@@ -1227,13 +1364,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     final materialId = const Uuid().v4();
     final accordName = context.l10n.accordSuffix(data.formula.name);
     final totalPpt = data.totalPpt > 0 ? data.totalPpt : 1000.0;
-    final weightedCost = data.items.fold<double>(
+    final weightedCost =
+        data.items.fold<double>(
           0.0,
           (sum, e) => sum + (e.item.partsPerThousand * e.material.costPerGram),
         ) /
         totalPpt;
 
-    await ref.read(materialsRepositoryProvider).createOrUpdateMaterial(
+    await ref
+        .read(materialsRepositoryProvider)
+        .createOrUpdateMaterial(
           MaterialsCompanion.insert(
             id: materialId,
             name: accordName,
@@ -1243,7 +1383,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           ),
         );
 
-    await ref.read(accordsProvider.notifier).saveAccord(
+    await ref
+        .read(accordsProvider.notifier)
+        .saveAccord(
           SavedAccord(
             id: accordId,
             name: accordName,
@@ -1277,10 +1419,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
   ) {
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => AddOrEditIngredientSheet(
-        formulaId: formulaId,
-        existing: row,
-      ),
+      builder: (ctx) =>
+          AddOrEditIngredientSheet(formulaId: formulaId, existing: row),
     );
   }
 
@@ -1301,10 +1441,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              Text(
-                l10n.duplicateModDesc,
-                style: const TextStyle(fontSize: 12),
-              ),
+              Text(l10n.duplicateModDesc, style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 12),
               CupertinoTextField(
                 controller: nameController,
@@ -1434,8 +1571,9 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                                 .updateFormula(
                                   FormulasCompanion(
                                     id: drift.Value(formula.id),
-                                    targetConcentrationPercent:
-                                        drift.Value(currentPct),
+                                    targetConcentrationPercent: drift.Value(
+                                      currentPct,
+                                    ),
                                     updatedAt: drift.Value(DateTime.now()),
                                   ),
                                 );

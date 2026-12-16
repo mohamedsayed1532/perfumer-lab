@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:drift/drift.dart' as drift;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/core/utils/ocr_picker_helper.dart';
+
 import '../data/materials_repository.dart';
 import 'widgets/ghs_picker.dart';
 import 'widgets/odor_profile_picker_sheet.dart';
@@ -27,7 +29,8 @@ class CreateMaterialSheet extends ConsumerStatefulWidget {
   const CreateMaterialSheet({super.key, this.existing});
 
   @override
-  ConsumerState<CreateMaterialSheet> createState() => _CreateMaterialSheetState();
+  ConsumerState<CreateMaterialSheet> createState() =>
+      _CreateMaterialSheetState();
 }
 
 class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
@@ -48,8 +51,9 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       if (parsed.name != null) _nameController.text = parsed.name!;
       if (parsed.dilutionPercent != null) {
         final d = parsed.dilutionPercent!;
-        _dilutionController.text =
-            d == d.roundToDouble() ? d.toInt().toString() : d.toString();
+        _dilutionController.text = d == d.roundToDouble()
+            ? d.toInt().toString()
+            : d.toString();
       }
       if (parsed.casNumber != null) {
         _casController.text = parsed.casNumber!;
@@ -60,6 +64,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       if (mounted) setState(() => _scanningLabel = false);
     }
   }
+
   bool _suppressFieldCallbacks = false;
   String? _lastAutoAppliedCas;
   String? _autoFilledName;
@@ -111,21 +116,30 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     final mat = widget.existing;
     _nameController = TextEditingController(text: mat?.name ?? '');
     _casController = TextEditingController(text: mat?.casNumber ?? '');
-    _botanicalController = TextEditingController(text: mat?.botanicalName ?? '');
+    _botanicalController = TextEditingController(
+      text: mat?.botanicalName ?? '',
+    );
     _iupacController = TextEditingController(text: mat?.iupacName ?? '');
-    _dilutionController =
-        TextEditingController(text: mat != null ? '${mat.dilutionPercent}' : '100');
-    _densityController =
-        TextEditingController(text: mat?.density != null ? '${mat!.density}' : '');
+    _dilutionController = TextEditingController(
+      text: mat != null ? '${mat.dilutionPercent}' : '100',
+    );
+    _densityController = TextEditingController(
+      text: mat?.density != null ? '${mat!.density}' : '',
+    );
     _odorLifeController = TextEditingController(text: mat?.odorLife ?? '');
     _idealMaxController = TextEditingController(
-        text: mat?.idealMaxPercent != null ? '${mat!.idealMaxPercent}' : '');
-    _stockGramsController =
-        TextEditingController(text: mat != null ? '${mat.stockGrams}' : '0.0');
-    _costPerGramController =
-        TextEditingController(text: mat != null ? '${mat.costPerGram}' : '0.0');
+      text: mat?.idealMaxPercent != null ? '${mat!.idealMaxPercent}' : '',
+    );
+    _stockGramsController = TextEditingController(
+      text: mat != null ? '${mat.stockGrams}' : '0.0',
+    );
+    _costPerGramController = TextEditingController(
+      text: mat != null ? '${mat.costPerGram}' : '0.0',
+    );
     _tgscUrlController = TextEditingController(text: mat?.tgscUrl ?? '');
-    _descriptionController = TextEditingController(text: mat?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: mat?.description ?? '',
+    );
 
     if (mat != null) {
       _pyramidNote = mat.pyramidNote;
@@ -133,9 +147,12 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       _intensity = mat.intensity;
       try {
         _categories = List<String>.from(jsonDecode(mat.categoriesJson));
-        _ghsPictograms = List<String>.from(jsonDecode(mat.hazardPictogramsJson));
-        _odorSelections =
-            MaterialOdorSelection.decodeList(mat.odorProfilesJson);
+        _ghsPictograms = List<String>.from(
+          jsonDecode(mat.hazardPictogramsJson),
+        );
+        _odorSelections = MaterialOdorSelection.decodeList(
+          mat.odorProfilesJson,
+        );
       } catch (_) {}
       _userEditedIdentity = true;
       _userEditedIdealMax = mat.idealMaxPercent != null;
@@ -224,18 +241,21 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       final double? suggestedMax =
           ifra?.numericLimitFor('Cat 4') ?? cat?.idealMaxPercent;
       if (forceOverwrite || !_userEditedIdealMax) {
-        _idealMaxController.text =
-            suggestedMax != null ? suggestedMax.toString() : '';
+        _idealMaxController.text = suggestedMax != null
+            ? suggestedMax.toString()
+            : '';
       }
 
-      final List<String> suggestedHazards =
-          cat != null ? cat.hazards : _hazardsFromIfra(ifra!);
+      final List<String> suggestedHazards = cat != null
+          ? cat.hazards
+          : _hazardsFromIfra(ifra!);
       if (forceOverwrite || !_userEditedSafety) {
         _ghsPictograms = List<String>.from(suggestedHazards);
       }
 
       if (cat != null) {
-        final canUpdateName = forceOverwrite ||
+        final canUpdateName =
+            forceOverwrite ||
             (!_userEditedIdentity &&
                 (_nameController.text.trim().isEmpty ||
                     _nameController.text == _autoFilledName));
@@ -243,14 +263,16 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
           _nameController.text = cat.name;
           _autoFilledName = cat.name;
         }
-        final canUpdateBot = forceOverwrite ||
+        final canUpdateBot =
+            forceOverwrite ||
             _botanicalController.text.trim().isEmpty ||
             _botanicalController.text == _autoFilledBotanical;
         if (canUpdateBot && (cat.botanicalName ?? '').isNotEmpty) {
           _botanicalController.text = cat.botanicalName!;
           _autoFilledBotanical = cat.botanicalName;
         }
-        final canUpdateIupac = forceOverwrite ||
+        final canUpdateIupac =
+            forceOverwrite ||
             _iupacController.text.trim().isEmpty ||
             _iupacController.text == _autoFilledIupac;
         if (canUpdateIupac && (cat.iupacName ?? '').isNotEmpty) {
@@ -349,39 +371,53 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     final companion = MaterialsCompanion(
       id: drift.Value(id),
       name: drift.Value(name),
-      casNumber: drift.Value(_casController.text.trim().isEmpty
-          ? null
-          : _casController.text.trim()),
-      botanicalName: drift.Value(_botanicalController.text.trim().isEmpty
-          ? null
-          : _botanicalController.text.trim()),
-      iupacName: drift.Value(_iupacController.text.trim().isEmpty
-          ? null
-          : _iupacController.text.trim()),
+      casNumber: drift.Value(
+        _casController.text.trim().isEmpty ? null : _casController.text.trim(),
+      ),
+      botanicalName: drift.Value(
+        _botanicalController.text.trim().isEmpty
+            ? null
+            : _botanicalController.text.trim(),
+      ),
+      iupacName: drift.Value(
+        _iupacController.text.trim().isEmpty
+            ? null
+            : _iupacController.text.trim(),
+      ),
       pyramidNote: drift.Value(_pyramidNote),
       categoriesJson: drift.Value(jsonEncode(_categories)),
-      odorProfilesJson:
-          drift.Value(MaterialOdorSelection.encodeList(_odorSelections)),
+      odorProfilesJson: drift.Value(
+        MaterialOdorSelection.encodeList(_odorSelections),
+      ),
       hazardPictogramsJson: drift.Value(jsonEncode(_ghsPictograms)),
-      dilutionPercent:
-          drift.Value(double.tryParse(_dilutionController.text) ?? 100.0),
+      dilutionPercent: drift.Value(
+        double.tryParse(_dilutionController.text) ?? 100.0,
+      ),
       density: drift.Value(double.tryParse(_densityController.text)),
       defaultSolvent: drift.Value(_defaultSolvent),
       intensity: drift.Value(_intensity),
-      odorLife: drift.Value(_odorLifeController.text.trim().isEmpty
-          ? null
-          : _odorLifeController.text.trim()),
+      odorLife: drift.Value(
+        _odorLifeController.text.trim().isEmpty
+            ? null
+            : _odorLifeController.text.trim(),
+      ),
       idealMaxPercent: drift.Value(double.tryParse(_idealMaxController.text)),
-      stockGrams:
-          drift.Value(double.tryParse(_stockGramsController.text) ?? 0.0),
-      costPerGram:
-          drift.Value(double.tryParse(_costPerGramController.text) ?? 0.0),
-      tgscUrl: drift.Value(_tgscUrlController.text.trim().isEmpty
-          ? null
-          : _tgscUrlController.text.trim()),
-      description: drift.Value(_descriptionController.text.trim().isEmpty
-          ? null
-          : _descriptionController.text.trim()),
+      stockGrams: drift.Value(
+        double.tryParse(_stockGramsController.text) ?? 0.0,
+      ),
+      costPerGram: drift.Value(
+        double.tryParse(_costPerGramController.text) ?? 0.0,
+      ),
+      tgscUrl: drift.Value(
+        _tgscUrlController.text.trim().isEmpty
+            ? null
+            : _tgscUrlController.text.trim(),
+      ),
+      description: drift.Value(
+        _descriptionController.text.trim().isEmpty
+            ? null
+            : _descriptionController.text.trim(),
+      ),
       updatedAt: drift.Value(DateTime.now()),
     );
 
@@ -395,20 +431,18 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     final currencyCode = ref.watch(
       appPreferencesProvider.select((p) => p.pricingDefaults.currencyCode),
     );
-    final currencySymbol =
-        const PricingService().currencySymbolFor(currencyCode).trim();
-    ref.listen<AsyncValue<MaterialsCatalogData>>(
-      materialsCatalogProvider,
-      (_, next) {
-        if (next.hasValue) _onCasChanged();
-      },
-    );
-    ref.listen<AsyncValue<IfraCatalogData>>(
-      ifraCatalogProvider,
-      (_, next) {
-        if (next.hasValue) _onCasChanged();
-      },
-    );
+    final currencySymbol = const PricingService()
+        .currencySymbolFor(currencyCode)
+        .trim();
+    ref.listen<AsyncValue<MaterialsCatalogData>>(materialsCatalogProvider, (
+      _,
+      next,
+    ) {
+      if (next.hasValue) _onCasChanged();
+    });
+    ref.listen<AsyncValue<IfraCatalogData>>(ifraCatalogProvider, (_, next) {
+      if (next.hasValue) _onCasChanged();
+    });
 
     return PopScope(
       canPop: !_isDirty,
@@ -423,159 +457,199 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
           navigationBar: CupertinoNavigationBar(
             backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
             middle: Text(
-            widget.existing == null
-                ? context.l10n.newMaterial
-                : context.l10n.editMaterial,
-            style: AppTypography.headline(context),
-          ),
-          leading: CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: () async {
-              final shouldPop = await _onWillPop();
-              if (shouldPop && context.mounted) Navigator.pop(context);
-            },
-            child: Text(context.l10n.cancel),
-          ),
-          trailing: CupertinoButton(
-            padding: EdgeInsets.zero,
-            onPressed: _save,
-            child: Text(
-              context.l10n.save,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              widget.existing == null
+                  ? context.l10n.newMaterial
+                  : context.l10n.editMaterial,
+              style: AppTypography.headline(context),
+            ),
+            leading: CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () async {
+                final shouldPop = await _onWillPop();
+                if (shouldPop && context.mounted) Navigator.pop(context);
+              },
+              child: Text(context.l10n.cancel),
+            ),
+            trailing: CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: _save,
+              child: Text(
+                context.l10n.save,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-        ),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildSectionHeader(context.l10n.accordIdentity),
-                  CupertinoButton(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    minimumSize: Size.zero,
-                    onPressed: _scanningLabel ? null : _scanMaterialLabel,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_scanningLabel)
-                          const CupertinoActivityIndicator(radius: 7)
-                        else
-                          Icon(
-                            CupertinoIcons.viewfinder,
-                            size: 15,
-                            color: AppColors.accent.resolveFrom(context),
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildSectionHeader(context.l10n.materialIdentity),
+                    CupertinoButton(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      minimumSize: Size.zero,
+                      onPressed: _scanningLabel ? null : _scanMaterialLabel,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_scanningLabel)
+                            const CupertinoActivityIndicator(radius: 7)
+                          else
+                            Icon(
+                              CupertinoIcons.viewfinder,
+                              size: 15,
+                              color: AppColors.accent.resolveFrom(context),
+                            ),
+                          const SizedBox(width: 4),
+                          Text(
+                            context.l10n.scanMaterialLabelBtn,
+                            style: AppTypography.caption1(context).copyWith(
+                              color: AppColors.accent.resolveFrom(context),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        const SizedBox(width: 4),
-                        Text(
-                          context.l10n.scanMaterialLabelBtn,
-                          style: AppTypography.caption1(context).copyWith(
-                            color: AppColors.accent.resolveFrom(context),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+                _buildCard([
+                  _buildTextField(
+                    context.l10n.materialNameLabel,
+                    _nameController,
+                    placeholder: 'e.g. Iso E Super, Bergamot Oil',
                   ),
-                ],
-              ),
-              _buildCard([
-                _buildTextField(context.l10n.materialNameLabel, _nameController,
-                    placeholder: 'e.g. Iso E Super, Bergamot Oil'),
-                _buildDivider(),
-                _buildTextField(context.l10n.casNumberLabel, _casController,
-                    placeholder: 'e.g. 54464-57-2'),
-                _buildDivider(),
-                _buildCasLookupRow(),
-                _buildDivider(),
-                _buildTextField(context.l10n.botanicalNameLabel, _botanicalController,
-                    placeholder: 'e.g. Citrus bergamia'),
-                _buildDivider(),
-                _buildTextField(context.l10n.iupacNameLabel, _iupacController,
-                    placeholder: 'Chemical systematic name'),
-              ]),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.olfactoryPyramidNote),
-              PyramidNoteSelector(
-                selectedNote: _pyramidNote,
-                onChanged: (val) {
-                  _markDirty();
-                  setState(() => _pyramidNote = val);
-                },
-              ),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.categoriesSection),
-              _buildCategoriesWrap(),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.odorProfilesSection),
-              _buildOdorProfilesSection(),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.dilutionBenchStock),
-              _buildCard([
-                _buildTextField(context.l10n.stockDilution, _dilutionController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    placeholder: '100 for neat, 10 for 10%'),
-                _buildDivider(),
-                _buildSolventPicker(),
-                _buildDivider(),
-                _buildTextField(context.l10n.stockAvailable, _stockGramsController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    placeholder: 'e.g. 250.00'),
-                _buildDivider(),
-                _buildTextField(
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.casNumberLabel,
+                    _casController,
+                    placeholder: 'e.g. 54464-57-2',
+                  ),
+                  _buildDivider(),
+                  _buildCasLookupRow(),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.botanicalNameLabel,
+                    _botanicalController,
+                    placeholder: 'e.g. Citrus bergamia',
+                  ),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.iupacNameLabel,
+                    _iupacController,
+                    placeholder: 'Chemical systematic name',
+                  ),
+                ]),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.olfactoryPyramidNote),
+                PyramidNoteSelector(
+                  selectedNote: _pyramidNote,
+                  onChanged: (val) {
+                    _markDirty();
+                    setState(() => _pyramidNote = val);
+                  },
+                ),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.categoriesSection),
+                _buildCategoriesWrap(),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.odorProfilesSection),
+                _buildOdorProfilesSection(),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.dilutionBenchStock),
+                _buildCard([
+                  _buildTextField(
+                    context.l10n.stockDilution,
+                    _dilutionController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    placeholder: '100 for neat, 10 for 10%',
+                  ),
+                  _buildDivider(),
+                  _buildSolventPicker(),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.stockAvailable,
+                    _stockGramsController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    placeholder: 'e.g. 250.00',
+                  ),
+                  _buildDivider(),
+                  _buildTextField(
                     context.l10n.costPerGramWithCurrency(currencySymbol),
                     _costPerGramController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    placeholder: '0.15'),
-              ]),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.materialProfile),
-              _buildCard([
-                _buildTextField(context.l10n.densityLabel, _densityController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    placeholder: 'e.g. 0.965'),
-                _buildDivider(),
-                _buildTextField(context.l10n.odorLifeLabel, _odorLifeController,
-                    placeholder: 'e.g. 400 hours'),
-                _buildDivider(),
-                _buildTextField(context.l10n.idealMaxIfra, _idealMaxController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    placeholder: 'e.g. 21.4%'),
-                _buildDivider(),
-                _buildIfraLookupRow(),
-                _buildDivider(),
-                _buildIntensitySlider(),
-              ]),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.safetyClassification),
-              GhsPicker(
-                selected: _ghsPictograms,
-                onChanged: (list) {
-                  _markDirty();
-                  _userEditedSafety = true;
-                  setState(() => _ghsPictograms = list);
-                },
-              ),
-              const SizedBox(height: 24),
-              _buildSectionHeader(context.l10n.referencesNotes),
-              _buildCard([
-                _buildTextField(context.l10n.tgscLink, _tgscUrlController,
-                    placeholder: 'http://www.thegoodscentscompany.com/...'),
-                _buildDivider(),
-                _buildTextField(context.l10n.perfumerNotes, _descriptionController,
-                    maxLines: 4, placeholder: 'Sensory characteristics, pairings...'),
-              ]),
-              const SizedBox(height: 40),
-            ],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    placeholder: '0.15',
+                  ),
+                ]),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.materialProfile),
+                _buildCard([
+                  _buildTextField(
+                    context.l10n.densityLabel,
+                    _densityController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    placeholder: 'e.g. 0.965',
+                  ),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.odorLifeLabel,
+                    _odorLifeController,
+                    placeholder: 'e.g. 400 hours',
+                  ),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.idealMaxIfra,
+                    _idealMaxController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    placeholder: 'e.g. 21.4%',
+                  ),
+                  _buildDivider(),
+                  _buildIfraLookupRow(),
+                  _buildDivider(),
+                  _buildIntensitySlider(),
+                ]),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.safetyClassification),
+                GhsPicker(
+                  selected: _ghsPictograms,
+                  onChanged: (list) {
+                    _markDirty();
+                    _userEditedSafety = true;
+                    setState(() => _ghsPictograms = list);
+                  },
+                ),
+                const SizedBox(height: 24),
+                _buildSectionHeader(context.l10n.referencesNotes),
+                _buildCard([
+                  _buildTextField(
+                    context.l10n.tgscLink,
+                    _tgscUrlController,
+                    placeholder: 'http://www.thegoodscentscompany.com/...',
+                  ),
+                  _buildDivider(),
+                  _buildTextField(
+                    context.l10n.perfumerNotes,
+                    _descriptionController,
+                    maxLines: 4,
+                    placeholder: 'Sensory characteristics, pairings...',
+                  ),
+                ]),
+                const SizedBox(height: 40),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -603,13 +677,19 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      {String? placeholder, TextInputType? keyboardType, int maxLines = 1}) {
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller, {
+    String? placeholder,
+    TextInputType? keyboardType,
+    int maxLines = 1,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
-        crossAxisAlignment:
-            maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        crossAxisAlignment: maxLines > 1
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: 140,
@@ -734,9 +814,7 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Icon(
-                    active
-                        ? CupertinoIcons.circle_fill
-                        : CupertinoIcons.circle,
+                    active ? CupertinoIcons.circle_fill : CupertinoIcons.circle,
                     size: 20,
                     color: active
                         ? AppColors.amberRose.resolveFrom(context)
@@ -784,8 +862,12 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppColors.accent.resolveFrom(context).withValues(alpha: 0.18)
-                  : AppColors.secondarySystemGroupedBackground.resolveFrom(context),
+                  ? AppColors.accent
+                        .resolveFrom(context)
+                        .withValues(alpha: 0.18)
+                  : AppColors.secondarySystemGroupedBackground.resolveFrom(
+                      context,
+                    ),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isSelected
@@ -825,12 +907,17 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                   ? sel.family
                   : '${sel.family}: ${sel.profiles.join(', ')}';
               return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: c.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: c.withValues(alpha: 0.55), width: 0.8),
+                  border: Border.all(
+                    color: c.withValues(alpha: 0.55),
+                    width: 0.8,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -865,11 +952,12 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
       GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () async {
-          final picked = await showCupertinoModalPopup<List<MaterialOdorSelection>>(
-            context: context,
-            builder: (_) =>
-                OdorProfilePickerSheet(initialSelections: _odorSelections),
-          );
+          final picked =
+              await showCupertinoModalPopup<List<MaterialOdorSelection>>(
+                context: context,
+                builder: (_) =>
+                    OdorProfilePickerSheet(initialSelections: _odorSelections),
+              );
           if (picked != null && mounted) {
             _markDirty();
             setState(() => _odorSelections = picked);
@@ -935,7 +1023,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
 
     final hasMatch = catMatch != null || ifraMatch != null;
     final hazards =
-        catMatch?.hazards ?? (ifraMatch != null ? _hazardsFromIfra(ifraMatch) : const <String>[]);
+        catMatch?.hazards ??
+        (ifraMatch != null ? _hazardsFromIfra(ifraMatch) : const <String>[]);
     final double? maxLimit =
         ifraMatch?.numericLimitFor('Cat 4') ?? catMatch?.idealMaxPercent;
     final maxText = ifraMatch != null
@@ -944,7 +1033,9 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     final safetyText = hazards.isEmpty
         ? 'No GHS hazards'
         : hazards.map((h) => _formatHazardLabel(context, h)).join(', ');
-    final countText = matCatalog != null ? '${matCatalog.entries.length} CAS' : 'DB';
+    final countText = matCatalog != null
+        ? '${matCatalog.entries.length} CAS'
+        : 'DB';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -957,8 +1048,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
             size: 16,
             color: hasMatch
                 ? (ifraMatch?.isProhibited == true
-                    ? CupertinoColors.systemRed
-                    : AppColors.naturalGreen.resolveFrom(context))
+                      ? CupertinoColors.systemRed
+                      : AppColors.naturalGreen.resolveFrom(context))
                 : AppColors.tertiaryLabel.resolveFrom(context),
           ),
           const SizedBox(width: 8),
@@ -985,8 +1076,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                   hasMatch
                       ? '$maxText · $safetyText'
                       : (cleanCas.isEmpty
-                          ? context.l10n.typeCasAutoFillHint
-                          : context.l10n.noEntryFoundForCas(cleanCas)),
+                            ? context.l10n.typeCasAutoFillHint
+                            : context.l10n.noEntryFoundForCas(cleanCas)),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1039,8 +1130,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
     final labelText = match != null
         ? '${match.name} · Cat 4: ${match.displayLimitFor('Cat 4')}'
         : (catMatch != null
-            ? '${catMatch.name} · ${limit != null ? 'TGSC Guide: $limit%' : 'No IFRA restriction'}'
-            : context.l10n.typeNameOrCasHint);
+              ? '${catMatch.name} · ${limit != null ? 'TGSC Guide: $limit%' : 'No IFRA restriction'}'
+              : context.l10n.typeNameOrCasHint);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1069,8 +1160,8 @@ class _CreateMaterialSheetState extends ConsumerState<CreateMaterialSheet> {
                     color: (match == null && catMatch == null)
                         ? AppColors.tertiaryLabel.resolveFrom(context)
                         : (match?.type == 'PROHIBITION'
-                            ? CupertinoColors.systemRed
-                            : AppColors.naturalGreen.resolveFrom(context)),
+                              ? CupertinoColors.systemRed
+                              : AppColors.naturalGreen.resolveFrom(context)),
                   ),
                 ),
               ],

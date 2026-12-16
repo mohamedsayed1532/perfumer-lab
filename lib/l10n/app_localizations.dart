@@ -3825,6 +3825,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get tabMore;
+
+  /// No description provided for @materialIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Material identity'**
+  String get materialIdentity;
 }
 
 class _AppLocalizationsDelegate

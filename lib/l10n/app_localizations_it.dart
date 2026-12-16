@@ -2094,4 +2094,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tabMore => 'Altro';
+
+  @override
+  String get materialIdentity => 'Identità della materia';
 }

@@ -2086,4 +2086,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tabMore => 'المزيد';
+
+  @override
+  String get materialIdentity => 'هوية المادة';
 }

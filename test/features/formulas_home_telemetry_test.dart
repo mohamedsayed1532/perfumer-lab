@@ -1,4 +1,4 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/drift.dart' show Value;
@@ -139,6 +139,19 @@ void main() {
       expect(find.byKey(const ValueKey('kpi_ifra_filter')), findsOneWidget);
       expect(find.byKey(const ValueKey('kpi_stock_health')), findsOneWidget);
       expect(find.byKey(const ValueKey('kpi_catalog_reset')), findsOneWidget);
+      for (final kpiKey in const [
+        ValueKey('kpi_ifra_filter'),
+        ValueKey('kpi_stock_health'),
+        ValueKey('kpi_catalog_reset'),
+      ]) {
+        expect(
+          tester
+              .getSemantics(find.byKey(kpiKey))
+              .getSemanticsData()
+              .hasAction(SemanticsAction.tap),
+          isTrue,
+        );
+      }
       expect(find.text('Amber Veil'), findsOneWidget);
       expect(find.text('Citrus Alert'), findsOneWidget);
       expect(

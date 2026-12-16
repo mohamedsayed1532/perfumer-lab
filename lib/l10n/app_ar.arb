@@ -618,5 +618,6 @@
   "ocrGalleryOption": "اختيار من المعرض",
   "ocrNoTextFound": "لم يتم العثور على نص مقروء في الصورة.",
   "pyramidTabLabel": "الهرم",
-  "tabMore": "المزيد"
+  "tabMore": "المزيد",
+  "materialIdentity": "هوية المادة"
 }

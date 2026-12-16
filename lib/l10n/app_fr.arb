@@ -618,5 +618,6 @@
   "ocrGalleryOption": "Choisir dans la photothèque",
   "ocrNoTextFound": "Aucun texte lisible détecté dans l'image.",
   "pyramidTabLabel": "Pyramide",
-  "tabMore": "Plus"
+  "tabMore": "Plus",
+  "materialIdentity": "Identité de la matière"
 }

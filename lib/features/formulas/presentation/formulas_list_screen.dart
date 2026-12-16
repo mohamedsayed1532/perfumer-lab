@@ -98,6 +98,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
       child: CupertinoPageScaffold(
         backgroundColor: CupertinoColors.transparent,
         child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             CupertinoSliverNavigationBar(
               transitionBetweenRoutes: false,
@@ -234,151 +235,103 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: GlassPressScale(
-                                child: Semantics(
-                                  key: const ValueKey('kpi_ifra_filter'),
-                                  container: true,
-                                  excludeSemantics: true,
-                                  button: true,
-                                  selected: _onlyIfraAlerts,
-                                  label:
-                                      '${l10n.ifra51st} ${compliance.compliantCount}/${allFormulas.length}',
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      LabHaptics.selection();
-                                      setState(
-                                        () =>
-                                            _onlyIfraAlerts = !_onlyIfraAlerts,
-                                      );
-                                    },
-                                    child: LiquidGlass(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 11,
-                                        vertical: 10,
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      backgroundColor: _onlyIfraAlerts
-                                          ? AppColors.accent
-                                                .resolveFrom(context)
-                                                .withValues(alpha: 0.18)
-                                          : (compliance.compliantCount ==
-                                                    allFormulas.length
-                                                ? AppColors.naturalGreen
-                                                      .resolveFrom(context)
-                                                      .withValues(alpha: 0.14)
-                                                : null),
-                                      borderColor: _onlyIfraAlerts
-                                          ? AppColors.accent.resolveFrom(
+                              child: _buildTelemetryKpiButton(
+                                context,
+                                semanticsKey: const ValueKey('kpi_ifra_filter'),
+                                semanticLabel:
+                                    '${l10n.ifra51st} ${compliance.compliantCount}/${allFormulas.length}',
+                                selected: _onlyIfraAlerts,
+                                label: l10n.ifra51st,
+                                value:
+                                    '${compliance.compliantCount}/${allFormulas.length}',
+                                sub: _onlyIfraAlerts
+                                    ? l10n.ifraAlert
+                                    : l10n.compliantSub,
+                                valueColor: _onlyIfraAlerts
+                                    ? AppColors.accentInk.resolveFrom(context)
+                                    : (compliance.compliantCount ==
+                                              allFormulas.length
+                                          ? AppColors.naturalGreen.resolveFrom(
                                               context,
                                             )
-                                          : null,
-                                      child: _buildTelemetryTile(
-                                        context,
-                                        label: l10n.ifra51st,
-                                        value:
-                                            '${compliance.compliantCount}/${allFormulas.length}',
-                                        sub: _onlyIfraAlerts
-                                            ? l10n.ifraAlert
-                                            : l10n.compliantSub,
-                                        valueColor: _onlyIfraAlerts
-                                            ? AppColors.accentInk.resolveFrom(
-                                                context,
-                                              )
-                                            : (compliance.compliantCount ==
-                                                      allFormulas.length
-                                                  ? AppColors.naturalGreen
-                                                        .resolveFrom(context)
-                                                  : AppColors.accentInk
-                                                        .resolveFrom(context)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                          : AppColors.accentInk.resolveFrom(
+                                              context,
+                                            )),
+                                backgroundColor: _onlyIfraAlerts
+                                    ? AppColors.accent
+                                          .resolveFrom(context)
+                                          .withValues(alpha: 0.18)
+                                    : (compliance.compliantCount ==
+                                              allFormulas.length
+                                          ? AppColors.naturalGreen
+                                                .resolveFrom(context)
+                                                .withValues(alpha: 0.14)
+                                          : null),
+                                borderColor: _onlyIfraAlerts
+                                    ? AppColors.accent.resolveFrom(context)
+                                    : null,
+                                onTap: () {
+                                  LabHaptics.selection();
+                                  setState(
+                                    () => _onlyIfraAlerts = !_onlyIfraAlerts,
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: GlassPressScale(
-                                child: Semantics(
-                                  container: true,
-                                  excludeSemantics: true,
-                                  button: true,
-                                  label: '${l10n.lowStock} $lowStockCount',
-                                  child: GestureDetector(
-                                    key: const ValueKey('kpi_stock_health'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      LabHaptics.selection();
-                                      Navigator.push(
-                                        context,
-                                        CupertinoPageRoute(
-                                          builder: (_) =>
-                                              const LowStockShortageScreen(),
-                                        ),
-                                      );
-                                    },
-                                    child: LiquidGlass(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 11,
-                                        vertical: 10,
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      child: _buildTelemetryTile(
-                                        context,
-                                        label: l10n.lowStock,
-                                        value: '$lowStockCount',
-                                        sub: lowStockCount == 0
-                                            ? l10n.inStock
-                                            : '${materials.length} ${l10n.vessels}',
-                                        valueColor: lowStockCount > 0
-                                            ? AppColors.accent.resolveFrom(
-                                                context,
-                                              )
-                                            : AppColors.naturalGreen
-                                                  .resolveFrom(context),
-                                      ),
-                                    ),
-                                  ),
+                              child: _buildTelemetryKpiButton(
+                                context,
+                                semanticsKey: const ValueKey(
+                                  'kpi_stock_health',
                                 ),
+                                semanticLabel:
+                                    '${l10n.lowStock} $lowStockCount',
+                                label: l10n.lowStock,
+                                value: '$lowStockCount',
+                                sub: lowStockCount == 0
+                                    ? l10n.inStock
+                                    : '${materials.length} ${l10n.vessels}',
+                                valueColor: lowStockCount > 0
+                                    ? AppColors.accent.resolveFrom(context)
+                                    : AppColors.naturalGreen.resolveFrom(
+                                        context,
+                                      ),
+                                onTap: () {
+                                  LabHaptics.selection();
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  Navigator.push(
+                                    context,
+                                    CupertinoPageRoute(
+                                      builder: (_) =>
+                                          const LowStockShortageScreen(),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: GlassPressScale(
-                                child: Semantics(
-                                  container: true,
-                                  excludeSemantics: true,
-                                  button: true,
-                                  label:
-                                      '${l10n.tabFormulas} ${allFormulas.length}',
-                                  child: GestureDetector(
-                                    key: const ValueKey('kpi_catalog_reset'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      LabHaptics.selection();
-                                      setState(() {
-                                        _filter = 'all';
-                                        _onlyIfraAlerts = false;
-                                      });
-                                    },
-                                    child: LiquidGlass(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 11,
-                                        vertical: 10,
-                                      ),
-                                      borderRadius: BorderRadius.circular(16),
-                                      child: _buildTelemetryTile(
-                                        context,
-                                        label: l10n.tabFormulas,
-                                        value: '${allFormulas.length}',
-                                        sub: '$avgConc% ${l10n.edp}',
-                                        valueColor: AppColors.goldAccent
-                                            .resolveFrom(context),
-                                      ),
-                                    ),
-                                  ),
+                              child: _buildTelemetryKpiButton(
+                                context,
+                                semanticsKey: const ValueKey(
+                                  'kpi_catalog_reset',
                                 ),
+                                semanticLabel:
+                                    '${l10n.tabFormulas} ${allFormulas.length}',
+                                label: l10n.tabFormulas,
+                                value: '${allFormulas.length}',
+                                sub: '$avgConc% ${l10n.edp}',
+                                valueColor: AppColors.goldAccent.resolveFrom(
+                                  context,
+                                ),
+                                onTap: () {
+                                  LabHaptics.selection();
+                                  setState(() {
+                                    _filter = 'all';
+                                    _onlyIfraAlerts = false;
+                                  });
+                                },
                               ),
                             ),
                           ],
@@ -590,6 +543,49 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
     );
   }
 
+  Widget _buildTelemetryKpiButton(
+    BuildContext context, {
+    required Key semanticsKey,
+    required String semanticLabel,
+    bool? selected,
+    required String label,
+    required String value,
+    required String sub,
+    required Color valueColor,
+    Color? backgroundColor,
+    Color? borderColor,
+    required VoidCallback onTap,
+  }) {
+    return GlassPressScale(
+      child: Semantics(
+        key: semanticsKey,
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        selected: selected,
+        label: semanticLabel,
+        onTap: onTap,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: LiquidGlass(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+            borderRadius: BorderRadius.circular(16),
+            backgroundColor: backgroundColor,
+            borderColor: borderColor,
+            child: _buildTelemetryTile(
+              context,
+              label: label,
+              value: value,
+              sub: sub,
+              valueColor: valueColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildFilterTab(BuildContext context, String label, bool isSelected) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -744,6 +740,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                       borderRadius: BorderRadius.circular(14),
                       onPressed: () {
                         LabHaptics.selection();
+                        FocusManager.instance.primaryFocus?.unfocus();
                         Navigator.push(
                           context,
                           CupertinoPageRoute(
@@ -845,6 +842,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   }
 
   void _openDetail(BuildContext context, String formulaId) {
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.push(
       context,
       CupertinoPageRoute(
@@ -854,6 +852,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   }
 
   void _openCreateFormula(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.push(
       context,
       CupertinoPageRoute(builder: (ctx) => const CreateFormulaSheet()),
