@@ -2080,4 +2080,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ocrNoTextFound => 'لم يتم العثور على نص مقروء في الصورة.';
+
+  @override
+  String get pyramidTabLabel => 'الهرم';
 }

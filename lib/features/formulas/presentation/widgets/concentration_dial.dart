@@ -202,3 +202,55 @@ class _DialArcPainter extends CustomPainter {
       old.accent != accent ||
       old.trackColor != trackColor;
 }
+
+/// Compact inline concentration arc ring for Bento summary tiles.
+class ConcentrationDialRing extends StatelessWidget {
+  final double valuePercent;
+  const ConcentrationDialRing({super.key, required this.valuePercent});
+
+  String _shortTier(double pct) {
+    if (pct <= 7) return 'EdC';
+    if (pct <= 15) return 'EdT';
+    if (pct <= 24) return 'EdP';
+    return 'Extrait';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = valuePercent.clamp(1.0, 40.0);
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final accent = AppColors.accent.resolveFrom(context);
+
+    return CustomPaint(
+      painter: _DialArcPainter(
+        fraction: (clamped - 1.0) / 39.0,
+        accent: accent,
+        trackColor:
+            isDark ? const Color(0x2EFFFFFF) : const Color(0x240F172A),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${clamped.round()}%',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.label.resolveFrom(context),
+              ),
+            ),
+            Text(
+              _shortTier(clamped),
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: accent,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

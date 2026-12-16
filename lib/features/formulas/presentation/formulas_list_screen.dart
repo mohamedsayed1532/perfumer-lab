@@ -445,8 +445,9 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
     return GestureDetector(
       onTap: () => _openDetail(context, formula.id),
       child: LiquidGlass(
-        padding: const EdgeInsets.all(16),
-        borderRadius: BorderRadius.circular(14),
+        padding: const EdgeInsets.all(14),
+        borderRadius: BorderRadius.circular(18),
+        borderWidth: 0.55,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -633,29 +634,14 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     style: AppTypography.monoData(context, fontSize: 11.5),
                   ),
                 ),
-                const SizedBox(width: 8),
-                LiquidGlassButton(
-                  style: LiquidGlassButtonStyle.secondary,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  borderRadius: BorderRadius.circular(12),
-                  onPressed: () => _openDetail(context, formula.id),
-                  child: Text(
-                    l10n.inspector,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.label.resolveFrom(context),
-                    ),
-                  ),
-                ),
                 if (items.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   LiquidGlassButton(
                     style: LiquidGlassButtonStyle.primary,
+                    minHeight: 34,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    borderRadius: BorderRadius.circular(12),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    borderRadius: BorderRadius.circular(17),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -668,7 +654,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     child: Text(
                       l10n.compound,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.onAccent(context),
                       ),

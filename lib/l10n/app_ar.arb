@@ -616,5 +616,6 @@
   "ocrChooseSourceTitle": "مسح ضوئي محلي (بدون إنترنت)",
   "ocrCameraOption": "التقاط صورة",
   "ocrGalleryOption": "اختيار من المعرض",
-  "ocrNoTextFound": "لم يتم العثور على نص مقروء في الصورة."
+  "ocrNoTextFound": "لم يتم العثور على نص مقروء في الصورة.",
+  "pyramidTabLabel": "الهرم"
 }

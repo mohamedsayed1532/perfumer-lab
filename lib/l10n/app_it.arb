@@ -616,5 +616,6 @@
   "ocrChooseSourceTitle": "Scansione offline (sul dispositivo)",
   "ocrCameraOption": "Scatta foto",
   "ocrGalleryOption": "Scegli dalla libreria",
-  "ocrNoTextFound": "Nessun testo leggibile trovato nell'immagine."
+  "ocrNoTextFound": "Nessun testo leggibile trovato nell'immagine.",
+  "pyramidTabLabel": "Piramide"
 }

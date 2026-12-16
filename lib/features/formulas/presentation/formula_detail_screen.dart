@@ -161,69 +161,76 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          // Integrity Header Card (single-layer Liquid Glass)
+                          // Top Bento Row: Formula Integrity + Interactive Concentration Ring
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    child: LiquidGlass(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      borderRadius: BorderRadius.circular(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                l10n.formulaIntegrity,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.secondaryLabel
-                                      .resolveFrom(context),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: LiquidGlass(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 14),
+                            borderRadius: BorderRadius.circular(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.formulaIntegrity,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.secondaryLabel
+                                        .resolveFrom(context),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                l10n.balancedPercent(
-                                    totalPercent.toStringAsFixed(2)),
-                                style: AppTypography.monoData(
-                                  context,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.naturalGreen
-                                      .resolveFrom(context),
+                                const SizedBox(height: 6),
+                                Text(
+                                  totalPpt.toStringAsFixed(1),
+                                  style: AppTypography.precisionNumber(context,
+                                      fontSize: 25),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.balancedPercent(
+                                      totalPercent.toStringAsFixed(1)),
+                                  style: AppTypography.monoData(
+                                    context,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.naturalGreen
+                                        .resolveFrom(context),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 6),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                totalPpt.toStringAsFixed(2),
-                                style: AppTypography.precisionNumber(context,
-                                    fontSize: 26),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                '/ 1,000.00 ppt',
-                                style: AppTypography.monoData(
-                                  context,
-                                  fontSize: 13,
-                                  color: AppColors.accentInk
-                                      .resolveFrom(context),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          flex: 2,
+                          child: GestureDetector(
+                            onTap: () =>
+                                _showConcentrationDialSheet(context, ref, formula),
+                            child: LiquidGlass(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              borderRadius: BorderRadius.circular(18),
+                              child: SizedBox(
+                                height: 86,
+                                child: ConcentrationDialRing(
+                                  valuePercent:
+                                      formula.targetConcentrationPercent,
                                 ),
                               ),
-                            ],
+                            ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
 
-                  // Liquid Glass Section Switcher (Formula | Pyramid | IFRA)
+                  // Liquid Glass Section Switcher (Formulas | Pyramid | IFRA)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                     child: LiquidGlassSegmentedControl<int>(
@@ -232,7 +239,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                         0: _buildModeTab(
                             l10n.tabFormulas, _detailSection == 0),
                         1: _buildModeTab(
-                            l10n.olfactoryVolatility, _detailSection == 1),
+                            l10n.pyramidTabLabel, _detailSection == 1),
                         2: _buildModeTab(
                             l10n.ifra51st, _detailSection == 2),
                       },

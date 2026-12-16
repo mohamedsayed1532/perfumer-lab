@@ -2088,4 +2088,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ocrNoTextFound => 'Nessun testo leggibile trovato nell\'immagine.';
+
+  @override
+  String get pyramidTabLabel => 'Piramide';
 }

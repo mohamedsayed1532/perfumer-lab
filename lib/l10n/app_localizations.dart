@@ -3813,6 +3813,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No readable text found in image.'**
   String get ocrNoTextFound;
+
+  /// No description provided for @pyramidTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pyramid'**
+  String get pyramidTabLabel;
 }
 
 class _AppLocalizationsDelegate

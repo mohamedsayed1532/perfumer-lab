@@ -616,5 +616,6 @@
   "ocrChooseSourceTitle": "Scan hors ligne (sur l'appareil)",
   "ocrCameraOption": "Prendre une photo",
   "ocrGalleryOption": "Choisir dans la photothèque",
-  "ocrNoTextFound": "Aucun texte lisible détecté dans l'image."
+  "ocrNoTextFound": "Aucun texte lisible détecté dans l'image.",
+  "pyramidTabLabel": "Pyramide"
 }

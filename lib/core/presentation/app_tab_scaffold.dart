@@ -123,7 +123,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
     final inactiveColor = AppColors.secondaryLabel.resolveFrom(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 10, 6),
+      padding: const EdgeInsets.fromLTRB(10, 0, 12, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -139,13 +139,13 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                   });
                 }
               },
-              horizontalPadding: 0,
+              horizontalPadding: 4,
               verticalPadding: 4,
-              barHeight: 60,
-              spacing: 1,
-              tabPadding: const EdgeInsets.symmetric(horizontal: 2),
-              iconSize: 19,
-              labelFontSize: 9.5,
+              barHeight: 58,
+              spacing: 0,
+              tabPadding: const EdgeInsets.symmetric(horizontal: 1),
+              iconSize: 18,
+              labelFontSize: 9,
               selectedIconColor: activeColor,
               unselectedIconColor: inactiveColor,
               selectedLabelColor: activeColor,
@@ -173,7 +173,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
               }),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Semantics(
             button: true,
             label: context.l10n.newFormula,
@@ -186,17 +186,17 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
               child: LiquidGlass(
                 useShader: true,
                 blurSigma: 20,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(23),
                 backgroundColor: isDark
                     ? const Color(0x4D1A1206)
                     : const Color(0x88FFFBF2),
                 padding: EdgeInsets.zero,
                 child: SizedBox(
-                  width: 48,
-                  height: 48,
+                  width: 46,
+                  height: 46,
                   child: Icon(
                     CupertinoIcons.plus,
-                    size: 22,
+                    size: 21,
                     color: activeColor,
                   ),
                 ),
