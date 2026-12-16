@@ -1,9 +1,12 @@
+import 'dart:ui' show Tristate;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perfumery_lab/core/database/app_database.dart' as db_pkg;
+import 'package:perfumery_lab/core/presentation/app_tab_scaffold.dart';
 import 'package:perfumery_lab/core/services/app_preferences_service.dart';
 import 'package:perfumery_lab/core/services/ifra_catalog_service.dart';
 import 'package:perfumery_lab/features/formulas/data/formulas_repository.dart';
@@ -121,51 +124,86 @@ Future<db_pkg.AppDatabase> _seedFormulasDb(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-      'FormulasListScreen renders interactive 3-tile telemetry strip, toggles IFRA filter, opens LowStockShortageScreen, and flags low-stock formulas',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'FormulasListScreen renders interactive 3-tile telemetry strip, toggles IFRA filter, opens LowStockShortageScreen, and flags low-stock formulas',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final db = await _seedFormulasDb(tester);
-    await tester.pumpWidget(_wrapHome(db: db));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 120));
+      final db = await _seedFormulasDb(tester);
+      await tester.pumpWidget(_wrapHome(db: db));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
 
-    expect(find.byKey(const ValueKey('kpi_ifra_filter')), findsOneWidget);
-    expect(find.byKey(const ValueKey('kpi_stock_health')), findsOneWidget);
-    expect(find.byKey(const ValueKey('kpi_catalog_reset')), findsOneWidget);
-    expect(find.text('Amber Veil'), findsOneWidget);
-    expect(find.text('Citrus Alert'), findsOneWidget);
-    expect(find.byKey(const ValueKey('formula_low_stock_f_alert')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('formula_low_stock_f_safe')), findsNothing);
-    expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('kpi_ifra_filter')), findsOneWidget);
+      expect(find.byKey(const ValueKey('kpi_stock_health')), findsOneWidget);
+      expect(find.byKey(const ValueKey('kpi_catalog_reset')), findsOneWidget);
+      expect(find.text('Amber Veil'), findsOneWidget);
+      expect(find.text('Citrus Alert'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('formula_low_stock_f_alert')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('formula_low_stock_f_safe')),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
 
-    // Tapping IFRA KPI filters to non-compliant formula only
-    await tester.tap(find.byKey(const ValueKey('kpi_ifra_filter')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Citrus Alert'), findsOneWidget);
-    expect(find.text('Amber Veil'), findsNothing);
+      // Low-stock cue uses an icon + semantics label (not color-only).
+      final lowStockFinder = find.byKey(
+        const ValueKey('formula_low_stock_f_alert'),
+      );
+      expect(lowStockFinder, findsOneWidget);
+      expect(
+        find.descendant(of: lowStockFinder, matching: find.byType(Icon)),
+        findsOneWidget,
+      );
+      expect(tester.getSemantics(lowStockFinder).label, contains('Low stock'));
 
-    // Tapping Catalog tile resets filter back to all formulas
-    await tester.tap(find.byKey(const ValueKey('kpi_catalog_reset')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Amber Veil'), findsOneWidget);
-    expect(find.text('Citrus Alert'), findsOneWidget);
+      // Compound button honors >= 44px minimum touch target height.
+      final compoundBtn = find.ancestor(
+        of: find.text('Compound').first,
+        matching: find.byType(GestureDetector),
+      );
+      expect(
+        tester.getSize(compoundBtn.first).height,
+        greaterThanOrEqualTo(44),
+      );
 
-    // Tapping Stock KPI pushes LowStockShortageScreen
-    await tester.tap(find.byKey(const ValueKey('kpi_stock_health')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(LowStockShortageScreen), findsOneWidget);
-  });
+      // Tapping IFRA KPI filters to non-compliant formula only
+      await tester.tap(find.byKey(const ValueKey('kpi_ifra_filter')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Citrus Alert'), findsOneWidget);
+      expect(find.text('Amber Veil'), findsNothing);
+      expect(
+        tester
+            .getSemantics(find.byKey(const ValueKey('kpi_ifra_filter')))
+            .flagsCollection
+            .isSelected,
+        Tristate.isTrue,
+      );
 
-  testWidgets('FormulasListScreen renders cleanly on 360px Arabic RTL',
-      (WidgetTester tester) async {
+      // Tapping Catalog tile resets filter back to all formulas
+      await tester.tap(find.byKey(const ValueKey('kpi_catalog_reset')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Amber Veil'), findsOneWidget);
+      expect(find.text('Citrus Alert'), findsOneWidget);
+
+      // Tapping Stock KPI pushes LowStockShortageScreen
+      await tester.tap(find.byKey(const ValueKey('kpi_stock_health')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(LowStockShortageScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets('FormulasListScreen renders cleanly on 360px Arabic RTL', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -179,4 +217,47 @@ void main() {
     expect(find.byKey(const ValueKey('kpi_ifra_filter')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'AppTabScaffold animates active tab with LabMotion.tab outside TickerMode',
+    (WidgetTester tester) async {
+      final db = await _seedFormulasDb(tester);
+      final emptyCatalog = IfraCatalogData.parseFromStrings('[]', '[]');
+
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            appPreferencesProvider.overrideWith(
+              () => AppPreferencesNotifier(const AppPreferences()),
+            ),
+            ifraCatalogProvider.overrideWith((ref) async => emptyCatalog),
+          ],
+          child: CupertinoApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              ...AppLocalizations.localizationsDelegates,
+              _CupertinoUiTestDelegate(),
+            ],
+            home: const AppTabScaffold(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('tab_fade_transition')), findsOneWidget);
+      final tabFade = tester.widget<FadeTransition>(
+        find.byKey(const ValueKey('tab_fade_transition')),
+      );
+      expect(tabFade.opacity.value, 1.0);
+
+      // Switching tab preserves state cleanly and drives fade animation without remounting IndexedStack
+      await tester.tap(find.byKey(const ValueKey('tab_Materials')));
+      await tester.pump();
+      expect(tabFade.opacity.value, lessThan(1.0));
+      await tester.pumpAndSettle();
+      expect(tabFade.opacity.value, 1.0);
+    },
+  );
 }

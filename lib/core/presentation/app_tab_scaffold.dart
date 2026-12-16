@@ -23,12 +23,49 @@ class AppTabScaffold extends StatefulWidget {
   State<AppTabScaffold> createState() => _AppTabScaffoldState();
 }
 
-class _AppTabScaffoldState extends State<AppTabScaffold> {
+class _AppTabScaffoldState extends State<AppTabScaffold>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   final List<bool> _visited = [true, false, false, false, false, false];
   final GlobalKey _moreTabKey = GlobalKey();
   final GlobalKey _moreActiveTabKey = GlobalKey();
   final GlobalKey _quickAddKey = GlobalKey();
+  late final AnimationController _tabFadeController;
+  late final CurvedAnimation _tabFadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabFadeController = AnimationController(
+      vsync: this,
+      duration: LabMotion.tab,
+      value: 1.0,
+    );
+    _tabFadeAnimation = CurvedAnimation(
+      parent: _tabFadeController,
+      curve: LabMotion.curve,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabFadeAnimation.dispose();
+    _tabFadeController.dispose();
+    super.dispose();
+  }
+
+  void _selectTabIndex(int index) {
+    if (_currentIndex == index) return;
+    setState(() {
+      _currentIndex = index;
+      _visited[index] = true;
+    });
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _tabFadeController.value = 1.0;
+    } else {
+      _tabFadeController.forward(from: 0.45);
+    }
+  }
 
   static const List<Widget> _screens = [
     FormulasListScreen(),
@@ -94,20 +131,19 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
         children: [
           // Screen content with lazy-mounted IndexedStack and paused background tickers
           Positioned.fill(
-            child: IndexedStack(
-              index: _currentIndex,
-              children: List.generate(_screens.length, (i) {
-                if (!_visited[i]) return const SizedBox.shrink();
-                return TickerMode(
-                  enabled: _currentIndex == i,
-                  child: AnimatedOpacity(
-                    opacity: _currentIndex == i ? 1.0 : 0.0,
-                    duration: LabMotion.duration(context, LabMotion.tab),
-                    curve: LabMotion.curve,
+            child: FadeTransition(
+              key: const ValueKey('tab_fade_transition'),
+              opacity: _tabFadeAnimation,
+              child: IndexedStack(
+                index: _currentIndex,
+                children: List.generate(_screens.length, (i) {
+                  if (!_visited[i]) return const SizedBox.shrink();
+                  return TickerMode(
+                    enabled: _currentIndex == i,
                     child: _screens[i],
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ),
 
@@ -156,10 +192,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
     );
   }
 
-  Widget _buildBottomBar(
-    BuildContext context,
-    bool isDark,
-  ) {
+  Widget _buildBottomBar(BuildContext context, bool isDark) {
     final activeColor = AppColors.accent.resolveFrom(context);
     final inactiveColor = AppColors.secondaryLabel.resolveFrom(context);
     final selectedDockIndex = _currentIndex <= 2 ? _currentIndex : 3;
@@ -178,12 +211,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                   _openMoreTabsSheet(context);
                   return;
                 }
-                if (_currentIndex != index) {
-                  setState(() {
-                    _currentIndex = index;
-                    _visited[index] = true;
-                  });
-                }
+                _selectTabIndex(index);
               },
               horizontalPadding: 6,
               verticalPadding: 4,
@@ -283,7 +311,8 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
   }
 
   void _openMoreTabsSheet(BuildContext context) {
-    final anchorCtx = _moreTabKey.currentContext ??
+    final anchorCtx =
+        _moreTabKey.currentContext ??
         _moreActiveTabKey.currentContext ??
         context;
     final accent = AppColors.accent.resolveFrom(context);
@@ -298,14 +327,7 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
             icon: _currentIndex == i ? _tabs[i].activeIcon : _tabs[i].icon,
             iconColor: _currentIndex == i ? accent : null,
             isSelected: _currentIndex == i,
-            onTap: () {
-              if (_currentIndex != i) {
-                setState(() {
-                  _currentIndex = i;
-                  _visited[i] = true;
-                });
-              }
-            },
+            onTap: () => _selectTabIndex(i),
           ),
       ],
     );
