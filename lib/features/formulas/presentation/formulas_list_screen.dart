@@ -94,15 +94,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
               transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.formulasLabTitle),
-              trailing: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => _openCreateFormula(context),
-                child: Icon(
-                  CupertinoIcons.add,
-                  size: 26,
-                  color: AppColors.accent.resolveFrom(context),
-                ),
-              ),
             ),
             formulasAsync.when(
               data: (allFormulas) {
@@ -445,6 +436,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
     return GestureDetector(
       onTap: () => _openDetail(context, formula.id),
       child: LiquidGlass(
+        isContentLayer: true,
         padding: const EdgeInsets.all(14),
         borderRadius: BorderRadius.circular(18),
         borderWidth: 0.55,

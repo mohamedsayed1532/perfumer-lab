@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:perfumery_lab/features/formulas/presentation/create_formula_sheet.dart';
 import 'package:perfumery_lab/main.dart';
 
 void main() {
@@ -24,21 +25,22 @@ void main() {
     expect(find.text('Formulas'), findsWidgets);
     expect(find.text('Materials'), findsWidgets);
     expect(find.text('Ready Oils'), findsWidgets);
-    expect(find.text('Costing'), findsWidgets);
-    expect(find.text('Aging'), findsWidgets);
-    expect(find.text('Utilities'), findsWidgets);
+    expect(find.text('More'), findsWidgets);
 
     // Initial tab is Formulas (CupertinoSliverNavigationBar creates a large title and a collapsed title)
     expect(find.text('Formulas Lab'), findsWidgets);
 
-    // Tap + button on Formulas Lab (opens CreateFormulaSheet)
-    await tester.tap(find.byIcon(CupertinoIcons.add).first);
+    // Tap satellite + button -> New Formula (opens CreateFormulaSheet)
+    await tester.tap(find.byKey(const ValueKey('satellite_quick_add')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('New Formula'), findsOneWidget);
+    await tester.tap(find.text('New Formula'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(CreateFormulaSheet), findsOneWidget);
 
     // Dismiss sheet
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Cancel').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -54,20 +56,29 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Ready Fragrance Oils'), findsWidgets);
 
-    // Tap Costing tab
-    await tester.tap(find.byKey(const ValueKey('tab_Costing')));
+    // Tap More -> Costing
+    await tester.tap(find.byKey(const ValueKey('tab_More')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('more_Costing')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Costing & Pricing'), findsWidgets);
 
-    // Tap Aging tab
-    await tester.tap(find.byKey(const ValueKey('tab_Aging')));
+    // Tap More -> Aging
+    await tester.tap(find.byKey(const ValueKey('tab_More')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('more_Aging')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Aging & Batches'), findsWidgets);
 
-    // Tap Utilities tab
-    await tester.tap(find.byKey(const ValueKey('tab_Utilities')));
+    // Tap More -> Utilities
+    await tester.tap(find.byKey(const ValueKey('tab_More')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('more_Utilities')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Lab Utilities'), findsWidgets);

@@ -203,7 +203,7 @@ class _DialArcPainter extends CustomPainter {
       old.trackColor != trackColor;
 }
 
-/// Compact inline concentration arc ring for Bento summary tiles.
+/// Concentric Liquid Glass hero concentration ring matching the Apple HIG showcase dial.
 class ConcentrationDialRing extends StatelessWidget {
   final double valuePercent;
   const ConcentrationDialRing({super.key, required this.valuePercent});
@@ -221,34 +221,59 @@ class ConcentrationDialRing extends StatelessWidget {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final accent = AppColors.accent.resolveFrom(context);
 
-    return CustomPaint(
-      painter: _DialArcPainter(
-        fraction: (clamped - 1.0) / 39.0,
-        accent: accent,
-        trackColor:
-            isDark ? const Color(0x2EFFFFFF) : const Color(0x240F172A),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${clamped.round()}%',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.label.resolveFrom(context),
+    return SizedBox(
+      width: 172,
+      height: 172,
+      child: LiquidGlass(
+        borderRadius: BorderRadius.circular(86),
+        padding: const EdgeInsets.all(10),
+        customShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: isDark ? 0.16 : 0.10),
+            blurRadius: 28,
+            spreadRadius: 2,
+          ),
+        ],
+        child: CustomPaint(
+          painter: _DialArcPainter(
+            fraction: (clamped - 1.0) / 39.0,
+            accent: accent,
+            trackColor:
+                isDark ? const Color(0x33FFFFFF) : const Color(0x240F172A),
+          ),
+          child: Center(
+            child: LiquidGlass(
+              borderRadius: BorderRadius.circular(56),
+              padding: EdgeInsets.zero,
+              child: SizedBox(
+                width: 102,
+                height: 102,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${clamped.round()}%',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.label.resolveFrom(context),
+                        ),
+                      ),
+                      Text(
+                        _shortTier(clamped),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            Text(
-              _shortTier(clamped),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: accent,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

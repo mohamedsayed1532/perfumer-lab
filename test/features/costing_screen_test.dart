@@ -493,11 +493,16 @@ void main() {
       expect(find.byKey(const ValueKey('tab_Formulas')), findsOneWidget);
       expect(find.byKey(const ValueKey('tab_Materials')), findsOneWidget);
       expect(find.byKey(const ValueKey('tab_Ready Oils')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tab_Costing')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tab_Aging')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tab_Utilities')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tab_More')), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('tab_Costing')));
+      await tester.tap(find.byKey(const ValueKey('tab_More')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byKey(const ValueKey('more_Costing')), findsOneWidget);
+      expect(find.byKey(const ValueKey('more_Aging')), findsOneWidget);
+      expect(find.byKey(const ValueKey('more_Utilities')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('more_Costing')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       expect(tester.takeException(), isNull);

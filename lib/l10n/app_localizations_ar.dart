@@ -2083,4 +2083,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pyramidTabLabel => 'الهرم';
+
+  @override
+  String get tabMore => 'المزيد';
 }

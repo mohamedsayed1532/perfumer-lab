@@ -617,5 +617,6 @@
   "ocrCameraOption": "التقاط صورة",
   "ocrGalleryOption": "اختيار من المعرض",
   "ocrNoTextFound": "لم يتم العثور على نص مقروء في الصورة.",
-  "pyramidTabLabel": "الهرم"
+  "pyramidTabLabel": "الهرم",
+  "tabMore": "المزيد"
 }

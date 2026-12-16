@@ -1297,5 +1297,6 @@
   "ocrCameraOption": "Take Photo",
   "ocrGalleryOption": "Choose from Library",
   "ocrNoTextFound": "No readable text found in image.",
-  "pyramidTabLabel": "Pyramid"
+  "pyramidTabLabel": "Pyramid",
+  "tabMore": "More"
 }

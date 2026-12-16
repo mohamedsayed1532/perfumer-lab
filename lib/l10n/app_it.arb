@@ -617,5 +617,6 @@
   "ocrCameraOption": "Scatta foto",
   "ocrGalleryOption": "Scegli dalla libreria",
   "ocrNoTextFound": "Nessun testo leggibile trovato nell'immagine.",
-  "pyramidTabLabel": "Piramide"
+  "pyramidTabLabel": "Piramide",
+  "tabMore": "Altro"
 }

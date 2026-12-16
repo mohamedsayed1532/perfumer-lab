@@ -2091,4 +2091,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pyramidTabLabel => 'Piramide';
+
+  @override
+  String get tabMore => 'Altro';
 }

@@ -121,56 +121,71 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
   ) {
     final activeColor = AppColors.accent.resolveFrom(context);
     final inactiveColor = AppColors.secondaryLabel.resolveFrom(context);
+    final selectedDockIndex = _currentIndex <= 2 ? _currentIndex : 3;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 0, 12, 8),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: GlassTabBar.bottom(
-              selectedIndex: _currentIndex,
+              selectedIndex: selectedDockIndex,
               onTabSelected: (index) {
+                LabHaptics.selection();
+                if (index == 3) {
+                  _openMoreTabsSheet(context);
+                  return;
+                }
                 if (_currentIndex != index) {
-                  LabHaptics.selection();
                   setState(() {
                     _currentIndex = index;
                     _visited[index] = true;
                   });
                 }
               },
-              horizontalPadding: 4,
+              horizontalPadding: 6,
               verticalPadding: 4,
-              barHeight: 58,
-              spacing: 0,
-              tabPadding: const EdgeInsets.symmetric(horizontal: 1),
-              iconSize: 18,
-              labelFontSize: 9,
+              barHeight: 60,
+              spacing: 4,
+              tabPadding: const EdgeInsets.symmetric(horizontal: 4),
+              iconSize: 20,
+              labelFontSize: 10.5,
               selectedIconColor: activeColor,
               unselectedIconColor: inactiveColor,
               selectedLabelColor: activeColor,
               unselectedLabelColor: inactiveColor,
+              indicatorColor: isDark
+                  ? const Color(0x38F59E0B)
+                  : const Color(0x2EB45309),
               quality: GlassQuality.standard,
               enableBlend: false,
               settings: LiquidGlassSettings(
                 blur: 18,
                 glassColor: isDark
-                    ? const Color(0x470E182B)
-                    : const Color(0x70FFFFFF),
+                    ? const Color(0x3616243D)
+                    : const Color(0x6BFFFFFF),
                 specularSharpness: GlassSpecularSharpness.medium,
               ),
-              tabs: List.generate(_tabs.length, (index) {
-                final tab = _tabs[index];
-                final label = _labelForTab(context, index);
-                return GlassTab(
-                  icon: KeyedSubtree(
-                    key: ValueKey('tab_${tab.keyName}'),
-                    child: Icon(tab.icon),
+              tabs: [
+                for (var i = 0; i < 3; i++)
+                  GlassTab(
+                    icon: KeyedSubtree(
+                      key: ValueKey('tab_${_tabs[i].keyName}'),
+                      child: Icon(_tabs[i].icon),
+                    ),
+                    activeIcon: Icon(_tabs[i].activeIcon),
+                    label: _labelForTab(context, i),
                   ),
-                  activeIcon: Icon(tab.activeIcon),
-                  label: label,
-                );
-              }),
+                GlassTab(
+                  icon: const KeyedSubtree(
+                    key: ValueKey('tab_More'),
+                    child: Icon(CupertinoIcons.square_grid_2x2),
+                  ),
+                  activeIcon: const Icon(CupertinoIcons.square_grid_2x2_fill),
+                  label: context.l10n.tabMore,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 10),
@@ -186,17 +201,17 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
               child: LiquidGlass(
                 useShader: true,
                 blurSigma: 20,
-                borderRadius: BorderRadius.circular(23),
+                borderRadius: BorderRadius.circular(24),
                 backgroundColor: isDark
-                    ? const Color(0x4D1A1206)
-                    : const Color(0x88FFFBF2),
+                    ? const Color(0x38F59E0B)
+                    : const Color(0x55FFFBF2),
                 padding: EdgeInsets.zero,
                 child: SizedBox(
-                  width: 46,
-                  height: 46,
+                  width: 48,
+                  height: 48,
                   child: Icon(
                     CupertinoIcons.plus,
-                    size: 21,
+                    size: 22,
                     color: activeColor,
                   ),
                 ),
@@ -204,6 +219,38 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openMoreTabsSheet(BuildContext context) {
+    final l10n = context.l10n;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: Text(l10n.tabMore),
+        actions: [
+          for (var i = 3; i < _tabs.length; i++)
+            CupertinoActionSheetAction(
+              key: ValueKey('more_${_tabs[i].keyName}'),
+              isDefaultAction: _currentIndex == i,
+              onPressed: () {
+                Navigator.pop(ctx);
+                if (_currentIndex != i) {
+                  setState(() {
+                    _currentIndex = i;
+                    _visited[i] = true;
+                  });
+                }
+              },
+              child: Text(_labelForTab(context, i)),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: false,
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.cancel),
+        ),
       ),
     );
   }

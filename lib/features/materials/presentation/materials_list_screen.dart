@@ -390,6 +390,7 @@ class _MaterialsSliverBody extends ConsumerWidget {
         );
       },
       child: LiquidGlass(
+        isContentLayer: true,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         borderRadius: BorderRadius.circular(16),
         child: Row(

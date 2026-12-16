@@ -2090,4 +2090,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pyramidTabLabel => 'Pyramid';
+
+  @override
+  String get tabMore => 'More';
 }

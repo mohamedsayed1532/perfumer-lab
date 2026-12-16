@@ -3819,6 +3819,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pyramid'**
   String get pyramidTabLabel;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get tabMore;
 }
 
 class _AppLocalizationsDelegate

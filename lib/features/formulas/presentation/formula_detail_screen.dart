@@ -161,69 +161,48 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          // Top Bento Row: Formula Integrity + Interactive Concentration Ring
+                          // Centered Hero Concentration Dial + Compact Integrity Pill
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: Column(
                       children: [
-                        Expanded(
-                          flex: 3,
-                          child: LiquidGlass(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
-                            borderRadius: BorderRadius.circular(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.formulaIntegrity,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.secondaryLabel
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  totalPpt.toStringAsFixed(1),
-                                  style: AppTypography.precisionNumber(context,
-                                      fontSize: 25),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  l10n.balancedPercent(
-                                      totalPercent.toStringAsFixed(1)),
-                                  style: AppTypography.monoData(
-                                    context,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.naturalGreen
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              ],
+                        Center(
+                          child: GestureDetector(
+                            onTap: () => _showConcentrationDialSheet(
+                                context, ref, formula),
+                            child: ConcentrationDialRing(
+                              valuePercent: formula.targetConcentrationPercent,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 2,
-                          child: GestureDetector(
-                            onTap: () =>
-                                _showConcentrationDialSheet(context, ref, formula),
-                            child: LiquidGlass(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              borderRadius: BorderRadius.circular(18),
-                              child: SizedBox(
-                                height: 86,
-                                child: ConcentrationDialRing(
-                                  valuePercent:
-                                      formula.targetConcentrationPercent,
+                        const SizedBox(height: 12),
+                        LiquidGlass(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 9),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${totalPpt.toStringAsFixed(1)} / 1,000 ppt',
+                                style: AppTypography.monoData(
+                                  context,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
+                              Text(
+                                l10n.balancedPercent(
+                                    totalPercent.toStringAsFixed(1)),
+                                style: AppTypography.monoData(
+                                  context,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.naturalGreen
+                                      .resolveFrom(context),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],

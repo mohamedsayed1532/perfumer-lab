@@ -15,6 +15,7 @@ class LiquidGlass extends StatelessWidget {
   final List<BoxShadow>? customShadow;
   final double? tintAmount;
   final bool useShader;
+  final bool isContentLayer;
 
   const LiquidGlass({
     super.key,
@@ -29,6 +30,7 @@ class LiquidGlass extends StatelessWidget {
     this.customShadow,
     this.tintAmount,
     this.useShader = false,
+    this.isContentLayer = false,
   });
 
   @override
@@ -57,6 +59,28 @@ class LiquidGlass extends StatelessWidget {
     if (!useShader) {
       final content =
           padding != null ? Padding(padding: padding!, child: child) : child;
+
+      if (isContentLayer) {
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: backgroundColor ??
+                (isDark
+                    ? const Color(0x52121B2E)
+                    : const Color(0xBDFFFFFF)),
+            borderRadius: radius,
+            border: Border.all(
+              color: borderColor ??
+                  AppColors.cardBorder
+                      .resolveFrom(context)
+                      .withValues(alpha: isDark ? 0.55 : 0.75),
+              width: 0.55,
+            ),
+            boxShadow: shadows,
+          ),
+          child: content,
+        );
+      }
+
       return DecoratedBox(
         decoration: BoxDecoration(
           color: backgroundColor,
