@@ -77,6 +77,7 @@ class FormulasListScreen extends ConsumerStatefulWidget {
 
 class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
   String _filter = 'all';
+  String _searchQuery = '';
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +159,17 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   );
                 }
 
+                final query = _searchQuery.trim().toLowerCase();
                 final filtered = allFormulas.where((data) {
+                  if (query.isNotEmpty) {
+                    final nameMatch =
+                        data.formula.name.toLowerCase().contains(query);
+                    final versionMatch =
+                        data.formula.version.toLowerCase().contains(query);
+                    final matMatch = data.items.any((i) =>
+                        i.material.name.toLowerCase().contains(query));
+                    if (!nameMatch && !versionMatch && !matMatch) return false;
+                  }
                   final conc = data.formula.targetConcentrationPercent;
                   switch (_filter) {
                     case 'conc':
@@ -173,51 +184,109 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                   }
                 }).toList();
 
+                final readyCount =
+                    allFormulas.where((f) => f.totalPpt >= 950).length;
+                final avgConc = allFormulas.isEmpty
+                    ? 0
+                    : (allFormulas
+                                .map((f) =>
+                                    f.formula.targetConcentrationPercent)
+                                .reduce((a, b) => a + b) /
+                            allFormulas.length)
+                        .round();
+
                 return SliverMainAxisGroup(
                   slivers: [
-                    // Studio Telemetry Summary Strip
+                    // Spotlight Search Pill
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: LiquidGlass(
-                          padding: const EdgeInsets.all(14),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _buildTelemetryTile(
-                                  context,
-                                  label: l10n.activeTrials,
-                                  value: '${allFormulas.length}',
-                                  sub: l10n.formulationsSub,
-                                  valueColor: AppColors.label.resolveFrom(context),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                        child: LiquidGlassSearchField(
+                          placeholder: '${l10n.formulasLabTitle}...',
+                          onChanged: (val) =>
+                              setState(() => _searchQuery = val),
+                        ),
+                      ),
+                    ),
+
+                    // 2x2 Bento Liquid Glass KPI Grid
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: LiquidGlass(
+                                    padding: const EdgeInsets.all(12),
+                                    borderRadius: BorderRadius.circular(18),
+                                    backgroundColor: AppColors.naturalGreen
+                                        .resolveFrom(context)
+                                        .withValues(alpha: 0.14),
+                                    child: _buildTelemetryTile(
+                                      context,
+                                      label: l10n.ifra51st,
+                                      value:
+                                          '${compliance.compliantCount}/${allFormulas.length}',
+                                      sub: l10n.compliantSub,
+                                      valueColor: AppColors.naturalGreen
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _buildTelemetryTile(
-                                  context,
-                                  label: l10n.ifra51st,
-                                  value: '${compliance.compliantCount}/${allFormulas.length}',
-                                  sub: l10n.compliantSub,
-                                  valueColor: AppColors.naturalGreen
-                                      .resolveFrom(context),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: LiquidGlass(
+                                    padding: const EdgeInsets.all(12),
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: _buildTelemetryTile(
+                                      context,
+                                      label: l10n.activeTrials,
+                                      value: '${allFormulas.length}',
+                                      sub: l10n.formulationsSub,
+                                      valueColor:
+                                          AppColors.label.resolveFrom(context),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: _buildTelemetryTile(
-                                  context,
-                                  label: l10n.readyLabel,
-                                  value:
-                                      '${allFormulas.where((f) => f.totalPpt >= 950).length}',
-                                  sub: l10n.balancedSub,
-                                  valueColor:
-                                      AppColors.accentInk.resolveFrom(context),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: LiquidGlass(
+                                    padding: const EdgeInsets.all(12),
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: _buildTelemetryTile(
+                                      context,
+                                      label: l10n.readyLabel,
+                                      value: '$readyCount',
+                                      sub: l10n.balancedSub,
+                                      valueColor: AppColors.accentInk
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: LiquidGlass(
+                                    padding: const EdgeInsets.all(12),
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: _buildTelemetryTile(
+                                      context,
+                                      label: l10n.edp,
+                                      value: '$avgConc%',
+                                      sub: l10n.concentrationTarget,
+                                      valueColor: AppColors.goldAccent
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),

@@ -55,6 +55,8 @@ class LiquidGlass extends StatelessWidget {
               ]);
 
     if (!useShader) {
+      final content =
+          padding != null ? Padding(padding: padding!, child: child) : child;
       return DecoratedBox(
         decoration: BoxDecoration(
           color: backgroundColor,
@@ -64,28 +66,29 @@ class LiquidGlass extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? const [
-                          Color(0x7A132036),
-                          Color(0x5209111F),
+                          Color(0x70111D33),
+                          Color(0x4709111F),
                         ]
                       : const [
-                          Color(0xC2FFFFFF),
-                          Color(0x8CF7F3EA),
+                          Color(0xB8FFFFFF),
+                          Color(0x82F7F3EA),
                         ],
                 )
               : null,
           borderRadius: radius,
-          border: hasSpecularBorder
-              ? Border.all(
-                  color: borderColor ??
-                      (isDark
-                          ? const Color(0x45FFFFFF)
-                          : const Color(0xE0FFFFFF)),
-                  width: borderWidth,
-                )
-              : null,
           boxShadow: shadows,
         ),
-        child: padding != null ? Padding(padding: padding!, child: child) : child,
+        child: hasSpecularBorder
+            ? CustomPaint(
+                foregroundPainter: _SpecularRimPainter(
+                  radius: resolvedRadius,
+                  borderWidth: borderWidth,
+                  borderColor: borderColor,
+                  isDark: isDark,
+                ),
+                child: content,
+              )
+            : content,
       );
     }
 
@@ -111,6 +114,59 @@ class LiquidGlass extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SpecularRimPainter extends CustomPainter {
+  final double radius;
+  final double borderWidth;
+  final Color? borderColor;
+  final bool isDark;
+
+  const _SpecularRimPainter({
+    required this.radius,
+    required this.borderWidth,
+    required this.borderColor,
+    required this.isDark,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(borderWidth / 2),
+      Radius.circular(radius),
+    );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = borderWidth;
+    if (borderColor != null) {
+      paint.color = borderColor!;
+    } else {
+      paint.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: isDark
+            ? const [
+                Color(0x73FFFFFF),
+                Color(0x22FFFFFF),
+                Color(0x3DFFFFFF),
+              ]
+            : const [
+                Color(0xFFFFFFFF),
+                Color(0x99FFFFFF),
+                Color(0xCCFFFFFF),
+              ],
+      ).createShader(rect);
+    }
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecularRimPainter old) =>
+      old.radius != radius ||
+      old.borderWidth != borderWidth ||
+      old.borderColor != borderColor ||
+      old.isDark != isDark;
 }
 
 /// Static sculptural ambient canvas giving `LiquidGlass`, `GlassContainer`, and
