@@ -706,20 +706,12 @@ class _BenchCompoundingScreenState
         if (allDone || activeIndex == items.length - 1)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: CupertinoButton.filled(
-                borderRadius: BorderRadius.circular(16),
-                onPressed: _finishCompounding,
-                child: Text(
-                  l10n.finishCompounding,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.onAccent(context),
-                  ),
-                ),
-              ),
+            child: LiquidGlassSlideAction(
+              label: l10n.finishCompounding,
+              onSlideComplete: () async {
+                await LabHaptics.selection();
+                await _finishCompounding();
+              },
             ),
           ),
       ],

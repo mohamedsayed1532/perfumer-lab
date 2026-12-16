@@ -64,12 +64,12 @@ class LiquidGlass extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? const [
-                          Color(0x8A182436),
-                          Color(0x6B121B2B),
+                          Color(0x7A132036),
+                          Color(0x5209111F),
                         ]
                       : const [
-                          Color(0xCCFFFFFF),
-                          Color(0x9EFFFFFF),
+                          Color(0xC2FFFFFF),
+                          Color(0x8CF7F3EA),
                         ],
                 )
               : null,
@@ -78,8 +78,8 @@ class LiquidGlass extends StatelessWidget {
               ? Border.all(
                   color: borderColor ??
                       (isDark
-                          ? const Color(0x33FFFFFF)
-                          : const Color(0xCCFFFFFF)),
+                          ? const Color(0x45FFFFFF)
+                          : const Color(0xE0FFFFFF)),
                   width: borderWidth,
                 )
               : null,
@@ -608,6 +608,164 @@ class LiquidGlassSegmentedControl<T extends Object> extends StatelessWidget {
           children: constrainedChildren,
           onValueChanged: onValueChanged,
         ),
+      ),
+    );
+  }
+}
+
+/// Tactile Liquid Glass slide-to-confirm capsule preventing accidental taps at the lab bench.
+class LiquidGlassSlideAction extends StatefulWidget {
+  final String label;
+  final Future<void> Function() onSlideComplete;
+
+  const LiquidGlassSlideAction({
+    super.key,
+    required this.label,
+    required this.onSlideComplete,
+  });
+
+  @override
+  State<LiquidGlassSlideAction> createState() => _LiquidGlassSlideActionState();
+}
+
+class _LiquidGlassSlideActionState extends State<LiquidGlassSlideAction> {
+  double _progress = 0.0;
+  bool _busy = false;
+
+  Future<void> _complete() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onSlideComplete();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _progress = 0.0;
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final accent = AppColors.accent.resolveFrom(context);
+    const height = 54.0;
+    const thumbSize = 44.0;
+    const pad = 5.0;
+
+    return Semantics(
+      button: true,
+      label: widget.label,
+      onTap: _busy ? null : _complete,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxTravel =
+              (constraints.maxWidth - thumbSize - pad * 2).clamp(1.0, 1000.0);
+          final thumbOffset = pad + _progress * maxTravel;
+
+          return Container(
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(27),
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [
+                        accent.withValues(alpha: 0.28),
+                        const Color(0x55132036),
+                      ]
+                    : [
+                        accent.withValues(alpha: 0.20),
+                        const Color(0xCCFFFFFF),
+                      ],
+              ),
+              border: Border.all(
+                color: accent.withValues(alpha: isDark ? 0.65 : 0.45),
+                width: 0.9,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: isDark ? 0.22 : 0.12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 56),
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.label.resolveFrom(context),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: isRtl ? null : thumbOffset,
+                  right: isRtl ? thumbOffset : null,
+                  child: GestureDetector(
+                    key: const ValueKey('liquid_glass_slide_thumb'),
+                    onHorizontalDragUpdate: _busy
+                        ? null
+                        : (details) {
+                            final delta = isRtl
+                                ? -details.delta.dx
+                                : details.delta.dx;
+                            setState(() {
+                              _progress =
+                                  (_progress + delta / maxTravel).clamp(0.0, 1.0);
+                            });
+                          },
+                    onHorizontalDragEnd: _busy
+                        ? null
+                        : (_) {
+                            if (_progress >= 0.80) {
+                              _complete();
+                            } else {
+                              setState(() => _progress = 0.0);
+                            }
+                          },
+                    child: Container(
+                      width: thumbSize,
+                      height: thumbSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: accent,
+                        boxShadow: [
+                          BoxShadow(
+                            color: accent.withValues(alpha: 0.45),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                      child: _busy
+                          ? CupertinoActivityIndicator(
+                              color: AppColors.onAccent(context),
+                            )
+                          : Icon(
+                              isRtl
+                                  ? CupertinoIcons.chevron_left_2
+                                  : CupertinoIcons.chevron_right_2,
+                              size: 18,
+                              color: AppColors.onAccent(context),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

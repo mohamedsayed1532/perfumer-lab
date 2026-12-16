@@ -2,8 +2,11 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
+import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
+import 'package:perfumery_lab/features/formulas/presentation/create_formula_sheet.dart';
 import 'package:perfumery_lab/features/formulas/presentation/formulas_list_screen.dart';
+import 'package:perfumery_lab/features/materials/presentation/create_material_sheet.dart';
 import 'package:perfumery_lab/features/materials/presentation/materials_list_screen.dart';
 import 'package:perfumery_lab/features/ready_oils/presentation/ready_oils_screen.dart';
 import 'package:perfumery_lab/features/costing/presentation/costing_dashboard_screen.dart';
@@ -119,48 +122,125 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
     final activeColor = AppColors.accent.resolveFrom(context);
     final inactiveColor = AppColors.secondaryLabel.resolveFrom(context);
 
-    return GlassTabBar.bottom(
-      selectedIndex: _currentIndex,
-      onTabSelected: (index) {
-        if (_currentIndex != index) {
-          LabHaptics.selection();
-          setState(() {
-            _currentIndex = index;
-            _visited[index] = true;
-          });
-        }
-      },
-      horizontalPadding: 10,
-      verticalPadding: 8,
-      barHeight: 62,
-      spacing: 2,
-      tabPadding: const EdgeInsets.symmetric(horizontal: 2),
-      iconSize: 20,
-      labelFontSize: 10,
-      selectedIconColor: activeColor,
-      unselectedIconColor: inactiveColor,
-      selectedLabelColor: activeColor,
-      unselectedLabelColor: inactiveColor,
-      quality: GlassQuality.standard,
-      enableBlend: false,
-      settings: LiquidGlassSettings(
-        blur: 14,
-        glassColor:
-            isDark ? const Color(0x38121B2B) : const Color(0x55FFFFFF),
-        specularSharpness: GlassSpecularSharpness.medium,
-      ),
-      tabs: List.generate(_tabs.length, (index) {
-        final tab = _tabs[index];
-        final label = _labelForTab(context, index);
-        return GlassTab(
-          icon: KeyedSubtree(
-            key: ValueKey('tab_${tab.keyName}'),
-            child: Icon(tab.icon),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 10, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: GlassTabBar.bottom(
+              selectedIndex: _currentIndex,
+              onTabSelected: (index) {
+                if (_currentIndex != index) {
+                  LabHaptics.selection();
+                  setState(() {
+                    _currentIndex = index;
+                    _visited[index] = true;
+                  });
+                }
+              },
+              horizontalPadding: 0,
+              verticalPadding: 4,
+              barHeight: 60,
+              spacing: 1,
+              tabPadding: const EdgeInsets.symmetric(horizontal: 2),
+              iconSize: 19,
+              labelFontSize: 9.5,
+              selectedIconColor: activeColor,
+              unselectedIconColor: inactiveColor,
+              selectedLabelColor: activeColor,
+              unselectedLabelColor: inactiveColor,
+              quality: GlassQuality.standard,
+              enableBlend: false,
+              settings: LiquidGlassSettings(
+                blur: 18,
+                glassColor: isDark
+                    ? const Color(0x470E182B)
+                    : const Color(0x70FFFFFF),
+                specularSharpness: GlassSpecularSharpness.medium,
+              ),
+              tabs: List.generate(_tabs.length, (index) {
+                final tab = _tabs[index];
+                final label = _labelForTab(context, index);
+                return GlassTab(
+                  icon: KeyedSubtree(
+                    key: ValueKey('tab_${tab.keyName}'),
+                    child: Icon(tab.icon),
+                  ),
+                  activeIcon: Icon(tab.activeIcon),
+                  label: label,
+                );
+              }),
+            ),
           ),
-          activeIcon: Icon(tab.activeIcon),
-          label: label,
-        );
-      }),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: context.l10n.newFormula,
+            child: GestureDetector(
+              key: const ValueKey('satellite_quick_add'),
+              onTap: () {
+                LabHaptics.selection();
+                _openQuickCreateMenu(context);
+              },
+              child: LiquidGlass(
+                useShader: true,
+                blurSigma: 20,
+                borderRadius: BorderRadius.circular(24),
+                backgroundColor: isDark
+                    ? const Color(0x4D1A1206)
+                    : const Color(0x88FFFBF2),
+                padding: EdgeInsets.zero,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(
+                    CupertinoIcons.plus,
+                    size: 22,
+                    color: activeColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openQuickCreateMenu(BuildContext context) {
+    final l10n = context.l10n;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                CupertinoPageRoute(builder: (_) => const CreateFormulaSheet()),
+              );
+            },
+            child: Text(l10n.newFormula),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                CupertinoPageRoute(builder: (_) => const CreateMaterialSheet()),
+              );
+            },
+            child: Text(l10n.newMaterial),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          isDefaultAction: true,
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.cancel),
+        ),
+      ),
     );
   }
 }

@@ -75,61 +75,61 @@ class AppColors {
     darkColor: Color(0xFF3E484F),
   );
 
-  // Stitch Analytical Lab Accents
+  // Sanzo Wada Perfumery Accents (Midnight Navy + Warm Amber Ochre + Champagne Sand)
   static const CupertinoDynamicColor accent =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xFF0284C7), // Crisp cyan-blue (light)
-    darkColor: Color(0xFF38BDF8), // Stitch primary_container / customColor
+    color: Color(0xFFB45309), // Deep Amber Ochre (light)
+    darkColor: Color(0xFFF59E0B), // Luminous Amber Gold (dark)
   );
 
-  /// High-readability cyan ink for inline telemetry & numeric accents on dark surfaces.
+  /// High-readability warm champagne-amber ink for inline telemetry & numeric accents.
   static const CupertinoDynamicColor accentInk =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xFF0369A1),
-    darkColor: Color(0xFF8ED5FF), // Stitch primary
+    color: Color(0xFF92400E),
+    darkColor: Color(0xFFFCD34D),
   );
 
   static const CupertinoDynamicColor amberRose =
       CupertinoDynamicColor.withBrightness(
     color: Color(0xFFDC2626),
-    darkColor: Color(0xFFFFB4AB), // Stitch error
+    darkColor: Color(0xFFFFB4AB),
   );
 
   static const CupertinoDynamicColor goldAccent =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xFF0284C7),
-    darkColor: Color(0xFF7BD0FF), // Stitch primary_fixed_dim
+    color: Color(0xFFB45309),
+    darkColor: Color(0xFFEAE0AC), // Sanzo Wada Champagne Sand
   );
 
   static const CupertinoDynamicColor naturalGreen =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xFF059669),
-    darkColor: Color(0xFF56E5A9), // Stitch tertiary emerald
+    color: Color(0xFF15803D),
+    darkColor: Color(0xFF6EE7B7),
   );
 
   // Translucent chrome & card borders
   static const CupertinoDynamicColor liquidGlassBg =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0x8CEBF3FA),
-    darkColor: Color(0x7809101C),
+    color: Color(0x99F3EDE2),
+    darkColor: Color(0x800B1628),
   );
 
   static const CupertinoDynamicColor liquidGlassBorder =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0x55FFFFFF),
-    darkColor: Color(0x38FFFFFF),
+    color: Color(0x80FFFFFF),
+    darkColor: Color(0x45FFFFFF),
   );
 
   static const CupertinoDynamicColor cardBorder =
       CupertinoDynamicColor.withBrightness(
-    color: Color(0xFFDCE3EA),
-    darkColor: Color(0xFF3E484F),
+    color: Color(0xFFDCD6CC),
+    darkColor: Color(0xFF2D3A4F),
   );
 
   /// High-contrast foreground color for text/icons rendered on [accent] surfaces.
   static Color onAccent(BuildContext context) {
     return CupertinoTheme.brightnessOf(context) == Brightness.dark
-        ? const Color(0xFF001E2C) // Stitch on_primary_fixed
+        ? const Color(0xFF1A0F00)
         : CupertinoColors.white;
   }
 }

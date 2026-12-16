@@ -23,6 +23,7 @@ import '../data/formulas_repository.dart';
 import 'accords_library_screen.dart';
 import 'bench_compounding_screen.dart';
 import 'add_or_edit_ingredient_sheet.dart';
+import 'widgets/concentration_dial.dart';
 import 'create_formula_sheet.dart';
 import 'formula_compare_screen.dart';
 import 'smart_paste_screen.dart';
@@ -100,19 +101,33 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
             backgroundColor: CupertinoColors.transparent,
             navigationBar: CupertinoNavigationBar(
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-              middle: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(formula.name, style: AppTypography.headline(context)),
-                  Text(
-                    '${formula.version} • ${formula.targetConcentrationPercent.toStringAsFixed(0)}% EdP',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.secondaryLabel.resolveFrom(context),
+              middle: GestureDetector(
+                onTap: () => _showConcentrationDialSheet(context, ref, formula),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(formula.name, style: AppTypography.headline(context)),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${formula.version} • ${formula.targetConcentrationPercent.toStringAsFixed(0)}% EdP',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.accentInk.resolveFrom(context),
+                          ),
+                        ),
+                        const SizedBox(width: 3),
+                        Icon(
+                          CupertinoIcons.chevron_down,
+                          size: 10,
+                          color: AppColors.accentInk.resolveFrom(context),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1345,6 +1360,65 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
             },
           ),
         ],
+      ),
+    );
+  }
+
+  void _showConcentrationDialSheet(
+    BuildContext context,
+    WidgetRef ref,
+    Formula formula,
+  ) {
+    var currentPct = formula.targetConcentrationPercent;
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => LiquidGlassBackground(
+          child: CupertinoPopupSurface(
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          context.l10n.concentrationTarget,
+                          style: AppTypography.headline(ctx),
+                        ),
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () async {
+                            Navigator.pop(ctx);
+                            await ref
+                                .read(formulasRepositoryProvider)
+                                .updateFormula(
+                                  FormulasCompanion(
+                                    id: drift.Value(formula.id),
+                                    targetConcentrationPercent:
+                                        drift.Value(currentPct),
+                                    updatedAt: drift.Value(DateTime.now()),
+                                  ),
+                                );
+                          },
+                          child: Text(context.l10n.done),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ConcentrationDial(
+                      valuePercent: currentPct,
+                      onChanged: (v) => setModalState(() => currentPct = v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
