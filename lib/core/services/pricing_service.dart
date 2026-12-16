@@ -321,11 +321,17 @@ class PricingService {
     final absFixed = safeAmount.abs().toStringAsFixed(safeDecimals);
     final zeroFixed = 0.0.toStringAsFixed(safeDecimals);
     final isZero = absFixed == zeroFixed;
+    final parts = absFixed.split('.');
+    final intWithCommas = parts[0].replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
+    );
+    final formatted = parts.length > 1 ? '$intWithCommas.${parts[1]}' : intWithCommas;
     final sign = isZero
         ? ''
         : (safeAmount < 0 ? '-' : (signed ? '+' : ''));
     final symbol = currencySymbolFor(currencyCode);
-    return '\u200E$sign$symbol$absFixed';
+    return '\u200E$sign$symbol$formatted';
   }
 
   /// Computes effective unit cost per gram when diluting a stronger stock

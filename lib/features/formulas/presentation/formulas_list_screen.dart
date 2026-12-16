@@ -177,13 +177,17 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
 
                 final readyCount =
                     allFormulas.where((f) => f.totalPpt >= 950).length;
-                final avgConc = allFormulas.isEmpty
+                final diluted = allFormulas
+                    .where((f) => f.formula.targetConcentrationPercent < 99.5)
+                    .toList();
+                final concSample = diluted.isNotEmpty ? diluted : allFormulas;
+                final avgConc = concSample.isEmpty
                     ? 0
-                    : (allFormulas
+                    : (concSample
                                 .map((f) =>
                                     f.formula.targetConcentrationPercent)
                                 .reduce((a, b) => a + b) /
-                            allFormulas.length)
+                            concSample.length)
                         .round();
 
                 return SliverMainAxisGroup(
@@ -391,7 +395,7 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
           fontSize: 12,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),
@@ -437,128 +441,129 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
       onTap: () => _openDetail(context, formula.id),
       child: LiquidGlass(
         isContentLayer: true,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         borderRadius: BorderRadius.circular(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Title + Version + IFRA Status
+            // Row 1: Title + Version + IFRA badge + Compound pill
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              formula.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textDirection: RegExp(r'[\u0600-\u06FF]')
-                                      .hasMatch(formula.name)
-                                  ? TextDirection.rtl
-                                  : TextDirection.ltr,
-                              style: AppTypography.atelierCardTitle(context,
-                                  fontSize: 19),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.recessedWell.resolveFrom(context),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(
-                                  color: AppColors.cardBorder.resolveFrom(context),
-                                  width: 0.5),
-                            ),
-                            child: Text(
-                              formula.version.startsWith('v')
-                                  ? formula.version
-                                  : 'v${formula.version}',
-                              style: AppTypography.monoData(
-                                context,
-                                fontSize: 10.5,
-                                color: AppColors.accentInk.resolveFrom(context),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        concText,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.secondaryLabel.resolveFrom(context),
+                      Flexible(
+                        child: Text(
+                          formula.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: RegExp(r'[\u0600-\u06FF]')
+                                  .hasMatch(formula.name)
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
+                          style: AppTypography.atelierCardTitle(context,
+                              fontSize: 17.5),
                         ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: AppColors.recessedWell.resolveFrom(context),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                              color: AppColors.cardBorder.resolveFrom(context),
+                              width: 0.5),
+                        ),
+                        child: Text(
+                          formula.version.startsWith('v')
+                              ? formula.version
+                              : 'v${formula.version}',
+                          style: AppTypography.monoData(
+                            context,
+                            fontSize: 10,
+                            color: AppColors.accentInk.resolveFrom(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
+                        isCompliant
+                            ? CupertinoIcons.checkmark_shield_fill
+                            : CupertinoIcons.exclamationmark_triangle_fill,
+                        size: 13,
+                        color: statusColor,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: statusColor.withValues(alpha: 0.35),
-                          width: 0.6,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isCompliant
-                                ? CupertinoIcons.checkmark_shield_fill
-                                : CupertinoIcons.exclamationmark_triangle_fill,
-                            size: 11,
-                            color: statusColor,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            isCompliant ? l10n.ifra51Pass : l10n.ifraAlert,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: statusColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${totalPpt.toStringAsFixed(1)} ppt',
-                      style: AppTypography.monoData(
+                if (items.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  LiquidGlassButton(
+                    style: LiquidGlassButtonStyle.secondary,
+                    minHeight: 28,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                    borderRadius: BorderRadius.circular(14),
+                    onPressed: () {
+                      Navigator.push(
                         context,
-                        fontSize: 12,
-                        color: AppColors.label.resolveFrom(context),
+                        CupertinoPageRoute(
+                          builder: (_) =>
+                              BenchCompoundingScreen(formulaWithMaterials: data),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      l10n.compound,
+                      style: TextStyle(
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w600,
+                        color: AppColors.accentInk.resolveFrom(context),
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ],
+            ),
+
+            const SizedBox(height: 5),
+
+            // Row 2: Concentration & Pyramid Breakdown + Total PPT
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$concText • ${l10n.materialsCount(items.length)} • ${tPct}T/${hPct}H/${bPct}B',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.secondaryLabel.resolveFrom(context),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${totalPpt.toStringAsFixed(1)} ppt',
+                  style: AppTypography.monoData(
+                    context,
+                    fontSize: 11.5,
+                    color: AppColors.label.resolveFrom(context),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
 
-            // Slim Volatility Profile Bar
+            // Hairline Volatility Profile Bar
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: SizedBox(
-                height: 3.5,
+                height: 2.5,
                 child: totalPpt <= 0
                     ? Container(color: AppColors.recessedWell.resolveFrom(context))
                     : Row(
@@ -586,52 +591,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                         ],
                       ),
               ),
-            ),
-
-            const SizedBox(height: 10),
-
-            // Footer Metadata + Translucent Amber Glass Compound Pill
-            Row(
-              children: [
-                Icon(CupertinoIcons.lab_flask,
-                    size: 12.5, color: AppColors.tertiaryLabel.resolveFrom(context)),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    '${l10n.materialsCount(items.length)} • ${tPct}T/${hPct}H/${bPct}B',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.monoData(context, fontSize: 11),
-                  ),
-                ),
-                if (items.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  LiquidGlassButton(
-                    style: LiquidGlassButtonStyle.secondary,
-                    minHeight: 32,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    borderRadius: BorderRadius.circular(16),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (_) =>
-                              BenchCompoundingScreen(formulaWithMaterials: data),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      l10n.compound,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accentInk.resolveFrom(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
             ),
           ],
         ),

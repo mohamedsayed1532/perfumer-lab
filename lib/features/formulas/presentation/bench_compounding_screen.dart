@@ -115,10 +115,14 @@ class _BenchCompoundingScreenState
               Text(l10n.ifraSafetyAdvisory),
             ],
           ),
-          content: Text(
-            l10n.benchIfraWarningContent(
-              '${evaluation.violations.length}',
-              formula.targetConcentrationPercent.toStringAsFixed(0),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.benchIfraWarningContent(
+                '${evaluation.violations.length}',
+                formula.targetConcentrationPercent.toStringAsFixed(0),
+              ),
+              style: const TextStyle(fontSize: 13.5, height: 1.35),
             ),
           ),
           actions: [
@@ -151,13 +155,26 @@ class _BenchCompoundingScreenState
         backgroundColor: CupertinoColors.transparent,
         navigationBar: CupertinoNavigationBar(
           backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
-          middle: Text(l10n.compoundingTitle(formula.name),
-              style: AppTypography.headline(context)),
+          middle: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              l10n.compoundingTitle(formula.name),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.headline(context),
+            ),
+          ),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: _showTargetBatchDialog,
-            child: Text(l10n.targetBadge(_targetBatchGrams.toStringAsFixed(0)),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              l10n.targetBadge(_targetBatchGrams.toStringAsFixed(0)),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.accentInk.resolveFrom(context),
+              ),
+            ),
           ),
         ),
         child: SafeArea(
@@ -219,9 +236,15 @@ class _BenchCompoundingScreenState
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: (_targetBatchGrams - preset).abs() < 0.01
-                                  ? accent
+                                  ? accent.withValues(alpha: 0.24)
                                   : AppColors.recessedWell.resolveFrom(context),
                               borderRadius: BorderRadius.circular(9),
+                              border: (_targetBatchGrams - preset).abs() < 0.01
+                                  ? Border.all(
+                                      color: accent.withValues(alpha: 0.55),
+                                      width: 0.75,
+                                    )
+                                  : null,
                             ),
                             child: Text(
                               "${preset}g",
@@ -229,7 +252,8 @@ class _BenchCompoundingScreenState
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: (_targetBatchGrams - preset).abs() < 0.01
-                                    ? AppColors.onAccent(context)
+                                    ? LiquidGlassSegmentedControl
+                                        .selectedTextColor(context)
                                     : AppColors.label.resolveFrom(context),
                               ),
                             ),
@@ -294,83 +318,112 @@ class _BenchCompoundingScreenState
           ),
         ),
         Expanded(
-          child: ListView.separated(
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final row = items[index];
-              final reqGrams =
-                  (row.item.partsPerThousand / totalPpt) * _targetBatchGrams;
-              final density = row.material.density ?? 1.0;
-              final reqMl = density > 0 ? reqGrams / density : reqGrams;
-              final lowStock = row.material.stockGrams < reqGrams;
-
-              return LiquidGlass(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                borderRadius: BorderRadius.circular(12),
-                child: Row(
+            children: [
+              LiquidGlass(
+                isContentLayer: true,
+                padding: EdgeInsets.zero,
+                borderRadius: BorderRadius.circular(18),
+                child: Column(
                   children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.recessedWell.resolveFrom(context),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        "${index + 1}".padLeft(2, "0"),
-                        style: AppTypography.monoData(context, fontSize: 12),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            row.material.name,
-                            style: AppTypography.headline(context),
-                          ),
-                          Text(
-                            l10n.dilutionStockLine(
-                              row.item.specifiedDilutionPercent
-                                  .toStringAsFixed(0),
-                              row.material.stockGrams.toStringAsFixed(1),
-                            ),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: lowStock
-                                  ? CupertinoColors.systemOrange
-                                  : AppColors.secondaryLabel
-                                      .resolveFrom(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          "${reqGrams.toStringAsFixed(3)} g",
-                          style: AppTypography.precisionNumber(
-                            context,
-                            fontSize: 14.5,
-                          ),
+                    for (var index = 0; index < items.length; index++) ...[
+                      if (index > 0)
+                        Container(
+                          height: 0.5,
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          color: AppColors.separator
+                              .resolveFrom(context)
+                              .withValues(alpha: 0.35),
                         ),
-                        Text(
-                          l10n.approxMlLine(reqMl.toStringAsFixed(2)),
-                          style: AppTypography.caption1(context),
-                        ),
-                      ],
-                    ),
+                      Builder(
+                        builder: (context) {
+                          final row = items[index];
+                          final reqGrams =
+                              (row.item.partsPerThousand / totalPpt) *
+                                  _targetBatchGrams;
+                          final density = row.material.density ?? 1.0;
+                          final reqMl =
+                              density > 0 ? reqGrams / density : reqGrams;
+                          final lowStock = row.material.stockGrams < reqGrams;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 11),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 24,
+                                  child: Text(
+                                    "${index + 1}".padLeft(2, "0"),
+                                    style: AppTypography.monoData(
+                                      context,
+                                      fontSize: 11.5,
+                                      color: AppColors.tertiaryLabel
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        row.material.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.atelierCardTitle(
+                                            context,
+                                            fontSize: 15.5),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        l10n.dilutionStockLine(
+                                          row.item.specifiedDilutionPercent
+                                              .toStringAsFixed(0),
+                                          row.material.stockGrams
+                                              .toStringAsFixed(1),
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: lowStock
+                                              ? CupertinoColors.systemOrange
+                                              : AppColors.secondaryLabel
+                                                  .resolveFrom(context),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      "${reqGrams.toStringAsFixed(3)} g",
+                                      style: AppTypography.precisionNumber(
+                                        context,
+                                        fontSize: 14.5,
+                                      ),
+                                    ),
+                                    Text(
+                                      l10n.approxMlLine(
+                                          reqMl.toStringAsFixed(2)),
+                                      style: AppTypography.caption1(context),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ],
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
         Padding(

@@ -373,7 +373,7 @@ class _PricingSettingsSheetState extends ConsumerState<PricingSettingsSheet> {
           fontSize: 13,
           fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           color: selected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),

@@ -272,7 +272,7 @@ class _AddEvaluationSheetState extends ConsumerState<AddEvaluationSheet> {
           fontSize: 13,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),

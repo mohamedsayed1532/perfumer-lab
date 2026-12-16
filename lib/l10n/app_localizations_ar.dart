@@ -484,7 +484,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addReadyOil => 'إضافة زيت جاهز';
 
   @override
-  String get diluteAndBottle => 'تخفيف وتعبئة (EdP)';
+  String get diluteAndBottle => 'تخفيف';
 
   @override
   String get agingTitle => 'التعتيق والدفعات';

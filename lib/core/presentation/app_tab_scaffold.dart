@@ -8,6 +8,7 @@ import 'package:perfumery_lab/features/formulas/presentation/create_formula_shee
 import 'package:perfumery_lab/features/formulas/presentation/formulas_list_screen.dart';
 import 'package:perfumery_lab/features/materials/presentation/create_material_sheet.dart';
 import 'package:perfumery_lab/features/materials/presentation/materials_list_screen.dart';
+import 'package:perfumery_lab/features/ready_oils/presentation/create_or_edit_ready_oil_sheet.dart';
 import 'package:perfumery_lab/features/ready_oils/presentation/ready_oils_screen.dart';
 import 'package:perfumery_lab/features/costing/presentation/costing_dashboard_screen.dart';
 import 'package:perfumery_lab/features/aging/presentation/aging_dashboard_screen.dart';
@@ -97,6 +98,36 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                   child: _screens[i],
                 );
               }),
+            ),
+          ),
+
+          // Subtle scroll-edge gradient fade beneath the floating Liquid Glass dock
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: Container(
+                height: 112,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isDark
+                        ? const [
+                            Color(0x0006070B),
+                            Color(0x9906070B),
+                            Color(0xEB06070B),
+                          ]
+                        : const [
+                            Color(0x00EBF0F7),
+                            Color(0x99EBF0F7),
+                            Color(0xEBEBF0F7),
+                          ],
+                    stops: const [0.0, 0.45, 1.0],
+                  ),
+                ),
+              ),
             ),
           ),
 
@@ -280,6 +311,18 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
               );
             },
             child: Text(l10n.newMaterial),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                CupertinoPageRoute(
+                  builder: (_) => const CreateOrEditReadyOilSheet(),
+                ),
+              );
+            },
+            child: Text(l10n.addReadyOil),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(

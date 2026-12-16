@@ -622,16 +622,22 @@ class LiquidGlassSegmentedControl<T extends Object> extends StatelessWidget {
     this.padding = const EdgeInsets.all(3),
   });
 
+  /// High-contrast label color matching the translucent amber active thumb.
+  static Color selectedTextColor(BuildContext context) {
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    return isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final resolvedThumb = thumbColor ??
-        (isDark
-            ? AppColors.accent.resolveFrom(context)
-            : AppColors.accentInk.resolveFrom(context));
+        (isDark ? const Color(0x42F59E0B) : const Color(0x2EB45309));
     final resolvedPadding = padding.resolve(Directionality.of(context));
     final segmentMinHeight =
         (44.0 - resolvedPadding.vertical).clamp(0.0, 44.0);
+    final selectedColor = selectedTextColor(context);
+    final unselectedColor = AppColors.label.resolveFrom(context);
 
     final constrainedChildren = {
       for (final entry in children.entries)
@@ -642,6 +648,12 @@ class LiquidGlassSegmentedControl<T extends Object> extends StatelessWidget {
             child: DefaultTextStyle.merge(
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: entry.key == groupValue ? selectedColor : unselectedColor,
+                fontWeight: entry.key == groupValue
+                    ? FontWeight.w600
+                    : FontWeight.w500,
+              ),
               child: entry.value,
             ),
           ),

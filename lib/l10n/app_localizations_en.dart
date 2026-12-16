@@ -488,7 +488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addReadyOil => 'Add Fragrance Oil';
 
   @override
-  String get diluteAndBottle => 'Dilute & Bottle (EdP)';
+  String get diluteAndBottle => 'Dilute';
 
   @override
   String get agingTitle => 'Aging & Batches';

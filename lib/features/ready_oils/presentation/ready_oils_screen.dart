@@ -9,11 +9,18 @@ import '../data/ready_oils_repository.dart';
 import 'fo_dilution_calculator_sheet.dart';
 import 'create_or_edit_ready_oil_sheet.dart';
 
-class ReadyOilsScreen extends ConsumerWidget {
+class ReadyOilsScreen extends ConsumerStatefulWidget {
   const ReadyOilsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ReadyOilsScreen> createState() => _ReadyOilsScreenState();
+}
+
+class _ReadyOilsScreenState extends ConsumerState<ReadyOilsScreen> {
+  String _searchQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final readyOilsAsync = ref.watch(readyOilsStreamProvider);
 
@@ -26,15 +33,6 @@ class ReadyOilsScreen extends ConsumerWidget {
               transitionBetweenRoutes: false,
               backgroundColor: AppColors.liquidGlassBg.resolveFrom(context),
               largeTitle: Text(l10n.readyOilsTitle),
-              trailing: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => _openSheet(context),
-                child: Icon(
-                  CupertinoIcons.add,
-                  size: 26,
-                  color: AppColors.accent.resolveFrom(context),
-                ),
-              ),
             ),
           readyOilsAsync.when(
             data: (oils) {
@@ -88,11 +86,29 @@ class ReadyOilsScreen extends ConsumerWidget {
                 );
               }
 
+              final q = _searchQuery.trim().toLowerCase();
+              final filteredOils = q.isEmpty
+                  ? oils
+                  : oils
+                      .where((o) =>
+                          o.name.toLowerCase().contains(q) ||
+                          (o.supplier?.toLowerCase().contains(q) ?? false))
+                      .toList();
+
               return SliverMainAxisGroup(
                 slivers: [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: LiquidGlassSearchField(
+                        placeholder: '${l10n.readyOilsTitle}...',
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
                       child: Row(
                         children: [
                           Expanded(
@@ -168,7 +184,15 @@ class ReadyOilsScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(18),
                         child: Column(
                           children: [
-                            for (var idx = 0; idx < oils.length; idx++) ...[
+                            if (filteredOils.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Text(
+                                  l10n.noMatchingMaterials,
+                                  style: AppTypography.subheadline(context),
+                                ),
+                              ),
+                            for (var idx = 0; idx < filteredOils.length; idx++) ...[
                               if (idx > 0)
                                 Container(
                                   height: 0.5,
@@ -180,8 +204,8 @@ class ReadyOilsScreen extends ConsumerWidget {
                                 ),
                               GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () =>
-                                    _openSheet(context, existing: oils[idx]),
+                                onTap: () => _openSheet(context,
+                                    existing: filteredOils[idx]),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 16, vertical: 13),
@@ -193,7 +217,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              oils[idx].name,
+                                              filteredOils[idx].name,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: AppTypography
@@ -202,7 +226,7 @@ class ReadyOilsScreen extends ConsumerWidget {
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              '${oils[idx].supplier ?? '—'} • \u200E${oils[idx].stockGrams.toStringAsFixed(1)} g',
+                                              '${filteredOils[idx].supplier ?? '—'} • \u200E${filteredOils[idx].stockGrams.toStringAsFixed(1)} g',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
@@ -217,17 +241,18 @@ class ReadyOilsScreen extends ConsumerWidget {
                                       const SizedBox(width: 10),
                                       LiquidGlassButton(
                                         style: LiquidGlassButtonStyle.secondary,
-                                        minHeight: 32,
+                                        minHeight: 30,
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 5),
-                                        borderRadius: BorderRadius.circular(16),
+                                            horizontal: 12, vertical: 4),
+                                        borderRadius: BorderRadius.circular(15),
                                         onPressed: () {
                                           Navigator.push(
                                             context,
                                             CupertinoPageRoute(
                                               builder: (ctx) =>
                                                   FoDilutionCalculatorSheet(
-                                                      selectedOil: oils[idx]),
+                                                      selectedOil:
+                                                          filteredOils[idx]),
                                             ),
                                           );
                                         },

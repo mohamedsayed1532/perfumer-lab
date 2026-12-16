@@ -130,46 +130,52 @@ class LabUtilitiesScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _buildUtilityTile(
+                    _buildGroupedTiles(
                       context,
-                      icon: CupertinoIcons.globe,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.languageTitle,
-                      subtitle: currentLanguageLabel,
-                      onTap: () => Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (_) => const LanguageSettingsScreen(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Consumer(
-                      builder: (context, ref, _) {
-                        final families = ref.watch(activeOdorFamiliesProvider);
-                        final subCount = families.fold<int>(
-                          0,
-                          (sum, f) => sum + f.odorProfiles.length,
-                        );
-                        return _buildUtilityTile(
+                      [
+                        _buildUtilityTile(
                           context,
-                          icon: CupertinoIcons.sparkles,
+                          icon: CupertinoIcons.globe,
                           iconColor: AppColors.accent.resolveFrom(context),
-                          title: l10n.odorManagerTitle,
-                          subtitle: families.isEmpty
-                              ? l10n.emptyOdorWorkspaceTitle
-                              : l10n.odorCategoriesSummary(
-                                  families.length,
-                                  subCount,
-                                ),
+                          title: l10n.languageTitle,
+                          subtitle: currentLanguageLabel,
                           onTap: () => Navigator.push(
                             context,
                             CupertinoPageRoute(
-                              builder: (_) => const OdorCategoriesManagerSheet(),
+                              builder: (_) => const LanguageSettingsScreen(),
                             ),
                           ),
-                        );
-                      },
+                        ),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final families =
+                                ref.watch(activeOdorFamiliesProvider);
+                            final subCount = families.fold<int>(
+                              0,
+                              (sum, f) => sum + f.odorProfiles.length,
+                            );
+                            return _buildUtilityTile(
+                              context,
+                              icon: CupertinoIcons.sparkles,
+                              iconColor: AppColors.accent.resolveFrom(context),
+                              title: l10n.odorManagerTitle,
+                              subtitle: families.isEmpty
+                                  ? l10n.emptyOdorWorkspaceTitle
+                                  : l10n.odorCategoriesSummary(
+                                      families.length,
+                                      subCount,
+                                    ),
+                              onTap: () => Navigator.push(
+                                context,
+                                CupertinoPageRoute(
+                                  builder: (_) =>
+                                      const OdorCategoriesManagerSheet(),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -193,8 +199,9 @@ class LabUtilitiesScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
+                child: _buildGroupedTiles(
+                  context,
+                  [
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.flame_fill,
@@ -210,7 +217,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.drop_fill,
@@ -226,7 +232,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.shield_lefthalf_fill,
@@ -242,7 +247,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         );
                       },
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.eyedropper_halffull,
@@ -256,7 +260,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.tuningfork,
@@ -270,7 +273,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.timer_fill,
@@ -284,7 +286,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.layers_alt_fill,
@@ -298,7 +299,6 @@ class LabUtilitiesScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
                     _buildUtilityTile(
                       context,
                       icon: CupertinoIcons.wifi,
@@ -336,99 +336,99 @@ class LabUtilitiesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    _buildUtilityTile(
+                    _buildGroupedTiles(
                       context,
-                      icon: CupertinoIcons.arrow_down_doc_fill,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.backupDatabaseTitle,
-                      subtitle: l10n.backupDatabaseSub,
-                      onTap: () async {
-                        await LabHaptics.selection();
-                        await backupService.exportDatabaseBackup();
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildUtilityTile(
-                      context,
-                      icon: CupertinoIcons.arrow_up_doc_fill,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.restoreDatabaseTitle,
-                      subtitle: l10n.restoreDatabaseSub,
-                      onTap: () async {
-                        await LabHaptics.selection();
-                        try {
-                          final count =
-                              await backupService.importDatabaseBackup();
-                          if (context.mounted && count > 0) {
-                            _showInfoDialog(
-                              context,
-                              l10n.restoreCompleteTitle,
-                              '$count',
-                            );
-                            LabHaptics.batchSuccess();
-                          }
-                        } catch (err) {
-                          if (context.mounted) {
-                            _showInfoDialog(
-                              context,
-                              l10n.restoreFailedTitle,
-                              l10n.errorPrefix('$err'),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildUtilityTile(
-                      context,
-                      icon: CupertinoIcons.table,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.exportCsvTitle,
-                      subtitle: l10n.exportCsvSub,
-                      onTap: () async {
-                        await LabHaptics.selection();
-                        await backupService.exportMaterialsCsv();
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildUtilityTile(
-                      context,
-                      icon: CupertinoIcons.doc_chart_fill,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.exportExcelTitle,
-                      subtitle: l10n.exportExcelSub,
-                      onTap: () async {
-                        await LabHaptics.selection();
-                        await ref
-                            .read(labExportServiceProvider)
-                            .exportMaterialsExcel();
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildUtilityTile(
-                      context,
-                      icon: CupertinoIcons.archivebox_fill,
-                      iconColor: AppColors.accent.resolveFrom(context),
-                      title: l10n.exportZipBackupTitle,
-                      subtitle: l10n.exportZipBackupSub,
-                      onTap: () async {
-                        await LabHaptics.selection();
-                        await backupService.exportZipBackup();
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _buildUtilityTile(
-                      context,
-                      icon: CupertinoIcons.cart_fill,
-                      iconColor: CupertinoColors.systemOrange,
-                      title: l10n.lowStockShoppingListTitle,
-                      subtitle: l10n.lowStockShoppingListSub,
-                      onTap: () => Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (_) => const LowStockShortageScreen(),
+                      [
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.arrow_down_doc_fill,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.backupDatabaseTitle,
+                          subtitle: l10n.backupDatabaseSub,
+                          onTap: () async {
+                            await LabHaptics.selection();
+                            await backupService.exportDatabaseBackup();
+                          },
                         ),
-                      ),
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.arrow_up_doc_fill,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.restoreDatabaseTitle,
+                          subtitle: l10n.restoreDatabaseSub,
+                          onTap: () async {
+                            await LabHaptics.selection();
+                            try {
+                              final count =
+                                  await backupService.importDatabaseBackup();
+                              if (context.mounted && count > 0) {
+                                _showInfoDialog(
+                                  context,
+                                  l10n.restoreCompleteTitle,
+                                  '$count',
+                                );
+                                LabHaptics.batchSuccess();
+                              }
+                            } catch (err) {
+                              if (context.mounted) {
+                                _showInfoDialog(
+                                  context,
+                                  l10n.restoreFailedTitle,
+                                  l10n.errorPrefix('$err'),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.table,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.exportCsvTitle,
+                          subtitle: l10n.exportCsvSub,
+                          onTap: () async {
+                            await LabHaptics.selection();
+                            await backupService.exportMaterialsCsv();
+                          },
+                        ),
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.doc_chart_fill,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.exportExcelTitle,
+                          subtitle: l10n.exportExcelSub,
+                          onTap: () async {
+                            await LabHaptics.selection();
+                            await ref
+                                .read(labExportServiceProvider)
+                                .exportMaterialsExcel();
+                          },
+                        ),
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.archivebox_fill,
+                          iconColor: AppColors.accent.resolveFrom(context),
+                          title: l10n.exportZipBackupTitle,
+                          subtitle: l10n.exportZipBackupSub,
+                          onTap: () async {
+                            await LabHaptics.selection();
+                            await backupService.exportZipBackup();
+                          },
+                        ),
+                        _buildUtilityTile(
+                          context,
+                          icon: CupertinoIcons.cart_fill,
+                          iconColor: CupertinoColors.systemOrange,
+                          title: l10n.lowStockShoppingListTitle,
+                          subtitle: l10n.lowStockShoppingListSub,
+                          onTap: () => Navigator.push(
+                            context,
+                            CupertinoPageRoute(
+                              builder: (_) => const LowStockShortageScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     LiquidGlass(
@@ -531,9 +531,32 @@ class LabUtilitiesScreen extends ConsumerWidget {
           fontSize: 12.5,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
+      ),
+    );
+  }
+
+  Widget _buildGroupedTiles(BuildContext context, List<Widget> tiles) {
+    return LiquidGlass(
+      isContentLayer: true,
+      padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(18),
+      child: Column(
+        children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0)
+              Container(
+                height: 0.5,
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                color: AppColors.separator
+                    .resolveFrom(context)
+                    .withValues(alpha: 0.35),
+              ),
+            tiles[i],
+          ],
+        ],
       ),
     );
   }
@@ -547,11 +570,10 @@ class LabUtilitiesScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: LiquidGlass(
-        isContentLayer: true,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
             SizedBox(
@@ -568,7 +590,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w600,
                       color: AppColors.label.resolveFrom(context),
                     ),
@@ -577,7 +599,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 12,
                       color: AppColors.secondaryLabel.resolveFrom(context),
                     ),
                   ),

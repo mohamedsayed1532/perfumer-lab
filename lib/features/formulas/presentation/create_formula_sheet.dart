@@ -264,7 +264,7 @@ class _CreateFormulaSheetState extends ConsumerState<CreateFormulaSheet> {
           fontSize: 12,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),

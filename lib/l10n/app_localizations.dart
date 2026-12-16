@@ -1005,7 +1005,7 @@ abstract class AppLocalizations {
   /// No description provided for @diluteAndBottle.
   ///
   /// In en, this message translates to:
-  /// **'Dilute & Bottle (EdP)'**
+  /// **'Dilute'**
   String get diluteAndBottle;
 
   /// No description provided for @agingTitle.

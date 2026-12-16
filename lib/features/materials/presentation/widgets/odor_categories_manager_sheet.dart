@@ -842,7 +842,7 @@ class _ImportOdorCategoriesSheetState
                               ? FontWeight.w600
                               : FontWeight.w500,
                           color: _presetLang == 'en'
-                              ? AppColors.onAccent(context)
+                              ? LiquidGlassSegmentedControl.selectedTextColor(context)
                               : AppColors.label.resolveFrom(context),
                         ),
                       ),
@@ -857,7 +857,7 @@ class _ImportOdorCategoriesSheetState
                               ? FontWeight.w600
                               : FontWeight.w500,
                           color: _presetLang == 'ar'
-                              ? AppColors.onAccent(context)
+                              ? LiquidGlassSegmentedControl.selectedTextColor(context)
                               : AppColors.label.resolveFrom(context),
                         ),
                       ),
@@ -1300,7 +1300,7 @@ class _OdorProfileEditorModalState
                         fontWeight:
                             !_isSecondary ? FontWeight.w600 : FontWeight.w500,
                         color: !_isSecondary
-                            ? AppColors.onAccent(context)
+                            ? LiquidGlassSegmentedControl.selectedTextColor(context)
                             : AppColors.label.resolveFrom(context),
                       ),
                     ),
@@ -1316,7 +1316,7 @@ class _OdorProfileEditorModalState
                         fontWeight:
                             _isSecondary ? FontWeight.w600 : FontWeight.w500,
                         color: _isSecondary
-                            ? AppColors.onAccent(context)
+                            ? LiquidGlassSegmentedControl.selectedTextColor(context)
                             : AppColors.label.resolveFrom(context),
                       ),
                     ),

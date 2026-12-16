@@ -106,6 +106,7 @@ void main() {
       expect(service.currencySymbolFor('OTHER'), r'$');
 
       expect(service.formatMoney(12.345, 'USD'), '\u200E\$12.35');
+      expect(service.formatMoney(13876.72, 'USD'), '\u200E\$13,876.72');
       expect(service.formatMoney(-5.5, 'EGP'), '\u200E-E£5.50');
       expect(service.formatMoney(100.0, 'SAR', decimals: 0), '\u200ESAR 100');
       expect(service.formatMoney(42.1, 'AED'), '\u200EAED 42.10');

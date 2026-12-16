@@ -129,7 +129,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
           fontSize: 12.5,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),
@@ -160,7 +160,7 @@ class _IfraReferenceSheetState extends ConsumerState<IfraReferenceSheet> {
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             color: isSelected
-                ? AppColors.onAccent(context)
+                ? LiquidGlassSegmentedControl.selectedTextColor(context)
                 : AppColors.secondaryLabel.resolveFrom(context),
           ),
         ),

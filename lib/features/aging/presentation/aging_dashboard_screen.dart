@@ -126,7 +126,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
           fontSize: 13,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),
@@ -213,7 +213,10 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
               children: [
                 Text(
                   l10n.dayOfTarget(daysElapsed, targetDays),
-                  style: AppTypography.precisionNumber(context, fontSize: 16),
+                  style: AppTypography.headline(context).copyWith(
+                    fontSize: 15,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
                 Text(
                   daysElapsed >= targetDays
@@ -252,83 +255,40 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
             ),
             const SizedBox(height: 14),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.resolveFrom(context).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.accent.resolveFrom(context).withValues(alpha: 0.22),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: CupertinoButton(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    minimumSize: Size.zero,
-                    onPressed: () => _openDetailsSheet(context, batch),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CupertinoIcons.info_circle,
-                          size: 14,
-                          color: AppColors.accent.resolveFrom(context),
+                LiquidGlassButton(
+                  style: LiquidGlassButtonStyle.secondary,
+                  minHeight: 32,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  borderRadius: BorderRadius.circular(14),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                        builder: (ctx) => AddEvaluationSheet(batch: batch),
+                      ),
+                    );
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        CupertinoIcons.pencil_ellipsis_rectangle,
+                        size: 14,
+                        color: AppColors.accentInk.resolveFrom(context),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        l10n.logSensoryCheck,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.accentInk.resolveFrom(context),
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.detailsBtn,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.accent.resolveFrom(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.resolveFrom(context).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.accent.resolveFrom(context).withValues(alpha: 0.22),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: CupertinoButton(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    minimumSize: Size.zero,
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (ctx) => AddEvaluationSheet(batch: batch),
-                        ),
-                      );
-                    },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CupertinoIcons.pencil_ellipsis_rectangle,
-                          size: 14,
-                          color: AppColors.accent.resolveFrom(context),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.logSensoryCheck,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.accent.resolveFrom(context),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],

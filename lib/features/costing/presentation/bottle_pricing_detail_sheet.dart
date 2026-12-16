@@ -804,7 +804,7 @@ class _BottlePricingDetailSheetState
                         ? FontWeight.w600
                         : FontWeight.w500,
                     color: _pricingMode == PricingMode.multiplier
-                        ? AppColors.onAccent(context)
+                        ? LiquidGlassSegmentedControl.selectedTextColor(context)
                         : AppColors.label.resolveFrom(context),
                   ),
                 ),
@@ -819,7 +819,7 @@ class _BottlePricingDetailSheetState
                         ? FontWeight.w600
                         : FontWeight.w500,
                     color: _pricingMode == PricingMode.marginPercent
-                        ? AppColors.onAccent(context)
+                        ? LiquidGlassSegmentedControl.selectedTextColor(context)
                         : AppColors.label.resolveFrom(context),
                   ),
                 ),

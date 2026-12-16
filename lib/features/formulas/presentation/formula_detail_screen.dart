@@ -573,11 +573,16 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                       decoration: BoxDecoration(
-                        color: AppColors.liquidGlassBg.resolveFrom(context),
+                        color: CupertinoTheme.brightnessOf(context) ==
+                                Brightness.dark
+                            ? const Color(0xD90A0D14)
+                            : const Color(0xE6EEF3F8),
                         border: Border(
                           top: BorderSide(
-                            color: AppColors.separator.resolveFrom(context),
-                            width: 0.75,
+                            color: AppColors.separator
+                                .resolveFrom(context)
+                                .withValues(alpha: 0.35),
+                            width: 0.5,
                           ),
                         ),
                       ),
@@ -670,7 +675,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           fontSize: 12,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           color: isSelected
-              ? AppColors.onAccent(context)
+              ? LiquidGlassSegmentedControl.selectedTextColor(context)
               : AppColors.label.resolveFrom(context),
         ),
       ),
@@ -815,7 +820,6 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
                     totalPpt: totalPpt,
                     ifraService: ifraService,
                     catalog: catalog,
-                    noteIcon: section.icon,
                     noteColor: section.color,
                   ),
                 ],
@@ -842,7 +846,6 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
     required double totalPpt,
     required IfraSafetyService ifraService,
     required IfraCatalogData? catalog,
-    required IconData noteIcon,
     required Color noteColor,
   }) {
     final mat = row.material;
@@ -904,6 +907,7 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
         .firstOrNull;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (linkedAccord != null) {
           _showAccordItemActions(context, formula.id, row, linkedAccord);
@@ -912,87 +916,95 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
         }
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: noteColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: noteColor.withValues(alpha: 0.28),
-                  width: 0.75,
-                ),
-              ),
-              child: Center(
-                child: Icon(noteIcon, size: 16, color: noteColor),
-              ),
-            ),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    mat.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.atelierCardTitle(context, fontSize: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: noteColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          mat.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.atelierCardTitle(context,
+                              fontSize: 15.5),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${context.l10n.dilutionShort(item.specifiedDilutionPercent.toStringAsFixed(0))}${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • \u200E${mat.casNumber}\u200E' : ''}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.secondaryLabel.resolveFrom(context),
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 14),
+                    child: Text(
+                      '${context.l10n.dilutionShort(item.specifiedDilutionPercent.toStringAsFixed(0))}${mat.casNumber != null && mat.casNumber!.isNotEmpty ? ' • \u200E${mat.casNumber}\u200E' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.secondaryLabel.resolveFrom(context),
+                      ),
                     ),
                   ),
                   if (hasIfraLimit) ...[
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(
-                          isOverIfra
-                              ? CupertinoIcons.exclamationmark_triangle_fill
-                              : CupertinoIcons.checkmark_shield_fill,
-                          size: 11,
-                          color: isOverIfra
-                              ? CupertinoColors.systemRed
-                              : CupertinoColors.systemGreen,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            isProhibited
-                                ? context.l10n.ifra51stProhibited
-                                : (isOverIfra
-                                    ? context.l10n.ifraViolationShort(
-                                        skinExposure.toStringAsFixed(2),
-                                        effectiveMaxPercent!.toStringAsFixed(2),
-                                      )
-                                    : context.l10n.ifraSafeShort(
-                                        _ifraCategory,
-                                        skinExposure.toStringAsFixed(2),
-                                        effectiveMaxPercent!.toStringAsFixed(2),
-                                      )),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isOverIfra
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isOverIfra
-                                  ? CupertinoColors.systemRed
-                                  : CupertinoColors.systemGreen,
+                    const SizedBox(height: 3),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 14),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isOverIfra
+                                ? CupertinoIcons.exclamationmark_triangle_fill
+                                : CupertinoIcons.checkmark_shield_fill,
+                            size: 11,
+                            color: isOverIfra
+                                ? CupertinoColors.systemRed
+                                : CupertinoColors.systemGreen,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              isProhibited
+                                  ? context.l10n.ifra51stProhibited
+                                  : (isOverIfra
+                                      ? context.l10n.ifraViolationShort(
+                                          skinExposure.toStringAsFixed(2),
+                                          effectiveMaxPercent!
+                                              .toStringAsFixed(2),
+                                        )
+                                      : context.l10n.ifraSafeShort(
+                                          _ifraCategory,
+                                          skinExposure.toStringAsFixed(2),
+                                          effectiveMaxPercent!
+                                              .toStringAsFixed(2),
+                                        )),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: isOverIfra
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isOverIfra
+                                    ? CupertinoColors.systemRed
+                                    : CupertinoColors.systemGreen,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ],

@@ -138,7 +138,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: _isConvertingFromVolume
-                                    ? AppColors.onAccent(context)
+                                    ? LiquidGlassSegmentedControl.selectedTextColor(context)
                                     : AppColors.label.resolveFrom(context),
                               ),
                             ),
@@ -153,7 +153,7 @@ class _SolventDensitySheetState extends State<SolventDensitySheet> {
                                     ? FontWeight.w600
                                     : FontWeight.w500,
                                 color: !_isConvertingFromVolume
-                                    ? AppColors.onAccent(context)
+                                    ? LiquidGlassSegmentedControl.selectedTextColor(context)
                                     : AppColors.label.resolveFrom(context),
                               ),
                             ),
