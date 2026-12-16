@@ -3,6 +3,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
+import 'package:perfumery_lab/core/theme/lab_motion.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/formulas/presentation/create_formula_sheet.dart';
@@ -99,7 +100,12 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                 if (!_visited[i]) return const SizedBox.shrink();
                 return TickerMode(
                   enabled: _currentIndex == i,
-                  child: _screens[i],
+                  child: AnimatedOpacity(
+                    opacity: _currentIndex == i ? 1.0 : 0.0,
+                    duration: LabMotion.duration(context, LabMotion.tab),
+                    curve: LabMotion.curve,
+                    child: _screens[i],
+                  ),
                 );
               }),
             ),

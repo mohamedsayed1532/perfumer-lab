@@ -372,14 +372,26 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                               LabMotion.duration(context, LabMotion.state),
                           curve: LabMotion.curve,
                           alignment: Alignment.topCenter,
-                          child: AnimatedSwitcher(
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey(
+                              '$_filter|$_onlyIfraAlerts|${query.isNotEmpty}|${filtered.length}',
+                            ),
+                            tween: Tween<double>(begin: 0.0, end: 1.0),
                             duration:
                                 LabMotion.duration(context, LabMotion.state),
-                            switchInCurve: LabMotion.curve,
-                            switchOutCurve: LabMotion.curve,
+                            curve: LabMotion.curve,
+                            builder: (context, t, child) {
+                              if (t >= 0.999) return child!;
+                              return Opacity(
+                                opacity: 0.35 + 0.65 * t,
+                                child: Transform.translate(
+                                  offset: Offset(0, 6 * (1.0 - t)),
+                                  child: child,
+                                ),
+                              );
+                            },
                             child: filtered.isEmpty
                                 ? LiquidGlass(
-                                    key: const ValueKey('empty_filtered'),
                                     isContentLayer: true,
                                     padding: const EdgeInsets.all(20),
                                     borderRadius: BorderRadius.circular(18),
@@ -430,9 +442,6 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                                     ),
                                   )
                                 : Column(
-                                    key: ValueKey(
-                                      '$_filter|$_onlyIfraAlerts|${query.isNotEmpty}|${filtered.length}',
-                                    ),
                                     children: [
                                       for (final data in filtered)
                                         Padding(
@@ -488,18 +497,19 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        AnimatedSwitcher(
+        TweenAnimationBuilder<double>(
+          key: ValueKey(value),
+          tween: Tween<double>(begin: 0.0, end: 1.0),
           duration: LabMotion.duration(context, LabMotion.state),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            key: ValueKey(value),
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.precisionNumber(context, fontSize: 18.5)
-                  .copyWith(color: valueColor),
-            ),
+          curve: LabMotion.curve,
+          builder: (context, t, child) =>
+              t >= 0.999 ? child! : Opacity(opacity: 0.4 + 0.6 * t, child: child),
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.precisionNumber(context, fontSize: 18.5)
+                .copyWith(color: valueColor),
           ),
         ),
         Text(
