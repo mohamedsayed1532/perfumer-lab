@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:perfumery_lab/core/l10n/l10n_ext.dart';
 import 'package:perfumery_lab/core/theme/app_colors.dart';
+import 'package:perfumery_lab/core/theme/glass_popover_menu.dart';
 import 'package:perfumery_lab/core/theme/liquid_glass.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 import 'package:perfumery_lab/features/formulas/presentation/create_formula_sheet.dart';
@@ -24,6 +25,9 @@ class AppTabScaffold extends StatefulWidget {
 class _AppTabScaffoldState extends State<AppTabScaffold> {
   int _currentIndex = 0;
   final List<bool> _visited = [true, false, false, false, false, false];
+  final GlobalKey _moreTabKey = GlobalKey();
+  final GlobalKey _moreActiveTabKey = GlobalKey();
+  final GlobalKey _quickAddKey = GlobalKey();
 
   static const List<Widget> _screens = [
     FormulasListScreen(),
@@ -209,11 +213,17 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
                     label: _labelForTab(context, i),
                   ),
                 GlassTab(
-                  icon: const KeyedSubtree(
-                    key: ValueKey('tab_More'),
-                    child: Icon(CupertinoIcons.square_grid_2x2),
+                  icon: KeyedSubtree(
+                    key: const ValueKey('tab_More'),
+                    child: KeyedSubtree(
+                      key: _moreTabKey,
+                      child: const Icon(CupertinoIcons.square_grid_2x2),
+                    ),
                   ),
-                  activeIcon: const Icon(CupertinoIcons.square_grid_2x2_fill),
+                  activeIcon: KeyedSubtree(
+                    key: _moreActiveTabKey,
+                    child: const Icon(CupertinoIcons.square_grid_2x2_fill),
+                  ),
                   label: context.l10n.tabMore,
                 ),
               ],
@@ -222,28 +232,31 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
           const SizedBox(width: 10),
           Semantics(
             button: true,
-            label: context.l10n.newFormula,
+            label: _quickAddTooltip(context),
             child: GestureDetector(
               key: const ValueKey('satellite_quick_add'),
               onTap: () {
                 LabHaptics.selection();
-                _openQuickCreateMenu(context);
+                _handleQuickAdd(context);
               },
-              child: LiquidGlass(
-                useShader: true,
-                blurSigma: 20,
-                borderRadius: BorderRadius.circular(24),
-                backgroundColor: isDark
-                    ? const Color(0x38F59E0B)
-                    : const Color(0x55FFFBF2),
-                padding: EdgeInsets.zero,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Icon(
-                    CupertinoIcons.plus,
-                    size: 22,
-                    color: activeColor,
+              child: KeyedSubtree(
+                key: _quickAddKey,
+                child: LiquidGlass(
+                  useShader: true,
+                  blurSigma: 20,
+                  borderRadius: BorderRadius.circular(24),
+                  backgroundColor: isDark
+                      ? const Color(0x38F59E0B)
+                      : const Color(0x55FFFBF2),
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      CupertinoIcons.plus,
+                      size: 22,
+                      color: activeColor,
+                    ),
                   ),
                 ),
               ),
@@ -254,83 +267,107 @@ class _AppTabScaffoldState extends State<AppTabScaffold> {
     );
   }
 
-  void _openMoreTabsSheet(BuildContext context) {
+  String _quickAddTooltip(BuildContext context) {
     final l10n = context.l10n;
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text(l10n.tabMore),
-        actions: [
-          for (var i = 3; i < _tabs.length; i++)
-            CupertinoActionSheetAction(
-              key: ValueKey('more_${_tabs[i].keyName}'),
-              isDefaultAction: _currentIndex == i,
-              onPressed: () {
-                Navigator.pop(ctx);
-                if (_currentIndex != i) {
-                  setState(() {
-                    _currentIndex = i;
-                    _visited[i] = true;
-                  });
-                }
-              },
-              child: Text(_labelForTab(context, i)),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: false,
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.cancel),
-        ),
-      ),
+    return switch (_currentIndex) {
+      1 => l10n.newMaterial,
+      2 => l10n.addReadyOil,
+      _ => l10n.newFormula,
+    };
+  }
+
+  void _openMoreTabsSheet(BuildContext context) {
+    final anchorCtx = _moreTabKey.currentContext ??
+        _moreActiveTabKey.currentContext ??
+        context;
+    final accent = AppColors.accent.resolveFrom(context);
+    showGlassPopoverMenu(
+      anchorContext: anchorCtx,
+      width: 224,
+      actions: [
+        for (var i = 3; i < _tabs.length; i++)
+          GlassPopoverAction(
+            key: ValueKey('more_${_tabs[i].keyName}'),
+            label: _labelForTab(context, i),
+            icon: _currentIndex == i ? _tabs[i].activeIcon : _tabs[i].icon,
+            iconColor: _currentIndex == i ? accent : null,
+            isSelected: _currentIndex == i,
+            onTap: () {
+              if (_currentIndex != i) {
+                setState(() {
+                  _currentIndex = i;
+                  _visited[i] = true;
+                });
+              }
+            },
+          ),
+      ],
     );
   }
 
-  void _openQuickCreateMenu(BuildContext context) {
+  void _handleQuickAdd(BuildContext context) {
+    switch (_currentIndex) {
+      case 0:
+        Navigator.push(
+          context,
+          CupertinoPageRoute(builder: (_) => const CreateFormulaSheet()),
+        );
+        return;
+      case 1:
+        Navigator.push(
+          context,
+          CupertinoPageRoute(builder: (_) => const CreateMaterialSheet()),
+        );
+        return;
+      case 2:
+        Navigator.push(
+          context,
+          CupertinoPageRoute(builder: (_) => const CreateOrEditReadyOilSheet()),
+        );
+        return;
+      default:
+        _openQuickCreatePopover(context);
+    }
+  }
+
+  void _openQuickCreatePopover(BuildContext context) {
     final l10n = context.l10n;
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                CupertinoPageRoute(builder: (_) => const CreateFormulaSheet()),
-              );
-            },
-            child: Text(l10n.newFormula),
+    final anchorCtx = _quickAddKey.currentContext ?? context;
+    final accent = AppColors.accent.resolveFrom(context);
+    showGlassPopoverMenu(
+      anchorContext: anchorCtx,
+      width: 236,
+      actions: [
+        GlassPopoverAction(
+          label: l10n.newFormula,
+          icon: CupertinoIcons.lab_flask_solid,
+          iconColor: accent,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(builder: (_) => const CreateFormulaSheet()),
           ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                CupertinoPageRoute(builder: (_) => const CreateMaterialSheet()),
-              );
-            },
-            child: Text(l10n.newMaterial),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                CupertinoPageRoute(
-                  builder: (_) => const CreateOrEditReadyOilSheet(),
-                ),
-              );
-            },
-            child: Text(l10n.addReadyOil),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          isDefaultAction: true,
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.cancel),
         ),
-      ),
+        GlassPopoverAction(
+          label: l10n.newMaterial,
+          icon: CupertinoIcons.circle_grid_hex_fill,
+          iconColor: accent,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(builder: (_) => const CreateMaterialSheet()),
+          ),
+        ),
+        GlassPopoverAction(
+          label: l10n.addReadyOil,
+          icon: CupertinoIcons.drop_fill,
+          iconColor: accent,
+          onTap: () => Navigator.push(
+            context,
+            CupertinoPageRoute(
+              builder: (_) => const CreateOrEditReadyOilSheet(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

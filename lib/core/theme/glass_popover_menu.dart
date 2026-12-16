@@ -4,6 +4,7 @@ import 'package:perfumery_lab/core/theme/app_colors.dart';
 import 'package:perfumery_lab/core/utils/haptics.dart';
 
 class GlassPopoverAction {
+  final Key? key;
   final String label;
   final IconData? icon;
   final Color? iconColor;
@@ -13,6 +14,7 @@ class GlassPopoverAction {
   final VoidCallback onTap;
 
   const GlassPopoverAction({
+    this.key,
     required this.label,
     required this.onTap,
     this.icon,
@@ -41,24 +43,31 @@ Future<void> showGlassPopoverMenu({
   }
 
   final maxMenuHeight = (screen.height - pad.top - pad.bottom - 32).clamp(180.0, 460.0);
-  final double left = (anchorRect.right - width)
+  final isRtl = Directionality.of(anchorContext) == TextDirection.rtl;
+  final double rawLeft = isRtl ? anchorRect.left : (anchorRect.right - width);
+  final double left = rawLeft
       .clamp(12.0, (screen.width - width - 12.0).clamp(12.0, screen.width));
   final bool openBelow = anchorRect.bottom + 240 <= screen.height - pad.bottom;
-  final double top = openBelow
+  final double? top = openBelow
       ? (anchorRect.bottom + 8).clamp(pad.top + 8, screen.height - maxMenuHeight - 16)
-      : (anchorRect.top - maxMenuHeight - 8).clamp(pad.top + 8, screen.height - maxMenuHeight - 16);
+      : null;
+  final double? bottom = openBelow
+      ? null
+      : (screen.height - anchorRect.top + 8)
+          .clamp(pad.bottom + 12, screen.height - pad.top - 64);
 
   await showGeneralDialog<void>(
     context: anchorContext,
     barrierDismissible: true,
     barrierLabel: 'Dismiss menu',
-    barrierColor: CupertinoColors.black.withValues(alpha: 0.18),
+    barrierColor: CupertinoColors.black.withValues(alpha: 0.24),
     transitionDuration: const Duration(milliseconds: 190),
     pageBuilder: (ctx, anim, _) => Stack(
       children: [
         Positioned(
           left: left,
           top: top,
+          bottom: bottom,
           width: width,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxMenuHeight),
@@ -69,9 +78,9 @@ Future<void> showGlassPopoverMenu({
                 child: Container(
                   decoration: BoxDecoration(
                     color: (isDark
-                            ? const Color(0xFF1C2028)
+                            ? const Color(0xFF121824)
                             : const Color(0xFFF7F8FA))
-                        .withValues(alpha: isDark ? 0.80 : 0.86),
+                        .withValues(alpha: isDark ? 0.84 : 0.88),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: CupertinoColors.white
@@ -80,7 +89,7 @@ Future<void> showGlassPopoverMenu({
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: CupertinoColors.black.withValues(alpha: 0.28),
+                        color: CupertinoColors.black.withValues(alpha: 0.34),
                         blurRadius: 28,
                         offset: const Offset(0, 12),
                       ),
@@ -102,6 +111,7 @@ Future<void> showGlassPopoverMenu({
                                   .withValues(alpha: 0.6),
                             ),
                           _GlassPopoverRow(
+                            key: actions[i].key,
                             action: actions[i],
                             onPressed: () {
                               LabHaptics.selection();
@@ -138,7 +148,7 @@ class _GlassPopoverRow extends StatelessWidget {
   final GlassPopoverAction action;
   final VoidCallback onPressed;
 
-  const _GlassPopoverRow({required this.action, required this.onPressed});
+  const _GlassPopoverRow({super.key, required this.action, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {

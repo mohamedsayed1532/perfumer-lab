@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:perfumery_lab/features/formulas/presentation/create_formula_sheet.dart';
+import 'package:perfumery_lab/features/materials/presentation/create_material_sheet.dart';
+import 'package:perfumery_lab/features/ready_oils/presentation/create_or_edit_ready_oil_sheet.dart';
 import 'package:perfumery_lab/main.dart';
 
 void main() {
@@ -30,11 +32,8 @@ void main() {
     // Initial tab is Formulas (CupertinoSliverNavigationBar creates a large title and a collapsed title)
     expect(find.text('Formulas Lab'), findsWidgets);
 
-    // Tap satellite + button -> New Formula (opens CreateFormulaSheet)
+    // Tap satellite + on Formulas tab -> directly opens CreateFormulaSheet
     await tester.tap(find.byKey(const ValueKey('satellite_quick_add')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('New Formula'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(CreateFormulaSheet), findsOneWidget);
@@ -44,17 +43,33 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Tap Materials tab (find by ValueKey)
+    // Tap Materials tab -> satellite + directly opens CreateMaterialSheet
     await tester.tap(find.byKey(const ValueKey('tab_Materials')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Raw Materials'), findsWidgets);
 
-    // Tap Ready Oils tab
+    await tester.tap(find.byKey(const ValueKey('satellite_quick_add')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(CreateMaterialSheet), findsOneWidget);
+    await tester.tap(find.text('Cancel').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Tap Ready Oils tab -> satellite + directly opens CreateOrEditReadyOilSheet
     await tester.tap(find.byKey(const ValueKey('tab_Ready Oils')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Ready Fragrance Oils'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('satellite_quick_add')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(CreateOrEditReadyOilSheet), findsOneWidget);
+    await tester.tap(find.text('Cancel').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Tap More -> Costing
     await tester.tap(find.byKey(const ValueKey('tab_More')));
