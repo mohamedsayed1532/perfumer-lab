@@ -565,6 +565,7 @@ class _CostingDashboardScreenState
     return GestureDetector(
       onTap: onTap,
       child: LiquidGlass(
+        isContentLayer: true,
         padding: const EdgeInsets.all(16),
         borderRadius: BorderRadius.circular(16),
         child: Column(

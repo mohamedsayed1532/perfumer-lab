@@ -793,20 +793,35 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
               ],
             ),
           ),
-          for (final row in section.rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _buildIngredientCard(
-                context,
-                formula: formula,
-                row: row,
-                totalPpt: totalPpt,
-                ifraService: ifraService,
-                catalog: catalog,
-                noteIcon: section.icon,
-                noteColor: section.color,
-              ),
+          LiquidGlass(
+            isContentLayer: true,
+            padding: EdgeInsets.zero,
+            borderRadius: BorderRadius.circular(18),
+            child: Column(
+              children: [
+                for (var idx = 0; idx < section.rows.length; idx++) ...[
+                  if (idx > 0)
+                    Container(
+                      height: 0.5,
+                      margin: const EdgeInsets.symmetric(horizontal: 14),
+                      color: AppColors.separator
+                          .resolveFrom(context)
+                          .withValues(alpha: 0.35),
+                    ),
+                  _buildIngredientCard(
+                    context,
+                    formula: formula,
+                    row: section.rows[idx],
+                    totalPpt: totalPpt,
+                    ifraService: ifraService,
+                    catalog: catalog,
+                    noteIcon: section.icon,
+                    noteColor: section.color,
+                  ),
+                ],
+              ],
             ),
+          ),
         ],
       ],
     );
@@ -896,9 +911,8 @@ class _FormulaDetailScreenState extends ConsumerState<FormulaDetailScreen> {
           _openEditIngredientSheet(context, formula.id, row);
         }
       },
-      child: LiquidGlass(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-        borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
             Container(

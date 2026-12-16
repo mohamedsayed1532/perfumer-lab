@@ -88,143 +88,172 @@ class ReadyOilsScreen extends ConsumerWidget {
                 );
               }
 
-              return SliverPadding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final oil = oils[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: GestureDetector(
-                          onTap: () => _openSheet(context, existing: oil),
-                          child: LiquidGlass(
-                            padding: const EdgeInsets.all(16),
-                            borderRadius: BorderRadius.circular(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        oil.name,
-                                        style: AppTypography.atelierCardTitle(
-                                            context,
-                                            fontSize: 18),
-                                      ),
-                                    ),
-                                    Text(
-                                      '\u200E${oil.stockGrams.toStringAsFixed(1)} g',
-                                      style: AppTypography.precisionNumber(
-                                          context,
-                                          fontSize: 17),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  l10n.supplierLotLine(
-                                    oil.supplier ?? '—',
-                                    oil.lotNumber ?? 'N/A',
+              return SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: LiquidGlass(
+                              padding: const EdgeInsets.all(14),
+                              borderRadius: BorderRadius.circular(18),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${oils.length}',
+                                    style: AppTypography.precisionNumber(
+                                        context,
+                                        fontSize: 22),
                                   ),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.secondaryLabel
-                                        .resolveFrom(context),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.readyOilsTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: AppColors.secondaryLabel
+                                          .resolveFrom(context),
+                                    ),
                                   ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: LiquidGlass(
+                              padding: const EdgeInsets.all(14),
+                              borderRadius: BorderRadius.circular(18),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '\u200E${oils.fold<double>(0, (s, o) => s + o.stockGrams).toStringAsFixed(1)} g',
+                                    style: AppTypography.precisionNumber(
+                                      context,
+                                      fontSize: 22,
+                                    ).copyWith(
+                                        color: AppColors.accentInk
+                                            .resolveFrom(context)),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.inStock,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: AppColors.secondaryLabel
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
+                    sliver: SliverToBoxAdapter(
+                      child: LiquidGlass(
+                        isContentLayer: true,
+                        padding: EdgeInsets.zero,
+                        borderRadius: BorderRadius.circular(18),
+                        child: Column(
+                          children: [
+                            for (var idx = 0; idx < oils.length; idx++) ...[
+                              if (idx > 0)
+                                Container(
+                                  height: 0.5,
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  color: AppColors.separator
+                                      .resolveFrom(context)
+                                      .withValues(alpha: 0.35),
                                 ),
-                                const SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    LiquidGlassButton(
-                                      style: LiquidGlassButtonStyle.secondary,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 8),
-                                      borderRadius: BorderRadius.circular(12),
-                                      onPressed: () =>
-                                          _openSheet(context, existing: oil),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            CupertinoIcons.pencil,
-                                            size: 14,
-                                            color: AppColors.accent
-                                                .resolveFrom(context),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            l10n.edit,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.accent
-                                                  .resolveFrom(context),
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () =>
+                                    _openSheet(context, existing: oils[idx]),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 13),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              oils[idx].name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography
+                                                  .atelierCardTitle(context,
+                                                      fontSize: 16.5),
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              '${oils[idx].supplier ?? '—'} • \u200E${oils[idx].stockGrams.toStringAsFixed(1)} g',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                color: AppColors.secondaryLabel
+                                                    .resolveFrom(context),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: LiquidGlassButton(
-                                        style: LiquidGlassButtonStyle.primary,
+                                      const SizedBox(width: 10),
+                                      LiquidGlassButton(
+                                        style: LiquidGlassButtonStyle.secondary,
+                                        minHeight: 32,
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 14, vertical: 8),
-                                        borderRadius: BorderRadius.circular(12),
+                                            horizontal: 12, vertical: 5),
+                                        borderRadius: BorderRadius.circular(16),
                                         onPressed: () {
                                           Navigator.push(
                                             context,
                                             CupertinoPageRoute(
                                               builder: (ctx) =>
                                                   FoDilutionCalculatorSheet(
-                                                      selectedOil: oil),
+                                                      selectedOil: oils[idx]),
                                             ),
                                           );
                                         },
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              CupertinoIcons.flame_fill,
-                                              size: 14,
-                                              color: AppColors.onAccent(context),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Flexible(
-                                              child: Text(
-                                                l10n.diluteAndBottle,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: AppColors.onAccent(
-                                                      context),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                                        child: Text(
+                                          l10n.diluteAndBottle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.accentInk
+                                                .resolveFrom(context),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            ],
+                          ],
                         ),
-                      );
-                    },
-                    childCount: oils.length,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               );
             },
             loading: () => const SliverFillRemaining(

@@ -147,6 +147,7 @@ class _AgingDashboardScreenState extends ConsumerState<AgingDashboardScreen> {
     return GestureDetector(
       onTap: () => _openDetailsSheet(context, batch),
       child: LiquidGlass(
+        isContentLayer: true,
         padding: const EdgeInsets.all(16),
         borderRadius: BorderRadius.circular(16),
         child: Column(

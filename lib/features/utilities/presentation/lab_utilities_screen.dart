@@ -74,6 +74,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     LiquidGlass(
+                      isContentLayer: true,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                       borderRadius: BorderRadius.circular(16),
@@ -431,6 +432,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
                     LiquidGlass(
+                      isContentLayer: true,
                       borderRadius: BorderRadius.circular(14),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 10),
@@ -547,6 +549,7 @@ class LabUtilitiesScreen extends ConsumerWidget {
     return GestureDetector(
       onTap: onTap,
       child: LiquidGlass(
+        isContentLayer: true,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         borderRadius: BorderRadius.circular(16),
         child: Row(

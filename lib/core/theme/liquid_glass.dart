@@ -229,46 +229,46 @@ class _LiquidGlassBackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
 
-    // 1. Deep obsidian-indigo (dark) or warm alabaster-sky (light) base.
+    // 1. Warm Obsidian-Amber (dark) or Champagne-Mist (light) studio base.
     final basePaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: isDark
             ? const [
-                Color(0xFF060A14),
-                Color(0xFF0D1528),
-                Color(0xFF130E1F),
+                Color(0xFF06070B),
+                Color(0xFF120D08),
+                Color(0xFF0A0D15),
               ]
             : const [
-                Color(0xFFEAF2FC),
-                Color(0xFFF9F3EA),
-                Color(0xFFE6F3F0),
+                Color(0xFFF6F2EA),
+                Color(0xFFFAF7F2),
+                Color(0xFFEDF2F8),
               ],
       ).createShader(rect);
     canvas.drawRect(rect, basePaint);
 
-    // 2. Luminous radial orbs to create depth behind frosted glass cards.
+    // 2. Warm studio radial amber centerpiece & subtle cool balance orbs.
     _drawOrb(
       canvas,
-      center: Offset(size.width * 0.16, size.height * 0.14),
-      radius: size.width * 0.62,
-      color: isDark ? const Color(0x52D97706) : const Color(0x4AF59E0B),
+      center: Offset(size.width * 0.24, size.height * 0.16),
+      radius: size.width * 0.68,
+      color: isDark ? const Color(0x47D97706) : const Color(0x40F59E0B),
     );
     _drawOrb(
       canvas,
-      center: Offset(size.width * 0.88, size.height * 0.42),
-      radius: size.width * 0.58,
-      color: isDark ? const Color(0x470EA5E9) : const Color(0x3D38BDF8),
+      center: Offset(size.width * 0.85, size.height * 0.48),
+      radius: size.width * 0.52,
+      color: isDark ? const Color(0x1F38BDF8) : const Color(0x2B38BDF8),
     );
     _drawOrb(
       canvas,
-      center: Offset(size.width * 0.22, size.height * 0.86),
-      radius: size.width * 0.60,
-      color: isDark ? const Color(0x426366F1) : const Color(0x33818CF8),
+      center: Offset(size.width * 0.18, size.height * 0.84),
+      radius: size.width * 0.56,
+      color: isDark ? const Color(0x29B45309) : const Color(0x28FBBF24),
     );
 
-    // 3. Sculptural curved glass-refraction ribbons across the canvas.
+    // 3. Subtle curved amber-dusk glass-refraction ribbons.
     final upperRibbon = Path()
       ..moveTo(-size.width * 0.1, size.height * 0.26)
       ..cubicTo(
@@ -297,14 +297,14 @@ class _LiquidGlassBackdropPainter extends CustomPainter {
           end: Alignment.bottomRight,
           colors: isDark
               ? const [
-                  Color(0x33F59E0B),
-                  Color(0x2E38BDF8),
-                  Color(0x1A10B981),
+                  Color(0x29F59E0B),
+                  Color(0x1438BDF8),
+                  Color(0x0D10B981),
                 ]
               : const [
-                  Color(0x45FBBF24),
-                  Color(0x3860A5FA),
-                  Color(0x2B34D399),
+                  Color(0x38FBBF24),
+                  Color(0x2460A5FA),
+                  Color(0x1A34D399),
                 ],
         ).createShader(rect),
     );
@@ -337,14 +337,14 @@ class _LiquidGlassBackdropPainter extends CustomPainter {
           end: Alignment.centerRight,
           colors: isDark
               ? const [
-                  Color(0x2E8B5CF6),
-                  Color(0x330EA5E9),
-                  Color(0x26D97706),
+                  Color(0x1F92400E),
+                  Color(0x140EA5E9),
+                  Color(0x24D97706),
                 ]
               : const [
-                  Color(0x33A78BFA),
-                  Color(0x3838BDF8),
-                  Color(0x33F59E0B),
+                  Color(0x22A78BFA),
+                  Color(0x2438BDF8),
+                  Color(0x2AF59E0B),
                 ],
         ).createShader(rect),
     );

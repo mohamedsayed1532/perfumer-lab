@@ -422,46 +422,30 @@ class _BenchCompoundingScreenState
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
           child: LiquidGlass(
-            padding: const EdgeInsets.all(14),
-            borderRadius: BorderRadius.circular(14),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            borderRadius: BorderRadius.circular(20),
             child: Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildHudMetricTile(
-                        context,
-                        label: l10n.cumulative,
-                        value: "${totalAddedSoFar.toStringAsFixed(3)} g",
-                        color: AppColors.accentInk.resolveFrom(context),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildHudMetricTile(
-                        context,
-                        label: l10n.targetMass,
-                        value: "${_targetBatchGrams.toStringAsFixed(1)} g",
-                        color: AppColors.label.resolveFrom(context),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildHudMetricTile(
-                        context,
-                        label: l10n.stepLabel,
-                        value: "${activeIndex + 1} / ${items.length}",
-                        color: AppColors.naturalGreen.resolveFrom(context),
-                      ),
-                    ),
-                  ],
+                Text(
+                  '\u200E${totalAddedSoFar.toStringAsFixed(2)} g',
+                  style: AppTypography.precisionNumber(context, fontSize: 32),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${l10n.cumulative} • ${l10n.targetMass}: ${_targetBatchGrams.toStringAsFixed(0)} g • ${l10n.stepLabel} ${activeIndex + 1}/${items.length}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.secondaryLabel.resolveFrom(context),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: Container(
                     width: double.infinity,
-                    height: 6,
+                    height: 5,
                     color: AppColors.recessedWell.resolveFrom(context),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -715,45 +699,6 @@ class _BenchCompoundingScreenState
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildHudMetricTile(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.recessedWell.resolveFrom(context),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: AppColors.cardBorder.resolveFrom(context), width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.tertiaryLabel.resolveFrom(context),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.precisionNumber(context, fontSize: 15)
-                .copyWith(color: color),
-          ),
-        ],
-      ),
     );
   }
 

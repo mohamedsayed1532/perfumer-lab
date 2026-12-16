@@ -437,9 +437,8 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
       onTap: () => _openDetail(context, formula.id),
       child: LiquidGlass(
         isContentLayer: true,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         borderRadius: BorderRadius.circular(18),
-        borderWidth: 0.55,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -553,34 +552,13 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
               ],
             ),
 
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
 
-            // Volatility Profile Bar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.volatilityProfile,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.tertiaryLabel.resolveFrom(context),
-                  ),
-                ),
-                Text(
-                  '${tPct}T / ${hPct}H / ${bPct}B',
-                  style: AppTypography.monoData(
-                    context,
-                    fontSize: 11,
-                    color: AppColors.secondaryLabel.resolveFrom(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
+            // Slim Volatility Profile Bar
             ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(2),
               child: SizedBox(
-                height: 6,
+                height: 3.5,
                 child: totalPpt <= 0
                     ? Container(color: AppColors.recessedWell.resolveFrom(context))
                     : Row(
@@ -610,30 +588,30 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // Footer Metadata + Quick Actions
+            // Footer Metadata + Translucent Amber Glass Compound Pill
             Row(
               children: [
                 Icon(CupertinoIcons.lab_flask,
-                    size: 13, color: AppColors.tertiaryLabel.resolveFrom(context)),
+                    size: 12.5, color: AppColors.tertiaryLabel.resolveFrom(context)),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
-                    l10n.materialsCount(items.length),
+                    '${l10n.materialsCount(items.length)} • ${tPct}T/${hPct}H/${bPct}B',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.monoData(context, fontSize: 11.5),
+                    style: AppTypography.monoData(context, fontSize: 11),
                   ),
                 ),
                 if (items.isNotEmpty) ...[
                   const SizedBox(width: 8),
                   LiquidGlassButton(
-                    style: LiquidGlassButtonStyle.primary,
-                    minHeight: 34,
+                    style: LiquidGlassButtonStyle.secondary,
+                    minHeight: 32,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    borderRadius: BorderRadius.circular(17),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    borderRadius: BorderRadius.circular(16),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -646,9 +624,9 @@ class _FormulasListScreenState extends ConsumerState<FormulasListScreen> {
                     child: Text(
                       l10n.compound,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.onAccent(context),
+                        color: AppColors.accentInk.resolveFrom(context),
                       ),
                     ),
                   ),
